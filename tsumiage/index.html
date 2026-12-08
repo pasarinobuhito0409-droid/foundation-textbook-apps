@@ -1353,6 +1353,18 @@ body.app.tw-pv .tg-shiki{opacity:0!important}
 .sk-r.lock em{color:#cfc6b8;font-style:normal;text-shadow:none}
 .tg-cel.shiki span{line-height:1.55}
 
+/* 12/9 金の箱（部屋に並ぶ金の箱の、お祝いの札と記録の所） */
+.tg-cel.kin{border-color:rgba(255,214,120,.75);box-shadow:0 0 0 1px rgba(255,220,140,.25),0 18px 50px rgba(0,0,0,.55),0 0 60px rgba(255,190,80,.35)}
+.tg-cel.kin b{font-size:52px;background:linear-gradient(180deg,#fff6d2,#f2c14e 55%,#c9892a);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 2px 6px rgba(0,0,0,.5))}
+.kin-i{display:block;width:44px;height:44px;margin:0 auto 6px;border-radius:9px;background:linear-gradient(135deg,#fff3c0 0%,#f6cf63 28%,#d99a2b 62%,#f2c14e 100%);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55),inset -6px -8px 12px rgba(120,70,0,.35),0 0 22px rgba(255,200,90,.7);text-decoration:none;animation:kinSpin 3.2s ease both}
+@keyframes kinSpin{0%{transform:scale(.2) rotate(-40deg)}22%{transform:scale(1.25) rotate(8deg)}36%{transform:scale(1) rotate(0)}100%{transform:scale(1) rotate(0)}}
+.kin-grid{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin:2px 0 8px}
+.kin-grid i{display:block;position:relative;aspect-ratio:1;border-radius:5px;border:1px solid rgba(242,207,124,.22);background:rgba(255,255,255,.04);overflow:hidden}
+.kin-grid i.on{border-color:rgba(255,236,170,.8);background:linear-gradient(135deg,#fff3c0 0%,#f6cf63 30%,#d99a2b 68%,#f2c14e 100%);box-shadow:0 0 8px rgba(255,200,90,.45)}
+.kin-grid i.now{border-color:rgba(255,226,150,.9);box-shadow:0 0 0 1px rgba(255,226,150,.25)}
+.kin-grid i.now u{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(180deg,#f6cf63,#d99a2b);text-decoration:none}
+@media (prefers-reduced-motion:reduce){.kin-i{animation:none}}
+
 </style>
 </head>
 <body class="app">
@@ -7960,7 +7972,7 @@ window.SORA3D = {"pano_machi": "a/348b8e08673641.jpg", "sun_machi": [0.665, 0.37
   tower.add(dust);
 
   // ---- 大きさ・カメラ ----
-  var lookV = 0, fx = [], shake = 0, gaze = 0, gazeTo = null, W = 0, H = 0, look = 0, travel = null, drag = null, orbit = 0.62, orbitV = 0, camTop = 0, camY = null, lastNow = 0, roomW = null;
+  var orbGoal = null, lookV = 0, fx = [], shake = 0, gaze = 0, gazeTo = null, W = 0, H = 0, look = 0, travel = null, drag = null, orbit = 0.62, orbitV = 0, camTop = 0, camY = null, lastNow = 0, roomW = null;
   try { var po0 = parseFloat(window.localStorage.getItem("tw-poster-o")); if (APP && isFinite(po0) && window.localStorage.getItem("tw-poster")) orbit = po0 % (Math.PI * 2); } catch (e) {}
   // 開いた時の見せ場（12/8 CEO「開くたびにやる気が出る様に」）: 幕が消えると、少し遠くから塔へすっと寄り、床に金の輪が広がる
   var introT = 0, introK = reduced ? 0 : 1, posterAt = 0, posterKey = "", postC = null;
@@ -7975,7 +7987,7 @@ window.SORA3D = {"pano_machi": "a/348b8e08673641.jpg", "sun_machi": [0.665, 0.37
       if (u.length > 2000 && u.length < 60000) { window.localStorage.setItem("tw-poster", u); window.localStorage.setItem("tw-poster-o", orbit.toFixed(4)); }
     } catch (e) {}
   }
-  function introStart() { if (introT) return; introT = performance.now(); if (!reduced && roomW === 1) { ring(1, 0.03, 1.5, 1.6, 10, 1500, 0xffdf9a, 0.5); setTimeout(function () { ring(1, 0.03, 1.5, 1.6, 7, 1300, 0xffffff, 0.28); kick(); }, 240); } kick(); }
+  function introStart() { if (introT) return; introT = performance.now(); if (kinFace) kinFace(); if (!reduced && roomW === 1) { ring(1, 0.03, 1.5, 1.6, 10, 1500, 0xffdf9a, 0.5); setTimeout(function () { ring(1, 0.03, 1.5, 1.6, 7, 1300, 0xffffff, 0.28); kick(); }, 240); } kick(); }
   window.addEventListener("tw-splash-end", introStart);
   // 閉じる時にも、今の絵を残す（次に開いた一瞬に、閉じた時と同じ部屋が出る）
   function hideSave(force) { if (force === 1 || document.visibilityState === "hidden") { try { if (roomReady && !zen) { frame(performance.now()); posterKey = ""; savePoster(); } } catch (e) {} } }
@@ -8060,7 +8072,8 @@ window.SORA3D = {"pano_machi": "a/348b8e08673641.jpg", "sun_machi": [0.665, 0.37
     // 地上を見る時（下の方）は、カメラが下を向いて街を見下ろす
     // 「地上を見る」: てっぺんの近くから、塔に沿って真下の屋上と街を見下ろす（高いほど、塔が下へ長く伸びて見える）
     if (gazeTo) { var gu = Math.min(1, (now - gazeTo.t0) / 1600); gaze = gazeTo.from + (gazeTo.to - gazeTo.from) * (reduced ? 1 : sstep(gu)); if (gu >= 1) gazeTo = null; }
-    if (!drag && !reduced) orbit += (0.035 + orbitV) * dt * (1 - 0.7 * gaze); orbitV *= Math.pow(0.05, dt);
+    if (orbGoal !== null) { if (drag || zen) orbGoal = null; else { var od = ((orbGoal - orbit) % 6.2832 + 9.4248) % 6.2832 - 3.1416; orbit += od * (1 - Math.exp(-dt * 3.2)); orbitV = 0; if (Math.abs(od) < 0.012) orbGoal = null; } }   // 金の箱の側へ回る間は、勝手に回らない
+    else if (!drag && !reduced) orbit += (0.035 + orbitV) * dt * (1 - 0.7 * gaze); orbitV *= Math.pow(0.05, dt);
     // 高いほど少し引いて見下ろし、塔の下が遠く細く消えて行くのが見える
     var hl = Math.min(6, Math.log(1 + Math.max(0, camY)) / Math.LN2) + 0.9 * Math.max(0, Math.min(3, Math.log(1 + Math.max(0, camY)) / Math.LN2 - 6));   // 64段より上も少しずつ引く（58時間と166時間で塔の見え方が同じにならない・ソル31回目 11）
     var wide = 1 - sstep((camY - ROOM_H - 1.5) / 3);   // 低い所は少し引いて、屋上のふち・まわりのビルの屋上と窓まで入れる
@@ -8237,6 +8250,7 @@ window.SORA3D = {"pano_machi": "a/348b8e08673641.jpg", "sun_machi": [0.665, 0.37
       var inR = cyD < -0.2; room.visible = roomFloor.visible = inR; roomAO.visible = inR && !(STG && preview >= 0); if (ceilG) { ceilG.visible = inR; if (ceilG.userData.patch) { var shut = blocks.length < ROOM_H * 12 - 6; ceilG.userData.patch.visible = shut; ceilG.userData.ana.visible = !shut; } } if (heyaG) { heyaG.visible = inR; if (inR && heyaG.userData.props) heyaG.userData.props.forEach(function (pm) { var ex = camera.position.x - heyaG.position.x, ez = camera.position.z - heyaG.position.z, el = Math.hypot(ex, ez) || 1, pl = Math.hypot(pm.position.x, pm.position.z) || 1; pm.rotation.y = Math.atan2(ex - pm.position.x, ez - pm.position.z); var fa = 1 - sstep(((pm.position.x * ex + pm.position.z * ez) / (el * pl) + 0.05) / 0.4); pm.material.opacity = fa; pm.visible = pm.userData.sh.visible = fa > 0.01; pm.userData.sh.material.opacity = fa; }); /* カメラの側（塔の手前）の物は消す */ } world.visible = cloudG.visible = stars.visible = !inR; sky.visible = true;
       frontC.forEach(function (c) { c.visible = !inR; });
       if (dust) { dust.visible = inR && !!heyaG; if (dust.visible) dustStep(now); }
+      if (kinStep) kinStep(now, dt, inR && !!heyaG && tower.visible && !(STG && preview >= 0));
       room.position.copy(camera.position); roomU.camP.value.copy(camera.position); roomU.k.value = 1;
       if (!roomEnv && roomU.tP.value.image && roomU.tP.value.image.width) { try { var rtx = roomU.tP.value.clone(); rtx.needsUpdate = true; rtx.mapping = T.EquirectangularReflectionMapping; roomEnv = pmrem.fromEquirectangular(rtx).texture; } catch (e) { roomEnv = false; } }
       if (roomK > 0.5 && roomEnv) scene.environment = roomEnv; else if (envRT) scene.environment = envRT.texture;
@@ -8473,6 +8487,123 @@ window.SORA3D = {"pano_machi": "a/348b8e08673641.jpg", "sun_machi": [0.665, 0.37
   var rimG = new T.Group(), rimM = new T.MeshBasicMaterial({ color: 0xf2c870, transparent: true, opacity: 0.9, toneMapped: false });
   [[1, -0.56, 3.16, 0.07], [1, 3.56, 3.16, 0.07], [-0.56, 1.5, 0.07, 4.2], [2.56, 1.5, 0.07, 4.2]].forEach(function (q) { var b = new T.Mesh(new T.BoxGeometry(q[2], 0.035, q[3]), rimM); b.position.set(q[0], 0.018, q[1]); rimG.add(b); });
   rimG.visible = false; scene.add(rimG);
+  // ===== 12/9 金の箱（CEO「もっともっとよくして」）=====
+  // 塔は床の下へ沈むので、ふだんの絵は何日積んでも同じ高さに見える。積んだ時間が、部屋の中で目に見えて増える物が無かった。
+  // そこで、じゅうたんのまわりに金の箱を並べる。部屋ごとに 40個で1周（数学者の部屋は 10時間で1個・40個で次の部屋）。
+  // 次の1個はガラスの箱で、積むと中に金がたまって行く。いっぱいになると金の箱になる。
+  // 箱の数は、合計の時間から毎回数える（記録は読むだけ・新しい覚えは作らない）。
+  var KIN_N = 40;
+  function kinOf(n) {
+    var si = stageOf(n), a = STAGES[si].h * 12, nx = STAGES[si + 1], per = nx ? (nx.h * 12 - a) / KIN_N : 1200, d = nx ? n - a : (n - a) % (per * KIN_N), u = Math.max(0, Math.min(KIN_N, d / per)), c = Math.min(KIN_N, Math.floor(u + 1e-9));
+    return { si: si, per: per, u: u, n: c, left: Math.max(0, Math.ceil((c + 1) * per - d)), next: nx ? nx.name : "" };
+  }
+  window.TW_KIN = function (min) { var k = kinOf(Math.floor(min / 5)); return { n: k.n, of: KIN_N, unitMin: Math.round(k.per * 5), leftMin: k.left * 5, frac: k.u - k.n, next: k.next, si: k.si }; };
+  var kinG = null, kinStep = null, kinSet = function () {}, kinTap = null, kinFace = null;
+  if (STG) (function () {
+    var S = 0.32, HX = 1.5 + 0.36, HZ = 2 + 0.36, pos = [], i;   // 塔の足元（3×4）を、すぐ外で囲む。どの向きから見ても、塔と一緒に目に入る
+    for (i = 0; i < 8; i++) pos.push([HX - (i + 0.5) * (2 * HX / 8), HZ]);
+    for (i = 0; i < 12; i++) pos.push([-HX, HZ - (i + 0.5) * (2 * HZ / 12)]);
+    for (i = 0; i < 8; i++) pos.push([-HX + (i + 0.5) * (2 * HX / 8), -HZ]);
+    for (i = 0; i < 12; i++) pos.push([HX, -HZ + (i + 0.5) * (2 * HZ / 12)]);
+    kinG = new T.Group(); kinG.position.set(1, 0, 1.5); kinG.visible = false; scene.add(kinG);
+    var geo = roundedBox(S, 0.045, 3);
+    var mcT = (function () {   // 金の玉の絵（光の当たり方をここに描く。部屋の暗い照り返しに負けず、いつも金に見える）
+      var N = 256, c = document.createElement("canvas"); c.width = c.height = N; var x = c.getContext("2d");
+      x.fillStyle = "#4a2804"; x.fillRect(0, 0, N, N);
+      var g = x.createRadialGradient(N * 0.46, N * 0.42, N * 0.04, N * 0.5, N * 0.5, N * 0.5); g.addColorStop(0, "#f0b02c"); g.addColorStop(0.45, "#d98f18"); g.addColorStop(0.8, "#96560a"); g.addColorStop(1, "#553004"); x.fillStyle = g; x.beginPath(); x.arc(N / 2, N / 2, N / 2, 0, 6.2832); x.fill();
+      g = x.createRadialGradient(N * 0.4, N * 0.17, 0, N * 0.4, N * 0.17, N * 0.3); g.addColorStop(0, "rgba(255,255,240,1)"); g.addColorStop(0.3, "rgba(255,236,160,.85)"); g.addColorStop(1, "rgba(255,206,96,0)"); x.fillStyle = g; x.fillRect(0, 0, N, N);
+      g = x.createRadialGradient(N * 0.2, N * 0.52, 0, N * 0.2, N * 0.52, N * 0.24); g.addColorStop(0, "rgba(255,228,140,.7)"); g.addColorStop(1, "rgba(255,206,96,0)"); x.fillStyle = g; x.fillRect(0, 0, N, N);
+      g = x.createRadialGradient(N * 0.78, N * 0.74, 0, N * 0.78, N * 0.74, N * 0.24); g.addColorStop(0, "rgba(255,190,90,.6)"); g.addColorStop(1, "rgba(255,180,80,0)"); x.fillStyle = g; x.fillRect(0, 0, N, N);
+      var t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; return t;
+    })();
+    var fcT = (function () {   // 面の絵: ふちが少し暗く、ななめに光のすじが入る（金のかたまりの面）
+      var N = 128, c = document.createElement("canvas"); c.width = c.height = N; var x = c.getContext("2d");
+      x.fillStyle = "#ffffff"; x.fillRect(0, 0, N, N);
+      var g = x.createRadialGradient(N / 2, N / 2, N * 0.2, N / 2, N / 2, N * 0.74); g.addColorStop(0, "rgba(120,70,0,0)"); g.addColorStop(1, "rgba(120,70,0,.5)"); x.fillStyle = g; x.fillRect(0, 0, N, N);
+      x.save(); x.translate(N / 2, N / 2); x.rotate(-0.72); g = x.createLinearGradient(0, -N * 0.34, 0, -N * 0.02); g.addColorStop(0, "rgba(255,255,255,0)"); g.addColorStop(0.5, "rgba(255,255,255,.0)"); g.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = g; x.fillRect(-N, -N, 2 * N, 2 * N); x.restore();
+      x.strokeStyle = "rgba(90,50,0,.35)"; x.lineWidth = 3; x.strokeRect(N * 0.17, N * 0.17, N * 0.66, N * 0.66);   // 刻みの四角（金のかたまりの印）
+      x.strokeStyle = "rgba(255,244,200,.5)"; x.lineWidth = 1.5; x.strokeRect(N * 0.17 + 2.5, N * 0.17 + 2.5, N * 0.66, N * 0.66);
+      var t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.anisotropy = 4; return t;
+    })();
+    var goldM = new T.MeshMatcapMaterial({ matcap: mcT, map: fcT, color: 0xffffff }), fillM = new T.MeshMatcapMaterial({ matcap: mcT, color: 0xffd27a });
+    var glassM = new T.MeshBasicMaterial({ color: 0xfff1cc, transparent: true, opacity: 0.09, depthWrite: false });
+    var glassE = new T.LineBasicMaterial({ color: 0xf6d27a, transparent: true, opacity: 0.8 });
+    var eGeo = new T.EdgesGeometry(new T.BoxGeometry(S, S, S)), fGeo = new T.BoxGeometry(S * 0.84, 1, S * 0.84);
+    var shGeo = new T.PlaneGeometry(S * 1.9, S * 1.9); shGeo.rotateX(-Math.PI / 2);
+    var shM = new T.MeshBasicMaterial({ map: bTex, color: 0x000000, transparent: true, opacity: 0.55, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+    var shG = shM.clone(); shG.opacity = 0.2;
+    var solids = [], st = { cur: null, tgt: 0, si: -1, k: null };
+    var glass = new T.Group(), fill = new T.Mesh(fGeo, fillM), gsh = new T.Mesh(shGeo, shG);
+    glass.add(new T.Mesh(geo, glassM)); glass.add(new T.LineSegments(eGeo, glassE)); glass.add(fill); gsh.position.y = -S / 2 + 0.004; glass.add(gsh); glass.children[0].renderOrder = 3; kinG.add(glass);
+    function solid(i) {
+      var m = solids[i]; if (m) return m;
+      m = solids[i] = new T.Mesh(geo, goldM); m.position.set(pos[i][0], S / 2, pos[i][1]); m.rotation.y = ((i * 37) % 11 - 5) * 0.03; m.castShadow = true;
+      var sh = new T.Mesh(shGeo, shM); sh.position.y = -S / 2 + 0.004; sh.renderOrder = 1; m.add(sh); kinG.add(m); return m;
+    }
+    function flash(x, z, r1, ms, op) {
+      var m = new T.Mesh(ringGeo, new T.MeshBasicMaterial({ map: ringTex, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, fog: false }));
+      m.position.set(x, 0.03, z); m.renderOrder = 4; kinG.add(m); var t0 = performance.now();
+      fx.push(function (now) { var u = (now - t0) / ms; if (u >= 1) { kinG.remove(m); m.material.dispose(); return false; } var e = 1 - Math.pow(1 - u, 3); m.scale.setScalar(0.5 + (r1 - 0.5) * e); m.material.opacity = op * (u < 0.12 ? u / 0.12 : 1 - (u - 0.12) / 0.88); });
+    }
+    var pv = new T.Vector3();
+    function scrOf(i) { pv.set(pos[i][0], S / 2, pos[i][1]).applyMatrix4(kinG.matrixWorld).project(camera); return { x: (pv.x * 0.5 + 0.5) * W, y: (-pv.y * 0.5 + 0.5) * H, z: pv.z }; }
+    function pop(i) {   // ガラスの箱が いっぱいになった: 金の箱になって はねる・床に金の輪
+      var m = solid(i), t0 = performance.now(); m.visible = true;
+      flash(pos[i][0], pos[i][1], 3.4, 950, 1); flash(pos[i][0], pos[i][1], 1.7, 600, 0.9); shake = Math.max(shake, 0.5);
+      fx.push(function (now) { var u = (now - t0) / 760; if (u >= 1) { m.scale.setScalar(1); m.position.y = S / 2; return false; } var b = Math.sin(u * Math.PI) * (1 - u); m.scale.setScalar(1 + 1.1 * b); m.position.y = S / 2 + 0.7 * b; });
+      var k = st.k || {}; try { window.dispatchEvent(new CustomEvent("sora-kin", { detail: { n: i + 1, of: KIN_N, unitMin: Math.round((k.per || 120) * 5), next: k.next || "", at: scrOf(i) } })); } catch (e) {}
+    }
+    function face(i) { if (reduced || i >= KIN_N) return; var a = Math.atan2(pos[i][0], pos[i][1]), d = ((a - orbit) % 6.2832 + 9.4248) % 6.2832 - 3.1416; if (Math.abs(d) > 0.5) orbGoal = a; }   // ガラスの箱が見える側へ、カメラをすっと回す
+    kinFace = function () { if (st.k) face(st.k.n); };
+    kinSet = function (n, anim) {
+      var k = kinOf(n);
+      if (st.cur === null) st.cur = reduced ? k.u : k.n;   // 開いた時: ガラスの箱に、金がたまって行くのを見せる
+      else if (k.si !== st.si) st.cur = anim && k.si > st.si ? 0 : k.u;
+      else if (k.u < st.cur || (!anim && k.u !== st.tgt)) st.cur = k.u;   // もどした時は、すぐ合わせる
+      st.tgt = k.u; st.si = k.si; st.k = k; if (anim) face(Math.min(KIN_N - 1, Math.floor(st.cur + 1e-9))); kick();
+    };
+    // きらり（金の箱のどれか1個の角が、ときどき光る）
+    var glC = document.createElement("canvas"); glC.width = glC.height = 64;
+    (function () { var x = glC.getContext("2d"), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(0.18, "rgba(255,240,190,.85)"); g.addColorStop(0.5, "rgba(255,210,120,.18)"); g.addColorStop(1, "rgba(255,200,100,0)"); x.fillStyle = g; x.fillRect(0, 0, 64, 64); x.globalCompositeOperation = "lighter"; x.fillStyle = "rgba(255,250,220,.9)"; x.fillRect(31, 2, 2, 60); x.fillRect(2, 31, 60, 2); })();
+    var glint = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(glC), transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, depthTest: false, fog: false })); glint.scale.setScalar(0.55); glint.renderOrder = 6; kinG.add(glint);
+    var glT = 0, glI = -1;
+    // ガラスの箱のまわりの光: もうすぐ いっぱいの時（あと2時間より少ない）は、強く息をする
+    var halo = new T.Sprite(new T.SpriteMaterial({ map: bTex, color: 0xffc860, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, fog: false })); halo.scale.setScalar(S * 3.4); halo.renderOrder = 2; glass.add(halo);
+    kinStep = function (now, dt, show) {
+      kinG.visible = show && st.cur !== null; if (!kinG.visible) return;
+      if (st.cur < st.tgt && !drop && introT && now - introT > 450) {
+        var before = Math.floor(st.cur + 1e-9);
+        st.cur = Math.min(st.tgt, st.cur + Math.max(0.12, (st.tgt - st.cur) * 2.4) * dt);
+        var after = Math.min(KIN_N, Math.floor(st.cur + 1e-9));
+        for (var q = before; q < after; q++) pop(q);
+      }
+      var c = Math.min(KIN_N, Math.floor(st.cur + 1e-9)), f = st.cur - c, wv = introT && !reduced ? (now - introT - 500) / 75 : 1e9;
+      for (var j = 0; j < Math.max(c, solids.length); j++) {
+        if (j < c) { var m = solid(j); m.visible = true; var w = wv - j; if (w > 0 && w < 5 && m.scale.x === 1) m.position.y = S / 2 + 0.2 * Math.sin(w / 5 * Math.PI); else if (m.scale.x === 1) m.position.y = S / 2; }   // 開いた時: 金の箱が、順に ぴょんと はねる
+        else if (solids[j]) solids[j].visible = false;
+      }
+      glass.visible = c < KIN_N;
+      if (glass.visible) {
+        glass.position.set(pos[c][0], S / 2, pos[c][1]);
+        var hgt = Math.max(0.001, f) * S * 0.92; fill.scale.y = hgt; fill.position.y = -S / 2 + 0.012 + hgt / 2; fill.visible = f > 0.004;
+        glassE.opacity = 0.6 + 0.35 * Math.sin(now / 520); var near = st.k && (1 - f) * st.k.per * 5 <= 120 ? 1 : 0, br = 0.5 + 0.5 * Math.sin(now / (near ? 330 : 900)); halo.material.opacity = reduced ? 0.12 : (near ? 0.2 + 0.32 * br : 0.05 + 0.07 * br) + (st.cur < st.tgt ? 0.3 : 0); halo.scale.setScalar(S * (near ? 3.2 + 0.9 * br : 3));
+      }
+      if (!reduced && c > 0) {
+        if (now > glT) { glT = now + 2600 + Math.random() * 1800; glI = Math.floor(Math.random() * c); glint.userData.t0 = now; }
+        var gu = (now - (glint.userData.t0 || 0)) / 900;
+        if (glI >= 0 && glI < c && gu < 1) { var dx = camera.position.x - kinG.position.x - pos[glI][0], dz = camera.position.z - kinG.position.z - pos[glI][1], dl = Math.hypot(dx, dz) || 1; glint.position.set(pos[glI][0] + dx / dl * S * 0.5, S * 0.98, pos[glI][1] + dz / dl * S * 0.5); glint.material.opacity = Math.sin(gu * Math.PI) * 0.95; glint.material.rotation = gu * 0.9; glint.scale.setScalar(0.3 + 0.45 * Math.sin(gu * Math.PI)); }
+        else glint.material.opacity = 0;
+      } else glint.material.opacity = 0;
+    };
+    kinTap = function (x, y) {   // 金の箱か ガラスの箱に さわると、数と「あと何分」が出る
+      if (!kinG.visible || !st.k || !window.TW_TOAST) return;
+      var c = Math.min(KIN_N, Math.floor(st.cur + 1e-9)), hit = false;
+      for (var j = 0; j <= Math.min(c, KIN_N - 1) && !hit; j++) { var p = scrOf(j); if (p.z < 1 && Math.hypot(p.x - x, p.y - y) < 30) hit = true; }
+      if (!hit) return;
+      var k = kinOf(fullN), lm = k.left * 5, lt = lm >= 60 ? Math.floor(lm / 60) + "時間" + (lm % 60 ? (lm % 60) + "分" : "") : lm + "分";
+      window.TW_TOAST("金の箱 <b>" + k.n + "</b>個<br>次の1個まで あと" + lt, 2600);
+    };
+  })();
   function take(st) {
     if (!STG || !st || !st.blocks) return takeShown(st);
     lastFull = st;
@@ -8483,6 +8614,7 @@ window.SORA3D = {"pano_machi": "a/348b8e08673641.jpg", "sun_machi": [0.665, 0.37
     // 塔は段階をまたいで続く。床の上には、できた階を KEEP 階と今の階だけ見せ、その下は床の下へ沈める（部屋だけが替わる）
     var si = stageOf(fullN), hfT = Math.max(0, Math.floor(fullN / 12) - KEEP);
     var added = added0;   // 上と同じ判定（seenN はもう更新したので、ここで数え直さない）
+    kinSet(fullN, added);
     if (added && preview >= 0) setPreview(-1);   // 見学中に積んだら、今の部屋へ戻って着地を見せる
     if (stagePend >= 0 && si !== stagePend) stagePend = -1;   // 待っている間に もどした時
     if (si !== stCur) {
@@ -8544,7 +8676,7 @@ window.SORA3D = {"pano_machi": "a/348b8e08673641.jpg", "sun_machi": [0.665, 0.37
     var tn = performance.now(), dtm = Math.max(8, tn - drag.lt); lookV = lookV * 0.5 + 0.5 * ((e.clientY - drag.ly) * 0.03) / (dtm / 1000); drag.ly = e.clientY; drag.lt = tn;
     var no = drag.o - (e.clientX - drag.x) * 0.008; orbitV = (no - orbit) * 6; orbit = no;
   });
-  function up() { if (drag && performance.now() - drag.lt > 90) lookV = 0; drag = null; }
+  function up(e) { if (drag && kinTap && e && e.type === "pointerup" && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 8 && performance.now() - drag.t < 450) { var cr = cv.getBoundingClientRect(); kinTap(e.clientX - cr.left, e.clientY - cr.top); } if (drag && performance.now() - drag.lt > 90) lookV = 0; drag = null; }
   cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
   cv.style.touchAction = "none";
   window.addEventListener("resize", resize);
@@ -9090,7 +9222,7 @@ window.SORA3D = {"pano_machi": "a/348b8e08673641.jpg", "sun_machi": [0.665, 0.37
   window.SORA3D_ZEN = function (on) { if (on) zenOpen(); else zenClose(); };
   window.SORA3D_ZLAB = function () { return zen && zen._lab; };
   window.SORA3D_ZSHOW = function (v) { zG.visible = zCore.visible = v; if (zW) { zW.pg.visible = v; } kick(); };   // 見本の絵を撮る時に、塔と部屋を隠す（11/7 種類の塔の完成イメージ）
-  window.SORA3D_DEBUG = { info: function () { return [renderer.info.render.calls, renderer.info.render.triangles, renderer.info.memory.textures, renderer.info.programs ? renderer.info.programs.length : 0, renderer.getPixelRatio(), renderer.shadowMap.enabled]; }, set: function (n) { var bl = []; for (var i = 0; i < n; i++) bl.push({ type: KINDS[i % KINDS.length].key }); take({ blocks: bl, lastAddedIndex: n - 1 }); }, look: function (v) { look = v; camY = null; roomW = null; }, gaze: function (v) { gaze = v; gazeTo = null; }, orbit: function (v) { orbit = v; }, hzT: function () { return mats[Object.keys(mats)[0]].onBeforeCompile ? "has" : "none"; }, hz: function () { return [hzU.hzN.value, hzU.hzF.value, hzU.hzK.value, hzU.hzC.value.getHexString(), camY, Object.keys(mats).length]; }, fc: function () { return frontC.map(function (c) { return [c.position.x.toFixed(1), c.position.y.toFixed(1), c.position.z.toFixed(1), c.material.opacity.toFixed(2), c.visible, !!c.material.map]; }).concat([[camera.position.x.toFixed(1), camera.position.y.toFixed(1), camera.position.z.toFixed(1)]]); } };
+  window.SORA3D_DEBUG = { kin: function (n, an) { kinSet(n, !!an); }, orbit: function (o) { orbGoal = null; orbit = o; kick(); }, info: function () { return [renderer.info.render.calls, renderer.info.render.triangles, renderer.info.memory.textures, renderer.info.programs ? renderer.info.programs.length : 0, renderer.getPixelRatio(), renderer.shadowMap.enabled]; }, set: function (n) { var bl = []; for (var i = 0; i < n; i++) bl.push({ type: KINDS[i % KINDS.length].key }); take({ blocks: bl, lastAddedIndex: n - 1 }); }, look: function (v) { look = v; camY = null; roomW = null; }, gaze: function (v) { gaze = v; gazeTo = null; }, orbit: function (v) { orbit = v; }, hzT: function () { return mats[Object.keys(mats)[0]].onBeforeCompile ? "has" : "none"; }, hz: function () { return [hzU.hzN.value, hzU.hzF.value, hzU.hzK.value, hzU.hzC.value.getHexString(), camY, Object.keys(mats).length]; }, fc: function () { return frontC.map(function (c) { return [c.position.x.toFixed(1), c.position.y.toFixed(1), c.position.z.toFixed(1), c.material.opacity.toFixed(2), c.visible, !!c.material.map]; }).concat([[camera.position.x.toFixed(1), camera.position.y.toFixed(1), camera.position.z.toFixed(1)]]); } };
 })();
 
 /* 3Dの形を選ぶ札（宇宙・黒板・参考書・脳）。1度に1つだけ描く（電池のため） */
@@ -9940,7 +10072,7 @@ document.querySelectorAll('.kigou').forEach(function(k){
 </body>
 </html>
 
-<script>window.TRI_VER="44d216be6c";
+<script>window.TRI_VER="fe2096d5da";
 // ===== 積み上げ帳アプリ: 全画面の形・音の合図・留守番係 =====
 (function () {
   var root = document.documentElement;
@@ -10673,9 +10805,26 @@ document.querySelectorAll('.kigou').forEach(function(k){
     h += '<div class="tg-shelf"><b>実績 ' + nGot + ' / ' + JISSEKI.length + '</b><div class="ts-grid">';
     JISSEKI.forEach(function (j) { var g = got[j.id]; h += '<div class="ts-b' + (g ? " on" : "") + ' k-' + (j.id.slice(0, 2) === "st" ? "st" : j.id.charAt(0) === "s" ? "s" : j.id) + '"><i></i><b>' + j.n + '</b><small>' + j.d + '</small></div>'; });
     h += '</div></div>';
+    if (window.TW_KIN_SHELF) h += window.TW_KIN_SHELF();
     if (window.TW_SHIKI_SHELF) h += window.TW_SHIKI_SHELF();
     // 12/8 CEO「開く時に時間がかかる」: 開くのにかかった時間を、このスマホで測って出す（開いてから部屋が出るまで）
     try { var om = JSON.parse(window.localStorage.getItem("tw-open-ms") || "[]") || []; if (om.length) h += '<p class="tw-sum tw-open">開く速さ <b>' + (om[om.length - 1] / 1000).toFixed(1) + '</b>秒</p>'; } catch (e) {}
+    return h;
+  };
+
+  // ===== 金の箱（12/9 CEO「もっともっとよくして」）=====
+  // 部屋のじゅうたんのまわりに、10時間で1個、金の箱が並ぶ（40個で次の部屋）。数は合計の時間から毎回数える。覚えは足さない。
+  function sKin() { [1046.5, 1318.5, 1568, 2093, 2637].forEach(function (f, i) { T(f, i * 0.07, 0.9 - i * 0.08, 0.07, "triangle"); }); [2093, 2637, 3136].forEach(function (f) { T(f, 0.42, 1.5, 0.035, "sine"); }); N(0.36, 0.7, 0.06, 6000); }
+  function kinLeft(m) { return m >= 60 ? Math.floor(m / 60) + "時間" + (m % 60 ? (m % 60) + "分" : "") : m + "分"; }
+  window.addEventListener("sora-kin", function (e) {
+    var d = e.detail || {}, left = (d.of || 40) - (d.n || 0);
+    celebrate({ cls: "kin", icon: '<u class="kin-i" aria-hidden="true"></u>', top: "金の箱が ふえた", big: (d.n || 1) + "個目", sub: left > 0 && d.next ? "あと" + left + "個で<br>" + d.next : "金の箱が そろった", conf: 150, colors: ["#f6dc9c", "#e3a63a", "#fff4c4", "#ffffff", "#c9892a"], sound: sKin, ms: 3200 });
+  }, false);
+  window.TW_KIN_SHELF = function () {
+    var s = stats(); if (!s || !window.TW_KIN) return "";
+    var k = window.TW_KIN(s.total), h = '<div class="tg-shelf tg-kin"><b>金の箱 ' + k.n + ' / ' + k.of + '</b><div class="kin-grid" aria-hidden="true">';
+    for (var i = 0; i < k.of; i++) h += i < k.n ? '<i class="on"></i>' : i === k.n ? '<i class="now"><u style="height:' + Math.round(k.frac * 100) + '%"></u></i>' : '<i></i>';
+    h += '</div><p class="tw-sum">' + kinLeft(k.unitMin) + 'で 1個・次の1個まで あと<b>' + kinLeft(k.leftMin) + '</b></p></div>';
     return h;
   };
 
