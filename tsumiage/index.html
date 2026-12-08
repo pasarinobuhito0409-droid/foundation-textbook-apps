@@ -1323,6 +1323,35 @@ body.app #b-yume>.in{display:flex;flex-direction:column;gap:10px;font-size:1.05r
 /* アプリで出さない紙の物は、見えない印も付ける（出ない物は出ない） */
 body.app .wrap>*:not(.app-bar):not(#b-yume):not(.pinned),body.app #b-yume .tab-p[hidden],body.app #b-yume .blks,body.app #b-yume .note,body.app #b-yume .ato{visibility:hidden}
 body.app .app-min button{white-space:nowrap}
+/* ===== 版95: 今日の式（12/9 CEO「もっと俺がやる気でるようにして」）===== */
+.sk-f{font-family:"Times New Roman","Hiragino Mincho ProN","Yu Mincho",serif;font-style:italic;font-weight:500;letter-spacing:.03em;white-space:nowrap}
+.sk-f sup,.sk-f sub{font-size:.6em;line-height:0;letter-spacing:0}
+.sk-f sup{vertical-align:.55em}
+.sk-f sub{vertical-align:-.25em}
+.sk-m{position:fixed;left:-9999px;top:0;visibility:hidden;pointer-events:none}
+.tg-shiki{position:fixed;z-index:19;left:50%;top:150px;transform:translate(-50%,10px);display:grid;justify-items:center;gap:2px;pointer-events:auto;opacity:0;filter:blur(6px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.7,.2,1),filter .9s ease;text-align:center;white-space:nowrap}
+.tg-shiki[hidden]{display:none}
+.tg-shiki.on{opacity:1;transform:translate(-50%,0);filter:none}
+.tg-shiki i{font-style:normal;font-size:11px;font-weight:700;letter-spacing:.34em;padding-left:.34em;color:#f2cf7c;text-shadow:0 1px 4px rgba(0,0,0,.85)}
+.tg-shiki b{display:block;font-size:28px;line-height:1.35;color:transparent;-webkit-text-stroke:1px rgba(246,220,156,.9);filter:drop-shadow(0 2px 6px rgba(0,0,0,.75));animation:skFloat 5s ease-in-out infinite}
+.tg-shiki span{font-size:11px;font-weight:700;letter-spacing:.12em;color:rgba(255,255,255,.9);text-shadow:0 1px 4px rgba(0,0,0,.9)}
+.tg-shiki.got b{-webkit-text-stroke:0;background:linear-gradient(100deg,#c9a24e 0%,#fff6d0 42%,#f2c14e 58%,#c9a24e 100%);background-size:240% 100%;background-position:-20% 0;-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 0 10px rgba(255,205,110,.8)) drop-shadow(0 2px 5px rgba(0,0,0,.7));animation:skShine 1.7s ease-out 1,skFloat 5s ease-in-out 1.7s infinite}
+@keyframes skFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes skShine{0%{background-position:130% 0;transform:scale(1)}35%{transform:scale(1.14)}100%{background-position:-20% 0;transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.tg-shiki,.tg-shiki b,.tg-shiki.got b{animation:none;transition:opacity .3s ease}}
+body.app.tw-pv .tg-shiki{opacity:0!important}
+.tg-cel.shiki{background:radial-gradient(120% 140% at 50% 0%,rgba(26,34,58,.95),rgba(10,10,18,.95));border-color:#e9c878;box-shadow:0 18px 50px rgba(0,0,0,.55),0 0 46px rgba(240,198,108,.45);padding-left:22px;padding-right:22px}
+.tg-cel.shiki b{font-size:20px;line-height:1.6;font-weight:400;letter-spacing:0;text-shadow:none}
+.tg-cel.shiki b em{display:inline-block;background:linear-gradient(180deg,#fff8e0,#ffd98a 60%,#c9a24e);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 10px rgba(255,205,110,.55))}
+.tg-cel.shiki span{white-space:nowrap}
+.sk-list{display:grid;gap:6px}
+.sk-r{display:grid;justify-items:start;gap:1px;padding:8px 12px;border-radius:12px;background:rgba(242,193,78,.1);border:1px solid rgba(242,207,124,.36);overflow:hidden}
+.sk-r em{color:#ffe9a8;font-size:20px;line-height:1.5;text-shadow:0 0 10px rgba(255,205,110,.35)}
+.sk-r b{font-size:12.5px;font-weight:700;color:#fff;white-space:nowrap}
+.sk-r small{font-size:11px;color:#e9dfcf;white-space:nowrap}
+.sk-r.lock{opacity:.55;background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.14)}
+.sk-r.lock em{color:#cfc6b8;font-style:normal;text-shadow:none}
+.tg-cel.shiki span{line-height:1.55}
 
 </style>
 </head>
@@ -1349,6 +1378,9 @@ body.app .app-min button{white-space:nowrap}
 #tw-sp .sp-bar i{display:block;height:100%;width:0;border-radius:8px;background:linear-gradient(90deg,#b8923a,#f6dc9c);transition:width .9s cubic-bezier(.2,.7,.2,1)}
 #tw-sp .sp-nx{font-size:15px;line-height:1.6;font-weight:700;letter-spacing:.06em;color:rgba(255,255,255,.92);white-space:nowrap;min-height:1.6em;text-shadow:0 1px 8px rgba(0,0,0,.7)}
 #tw-sp .sp-nx b{color:#f6dc9c;font-weight:800;font-size:1.12em;margin:0 .1em;font-variant-numeric:tabular-nums}
+#tw-sp .sp-row{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 8px;min-height:0}
+#tw-sp .sp-st{font-size:16px;line-height:1.5;font-weight:800;letter-spacing:.04em;color:#fff;background:linear-gradient(180deg,rgba(255,140,60,.92),rgba(214,84,20,.92));border-radius:999px;padding:2px 14px;white-space:nowrap;font-variant-numeric:tabular-nums;box-shadow:0 2px 14px rgba(255,120,40,.4)}
+#tw-sp .sp-st small{font-size:.78em;font-weight:700;margin-right:.4em}
 @media (prefers-reduced-motion:reduce){#tw-sp,#tw-sp .sp-bg,#tw-sp .sp-in,#tw-sp .sp-bar i{transition:none}}
 </style>
 <div id="tw-sp" aria-hidden="true" data-moji="kazari">
@@ -1357,7 +1389,7 @@ body.app .app-min button{white-space:nowrap}
 <div class="sp-ttl"><b>Triwheel</b>積み上げ帳</div>
 <div class="sp-lab">合計</div>
 <div class="sp-num" id="tw-sp-n"></div>
-<div class="sp-up" id="tw-sp-u" hidden></div>
+<div class="sp-row"><div class="sp-up" id="tw-sp-u" hidden></div><div class="sp-st" id="tw-sp-s" hidden></div></div>
 <div class="sp-bar"><i id="tw-sp-b"></i></div>
 <div class="sp-nx" id="tw-sp-x"></div>
 </div>
@@ -1386,6 +1418,13 @@ body.app .app-min button{white-space:nowrap}
   if (prev >= 0 && tot > prev) up = tot - prev;
   function hm(v) { var h = Math.floor(v / 60), m = v % 60; return (h ? h + "時間" : "") + (m || !h ? m + "分" : ""); }
   if (up > 0) { var uEl = document.getElementById("tw-sp-u"); uEl.innerHTML = "<small>前に開いた時より</small>＋" + hm(up); uEl.hidden = false; }
+  // 続けて積んだ日の数（今日まだなら、きのうまでの続き）。2日から出す。記録は読むだけ
+  try {
+    var kk = function (x) { return x.getFullYear() + "-" + (x.getMonth() + 1) + "-" + x.getDate(); }, dd = function (x) { var a = ad[kk(x)], t = 0; if (a) for (var i = 0; i < a.length; i++) t += Math.max(0, +a[i] || 0); return t; };
+    var c0 = new Date(), cd = new Date(c0.getFullYear(), c0.getMonth(), c0.getDate()), run = 0; if (!dd(cd)) cd.setDate(cd.getDate() - 1);
+    while (run < 4000 && dd(cd) > 0) { run++; cd.setDate(cd.getDate() - 1); }
+    if (run >= 2) { var sEl = document.getElementById("tw-sp-s"); sEl.innerHTML = "<small>連続</small>" + run + "日"; sEl.hidden = false; }
+  } catch (e) {}
   var red = false; try { red = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
   if (tot <= 0) { nEl.innerHTML = num(0); xEl.textContent = "最初の1個を 積もう"; }
   else {
@@ -1402,7 +1441,7 @@ body.app .app-min button{white-space:nowrap}
   }
   function close() {
     if (done) return; done = true;
-    var wait = Math.max(0, (up > 0 ? 950 : 750) - (performance.now() - t0));   // 一瞬で消えると読めないので、少なくとも 0.75秒は見せる
+    var wait = Math.max(0, (up > 0 || !document.getElementById("tw-sp-s").hidden ? 950 : 750) - (performance.now() - t0));   // 一瞬で消えると読めないので、少なくとも 0.75秒は見せる
     setTimeout(function () {
       nEl.innerHTML = num(Math.max(0, tot));
       sp.classList.add("out");
@@ -9901,7 +9940,7 @@ document.querySelectorAll('.kigou').forEach(function(k){
 </body>
 </html>
 
-<script>window.TRI_VER="ab93e69457";
+<script>window.TRI_VER="44d216be6c";
 // ===== 積み上げ帳アプリ: 全画面の形・音の合図・留守番係 =====
 (function () {
   var root = document.documentElement;
@@ -10513,8 +10552,8 @@ document.querySelectorAll('.kigou').forEach(function(k){
   var queue = [], busy = false;
   function celebrate(o) { queue.push(o); if (!busy) nextCel(); }
   function nextCel() {
-    var o = queue.shift(); if (!o) { busy = false; return; }
-    busy = true;
+    var o = queue.shift(); if (!o) { busy = false; if (window.TW_SK_BACK) window.TW_SK_BACK(); return; }
+    busy = true; if (window.TW_SK_HIDE) window.TW_SK_HIDE();
     cel.className = "tg-cel " + (o.cls || ""); cel.innerHTML = (o.icon || "") + '<i>' + o.top + '</i><b>' + o.big + '</b>' + (o.sub ? '<span>' + o.sub + '</span>' : "");
     void cel.offsetWidth; cel.classList.add("on");
     if (o.conf) confetti(o.conf, o.colors || ["#f2c14e", "#fff1b8", "#ffffff", "#e3a63a", "#3d7be0", "#CC79A7", "#D55E00", "#2f9e5e"]);
@@ -10563,6 +10602,7 @@ document.querySelectorAll('.kigou').forEach(function(k){
       if (m1 > m0) pend.push({ cls: "medal m" + m1, icon: medalSvg(m1), top: "今日の" + MEDALS[m1].name + "メダル", big: hm(MEDALS[m1].m, true) + " 達成", sub: MEDALS[m1 + 1] ? "次は " + MEDALS[m1 + 1].name + "（" + hm(MEDALS[m1 + 1].m, true) + "）" : "今日の一番上のメダル", conf: 120 + 40 * m1, sound: sMedal, ms: 3000 });
       if (s.bestOther > 0 && last.today <= s.bestOther && s.today > s.bestOther && ls("tw-best") !== s.key) { ls("tw-best", s.key); pend.push({ cls: "best", top: "自己ベスト 更新", big: hm(s.today, true), sub: "前の一番は " + hm(s.bestOther, true), conf: 90, sound: sFloor, ms: 2600 }); }
       jissekiCheck(s).forEach(function (j) { pend.push({ cls: "badge", top: "実績 解除", big: j.n, sub: j.d, conf: 30, sound: sBadge, ms: 2000 }); });
+      var skO = skGrant(s); if (skO) { pend.push(skO); skHide(); }
       clearTimeout(flushT); flushT = setTimeout(flush, document.getElementById("t-sora") ? 4500 : 300);   // 塔が着地の知らせを出せない時の予備
     } else jissekiCheck(s, true);
     last = s;
@@ -10633,11 +10673,129 @@ document.querySelectorAll('.kigou').forEach(function(k){
     h += '<div class="tg-shelf"><b>実績 ' + nGot + ' / ' + JISSEKI.length + '</b><div class="ts-grid">';
     JISSEKI.forEach(function (j) { var g = got[j.id]; h += '<div class="ts-b' + (g ? " on" : "") + ' k-' + (j.id.slice(0, 2) === "st" ? "st" : j.id.charAt(0) === "s" ? "s" : j.id) + '"><i></i><b>' + j.n + '</b><small>' + j.d + '</small></div>'; });
     h += '</div></div>';
+    if (window.TW_SHIKI_SHELF) h += window.TW_SHIKI_SHELF();
     // 12/8 CEO「開く時に時間がかかる」: 開くのにかかった時間を、このスマホで測って出す（開いてから部屋が出るまで）
     try { var om = JSON.parse(window.localStorage.getItem("tw-open-ms") || "[]") || []; if (om.length) h += '<p class="tw-sum tw-open">開く速さ <b>' + (om[om.length - 1] / 1000).toFixed(1) + '</b>秒</p>'; } catch (e) {}
     return h;
   };
 
+  // ===== 今日の式（12/9 CEO「もっともっとよくして、もっと俺がやる気でるようにして」）=====
+  // 開くと、その日の数式が金の線で浮かぶ。その日に1個でも積むと金色に光って、自分の物になる（記録の画面の「集めた式」に並ぶ）。
+  // このスマホの tw-shiki に、手に入れた日を順に残すだけ。勉強の記録（triwheel-tsumiage-2）は読むだけで、書き換えない。
+  var SHIKI = [
+    { h: "a<sup>2</sup> + b<sup>2</sup> = c<sup>2</sup>", n: "ピタゴラスの定理", d: "直角三角形の 3つの辺" },
+    { h: "e<sup>iπ</sup> + 1 = 0", n: "オイラーの等式", d: "世界一 美しい式" },
+    { h: "E = mc<sup>2</sup>", n: "アインシュタインの式", d: "重さは エネルギー" },
+    { h: "1 + 2 + ⋯ + n = n(n+1)/2", n: "ガウスの和", d: "1から nまで 足す" },
+    { h: "F = ma", n: "運動の法則", d: "力 ＝ 重さ × 加速" },
+    { h: "S = πr<sup>2</sup>", n: "円の面積", d: "半径 × 半径 × π" },
+    { h: "σ = F / A", n: "応力", d: "力 ÷ 面積" },
+    { h: "V − E + F = 2", n: "多面体の公式", d: "点 − 辺 ＋ 面 は 2" },
+    { h: "φ = (1 + √5) / 2", n: "黄金比", d: "一番 美しい比" },
+    { h: "1 + 3 + 5 + ⋯ + (2n−1) = n<sup>2</sup>", n: "奇数の和", d: "足すと 平方数" },
+    { h: "V = IR", n: "オームの法則", d: "電圧 ＝ 電流 × 抵抗" },
+    { h: "sin<sup>2</sup>θ + cos<sup>2</sup>θ = 1", n: "三角比の基本", d: "いつでも 1" },
+    { h: "M = F × L", n: "モーメント", d: "力 × うでの長さ" },
+    { h: "x = (−b ± √(b<sup>2</sup>−4ac)) / 2a", n: "解の公式", d: "2次方程式を 解く" },
+    { h: "i<sup>2</sup> = −1", n: "虚数", d: "2回かけて マイナス" },
+    { h: "C = 2πr", n: "円の周り", d: "直径 × π" },
+    { h: "F<sub>n</sub> = F<sub>n−1</sub> + F<sub>n−2</sub>", n: "フィボナッチ数列", d: "前の2つを 足す" },
+    { h: "W = Fs", n: "仕事", d: "力 × 動いた長さ" },
+    { h: "(a + b)<sup>2</sup> = a<sup>2</sup> + 2ab + b<sup>2</sup>", n: "展開の公式", d: "かっこを 開く" },
+    { h: "0.999… = 1", n: "ずっと続く 9", d: "同じ数" },
+    { h: "F = G·Mm / r<sup>2</sup>", n: "万有引力", d: "物は 引き合う" },
+    { h: "n! = 1 × 2 × 3 × ⋯ × n", n: "階乗", d: "並べ方の 数" },
+    { h: "K = mv<sup>2</sup> / 2", n: "運動エネルギー", d: "動く物の 力" },
+    { h: "a<sup>2</sup> − b<sup>2</sup> = (a + b)(a − b)", n: "因数分解", d: "かっこに まとめる" },
+    { h: "e = 2.71828…", n: "ネイピア数", d: "伸びる速さの 数" },
+    { h: "ρ = m / V", n: "密度", d: "重さ ÷ かさ" },
+    { h: "1 + 1/2 + 1/4 + 1/8 + ⋯ = 2", n: "半分ずつの和", d: "足し続けると 2" },
+    { h: "P = VI", n: "電力", d: "電圧 × 電流" },
+    { h: "(x<sup>n</sup>)′ = nx<sup>n−1</sup>", n: "微分", d: "変わる 速さ" },
+    { h: "S = ah / 2", n: "三角形の面積", d: "底辺 × 高さ ÷ 2" },
+    { h: "p = mv", n: "運動量", d: "重さ × 速さ" },
+    { h: "√2 = 1.41421356…", n: "ルート2", d: "一夜一夜に 人見頃" },
+    { h: "log ab = log a + log b", n: "対数の法則", d: "かけ算が 足し算に" },
+    { h: "T = 2π√(l / g)", n: "振り子の周期", d: "長さで 決まる" },
+    { h: "∫ x dx = x<sup>2</sup>/2 + C", n: "積分", d: "面積を 集める" },
+    { h: "v = fλ", n: "波の速さ", d: "回数 × 波の長さ" },
+    { h: "1 + 2 + 4 + ⋯ + 2<sup>n</sup> = 2<sup>n+1</sup> − 1", n: "2倍ずつの和", d: "次の数より 1少ない" },
+    { h: "∠A + ∠B + ∠C = 180°", n: "三角形の角", d: "3つ足すと 180度" },
+    { h: "E = hν", n: "光のつぶ", d: "プランクの式" },
+    { h: "PV = nRT", n: "気体の式", d: "押す力 と かさ と 熱" },
+    { h: "1 + 1/4 + 1/9 + 1/16 + ⋯ = π<sup>2</sup>/6", n: "バーゼルの和", d: "平方数の 逆数を足す" },
+    { h: "c = 299,792,458 m/s", n: "光の速さ", d: "1秒で 地球を 7周半" },
+    { h: "1<sup>2</sup> + 2<sup>2</sup> + ⋯ + n<sup>2</sup> = n(n+1)(2n+1)/6", n: "平方数の和", d: "2乗を 足す" },
+    { h: "e<sup>iθ</sup> = cos θ + i sin θ", n: "オイラーの公式", d: "回る数" },
+    { h: "π = 3.14159265…", n: "円周率", d: "終わらない 数" }
+  ];
+  var skGot = []; try { skGot = JSON.parse(ls("tw-shiki") || "[]") || []; if (!Array.isArray(skGot)) skGot = []; } catch (e) { skGot = []; }
+  function skHas(key) { return skGot.indexOf(key) >= 0; }
+  var skM = document.createElement("b"); skM.className = "sk-f sk-m"; skM.setAttribute("aria-hidden", "true"); skM.setAttribute("data-moji", "kazari");
+  function skFit(h, maxW, base) {   // 長い式は、幅に入るまで字を小さくする（切れない様に）
+    try { if (!skM.parentNode) document.body.appendChild(skM); skM.style.fontSize = base + "px"; skM.innerHTML = h; var w = skM.getBoundingClientRect().width; skM.innerHTML = ""; return w > maxW ? Math.max(12, Math.floor(base * maxW / w * 10) / 10) : base; } catch (e) { return Math.min(base, 18); }
+  }
+  var skEl = document.createElement("div"); skEl.className = "tg-shiki"; skEl.setAttribute("data-awase", "soto"); skEl.hidden = true;
+  skEl.innerHTML = '<i>今日の式</i><b class="sk-f"></b><span></span>'; document.body.appendChild(skEl);
+  var skT = 0, skT2 = 0;
+  skEl.addEventListener("click", function () { skWant = null; skHide(); }, false);   // 指でさわると引っこむ（部屋を見たい時のじゃまにならない様に）
+  function skPlace(h) {   // 上の札のすぐ下に置く。他の字（道のり・継続・ボタン）に重なる時は下へずらし、置けない時は出さない（重なりを作らない）
+    var W = window.innerWidth, H = window.innerHeight, top = 150, right = W - 16, bEl = skEl.querySelector("b");
+    try { var pill = hud.getBoundingClientRect(); if (pill.height > 0) top = Math.round(pill.bottom + 12); } catch (e) {}
+    var rs = [];
+    try { [].forEach.call(document.querySelectorAll(".tg-hud *, .tg-kz, .tg-kz *, .sora-ui *, .sora-zen-btn, .sora-zen-btn *, .app-bar *, .app-min *, .plus.plus4 *, #modosu, .tg-cel.on"), function (x) {
+      if (x.children.length || !(x.textContent || "").trim()) return; var r = x.getBoundingClientRect(); if (r.width < 2 || r.height < 2) return;
+      for (var a = x; a && a !== document.body; a = a.parentElement) { var z = window.getComputedStyle(a); if (z.display === "none" || z.visibility === "hidden") return; }
+      rs.push(r);
+    }); } catch (e) {}
+    for (var step = 0; step < 16; step++, top += 10) {
+      var lim = right; rs.forEach(function (r) { if (r.bottom > top - 4 && r.top < top + 78 && r.left > W * 0.55) lim = Math.min(lim, r.left - 10); });
+      var maxW = lim - 16; if (maxW < 150) continue;
+      bEl.style.fontSize = skFit(h, maxW, 28) + "px";
+      var w = Math.min(maxW, Math.max(skEl.offsetWidth, 100)), hh = skEl.offsetHeight || 70, cx = Math.round(16 + maxW / 2), L = cx - w / 2, R = cx + w / 2, B = top + hh;
+      if (B > H * 0.62) break;
+      if (!rs.some(function (r) { return r.left < R + 4 && r.right > L - 4 && r.top < B + 4 && r.bottom > top - 4; })) { skEl.style.top = top + "px"; skEl.style.left = cx + "px"; return true; }
+    }
+    return false;
+  }
+  var skWant = null;   // お祝いの札で引っこめた「まだの式」は、札が全部消えた後にもう1度出す
+  function skHide() { clearTimeout(skT); clearTimeout(skT2); skEl.classList.remove("on"); skT2 = setTimeout(function () { skEl.hidden = true; }, 500); }
+  window.TW_SK_HIDE = skHide;
+  window.TW_SK_BACK = function () { var w = skWant; if (!w) return; var s = stats(); if (!s || skHas(s.key)) { skWant = null; return; } setTimeout(function () { if (skWant === w && !busy) skShow(w.f, false, 6000, w.note); }, 700); };
+  function skShow(f, gotIt, ms, note, tries) {
+    clearTimeout(skT); clearTimeout(skT2);
+    if (document.body.classList.contains("tw-pv")) return;
+    if (busy) { if ((tries || 0) < 12) skT = setTimeout(function () { skShow(f, gotIt, ms, note, (tries || 0) + 1); }, 1500); return; }   // お祝いの札が出ている間は待つ
+    skEl.querySelector("b").innerHTML = f.h; skEl.querySelector("span").textContent = note;
+    skEl.className = "tg-shiki" + (gotIt ? " got" : ""); skEl.hidden = false;
+    if (!skPlace(f.h)) { skEl.hidden = true; skWant = null; return; }
+    skWant = gotIt ? null : { f: f, note: note };
+    void skEl.offsetWidth; skEl.classList.add("on");
+    skT = setTimeout(function () { skWant = null; skEl.classList.remove("on"); skT2 = setTimeout(function () { skEl.hidden = true; }, 1000); }, ms);
+  }
+  function skGrant(s) {   // その日に初めて積んだ時: 今日の式を手に入れる
+    if (!s || skHas(s.key)) return null;
+    var n = skGot.length, f = SHIKI[n % SHIKI.length];
+    skGot.push(s.key); ls("tw-shiki", JSON.stringify(skGot)); skWant = null;
+    var px = skFit(f.h, Math.min(window.innerWidth - 40, 420) - 60, 34);
+    return { cls: "shiki", top: "今日の式 " + (n + 1) + "個目", big: '<em class="sk-f" style="font-size:' + px + 'px">' + f.h + '</em>', sub: f.n + "<br>" + f.d, conf: 70, colors: ["#f6dc9c", "#c9a24e", "#fff4c4", "#ffffff"], sound: sBadge, ms: 3400, f: f };
+  }
+  function skOpen() {   // 開いた時: まだなら金の線で浮かべる。もう手に入れた日は、金色で少しだけ見せる
+    var s = stats(); if (!s) return;
+    if (skHas(s.key)) { skShow(SHIKI[(skGot.length - 1) % SHIKI.length], true, 3600, "今日の式は 手に入れた"); return; }
+    if (s.today > 0) { var o = skGrant(s); if (o) celebrate(o); return; }
+    skShow(SHIKI[skGot.length % SHIKI.length], false, 7500, "1個 積むと 光る");
+  }
+  var skDay = "";
+  afterSplash(function () { var s = stats(); skDay = s ? s.key : ""; skOpen(); }, 1100);
+  document.addEventListener("visibilitychange", function () { if (document.hidden) return; var s = stats(); if (s && s.key !== skDay) { skDay = s.key; setTimeout(skOpen, 600); } });
+  window.TW_SHIKI_SHELF = function () {
+    var n = skGot.length, N = SHIKI.length, maxW = Math.min(window.innerWidth, 520) - 96;
+    var h = '<div class="tg-shelf tg-skshelf" data-awase="soto"><b>集めた式 ' + Math.min(n, N) + ' / ' + N + (n > N ? "・" + (Math.floor(n / N) + 1) + "周目" : "") + '</b><div class="sk-list">';
+    for (var i = Math.min(n, N) - 1; i >= 0; i--) { var f = SHIKI[i]; h += '<div class="sk-r"><em class="sk-f" style="font-size:' + skFit(f.h, maxW, 20) + 'px">' + f.h + '</em><b>' + f.n + '</b><small>' + f.d + '</small></div>'; }
+    if (n < N) h += '<div class="sk-r lock"><em class="sk-f">？</em><small>' + (n ? "次の式は 積んだ日に 光る" : "1個 積むと 最初の式が 光る") + '</small></div>';
+    return h + '</div></div>';
+  };
   // 12/8: 開いた一瞬の幕（splash.html）が消えてから祝う（幕の下で祝って見えない、という事が無い様に）
   function afterSplash(f, ms) { var go = function () { setTimeout(f, ms); }; if (window.TW_SPLASH_END || !document.getElementById("tw-sp")) go(); else window.addEventListener("tw-splash-end", go, { once: true }); }
   // 継続の月が増えた後、最初に開いた時に1回だけ祝う（2年などの節目は大きく）
