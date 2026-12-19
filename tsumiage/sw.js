@@ -1,5 +1,5 @@
 // 積み上げ帳アプリの留守番係: 一度開けば、電波が無くても開ける。新しい版が有れば次に開いた時に入れ替わる
-var V = "tsumiage-9ff0d9d2db", KA = "tsumiage-a", KF = "tsumiage-f";   // KA: 絵と three.js（名前が中身で決まる）・KF: 字の形。どちらも版をまたいで持ち続ける
+var V = "tsumiage-a3162d8969", KA = "tsumiage-a", KF = "tsumiage-f";   // KA: 絵と three.js（名前が中身で決まる）・KF: 字の形。どちらも版をまたいで持ち続ける
 var FILES = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(V).then(function (c) { return c.addAll(FILES.map(function (f) { return new Request(f, { cache: "reload" }); }));   /* 新しい版は、必ずサーバーの今の物を入れる（ブラウザの手元の古い写しを入れない） */ }).then(function () { return self.skipWaiting(); }));
