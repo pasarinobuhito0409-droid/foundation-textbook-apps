@@ -1384,6 +1384,35 @@ body.app.tw-pv .tg-shiki{opacity:0!important}
 .tg-cel span{word-break:keep-all;text-wrap-style:balance}
 body.app:not(.ui-peek):not(.tw-zen) .sora-zen-btn{visibility:hidden}
 
+/* ===== UI v4（12/19 CEO「カードが出る表示がダサい」）: ゲームのごほうびの札 ===== */
+.tg-cel{--pl:radial-gradient(130% 120% at 50% 0%,#3a2a4a 0%,#1a1226 55%,#0d0a14 100%);--rim:linear-gradient(160deg,#fff3c4,#e8b452 30%,#8a5a1c 55%,#f6d27a 80%,#fff0b8);--ray:rgba(255,214,130,.20);
+  background:transparent!important;border:0!important;box-shadow:none!important;padding:22px 30px 18px;transform:translate(-50%,-50%) scale(.3) rotate(-4deg);
+  transition:opacity .3s ease,transform .55s cubic-bezier(.18,1.6,.32,1)}
+.tg-cel.on{transform:translate(-50%,-50%) scale(1) rotate(0deg)}
+.tg-cel::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:22px;
+  background:linear-gradient(115deg,transparent 0 38%,rgba(255,250,225,.28) 46%,transparent 54% 100%) no-repeat -220% 0/250% 100%,var(--pl) padding-box,var(--rim) border-box;
+  border:3px solid transparent;box-shadow:0 0 0 1px rgba(0,0,0,.45),0 20px 46px rgba(0,0,0,.6),0 0 34px rgba(255,196,90,.38),inset 0 1px 0 rgba(255,255,255,.25)}
+.tg-cel.on::after{animation:tgShine 1.25s .35s ease-out both}
+@keyframes tgShine{from{background-position:-220% 0,0 0,0 0}to{background-position:220% 0,0 0,0 0}}
+.tg-cel::before{content:"";position:absolute;left:50%;top:46%;width:560px;height:560px;margin:-280px 0 0 -280px;z-index:-1;border-radius:50%;opacity:0;
+  background:repeating-conic-gradient(from 0deg,var(--ray) 0 7deg,transparent 7deg 18deg);
+  -webkit-mask:radial-gradient(circle,#000 16%,rgba(0,0,0,.55) 34%,transparent 62%);mask:radial-gradient(circle,#000 16%,rgba(0,0,0,.55) 34%,transparent 62%);transition:opacity .5s ease}
+.tg-cel.on::before{opacity:1;animation:tgRay 14s linear infinite}
+@keyframes tgRay{to{transform:rotate(360deg)}}
+.tg-cel i{order:-1;display:inline-block;margin:-36px 0 6px;padding:5px 18px 6px;border-radius:999px;font-size:13px;letter-spacing:.28em;padding-left:calc(18px + .28em);color:#3a2206;
+  background:linear-gradient(180deg,#fff1bf,#f2c459 55%,#c98d2a);box-shadow:0 3px 0 #6d4210,0 6px 14px rgba(0,0,0,.45);white-space:nowrap}
+.tg-cel b{background:linear-gradient(180deg,#fffaf0 0%,#ffe7a6 45%,#f0b84a 70%,#fff0c0 100%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 3px 0 rgba(70,36,6,.85)) drop-shadow(0 0 14px rgba(255,200,100,.45))}
+.tg-cel span{color:#f6ead4}
+.tg-cel .tg-medal{margin:2px 0 4px}
+.tg-cel.kz{--pl:radial-gradient(130% 120% at 50% 0%,#24406e 0%,#13213d 55%,#0a1020 100%)}
+.tg-cel.title{--pl:radial-gradient(130% 120% at 50% 0%,#4a2f6e 0%,#24163a 55%,#100a1a 100%);--ray:rgba(215,194,255,.20)}
+.tg-cel.stage{--pl:radial-gradient(130% 120% at 50% 0%,#2c4a8a 0%,#16244a 55%,#0a0e22 100%);--ray:rgba(255,230,160,.26)}
+.tg-cel.shiki{--pl:radial-gradient(130% 120% at 50% 0%,#1f2c4c 0%,#121a30 55%,#0a0a14 100%)}
+.tg-cel.shiki b{filter:drop-shadow(0 0 8px rgba(255,205,110,.35))}
+.tg-cel.kin{--ray:rgba(255,214,110,.28)}
+.tg-cel.fire{--pl:radial-gradient(130% 120% at 50% 0%,#6a2a14 0%,#2e130c 55%,#140806 100%);--ray:rgba(255,140,60,.22)}
+@media (prefers-reduced-motion:reduce){.tg-cel.on::before,.tg-cel.on::after{animation:none}}
+
 </style>
 </head>
 <body class="app">
@@ -10091,7 +10120,7 @@ document.querySelectorAll('.kigou').forEach(function(k){
 </body>
 </html>
 
-<script>window.TRI_VER="30f66dedd3";
+<script>window.TRI_VER="50db688667";
 // ===== 積み上げ帳アプリ: 全画面の形・音の合図・留守番係 =====
 (function () {
   var root = document.documentElement;
@@ -10707,7 +10736,7 @@ document.querySelectorAll('.kigou').forEach(function(k){
     busy = true; if (window.TW_SK_HIDE) window.TW_SK_HIDE();
     cel.className = "tg-cel " + (o.cls || ""); cel.innerHTML = (o.icon || "") + '<i>' + o.top + '</i><b>' + o.big + '</b>' + (o.sub ? '<span>' + o.sub + '</span>' : "");
     void cel.offsetWidth; cel.classList.add("on");
-    if (o.conf) confetti(o.conf, o.colors || ["#f2c14e", "#fff1b8", "#ffffff", "#e3a63a", "#3d7be0", "#CC79A7", "#D55E00", "#2f9e5e"]);
+    if (o.conf) confetti(Math.round(o.conf * 0.6), o.colors || ["#f2c14e", "#fff1b8", "#ffffff", "#e3a63a", "#ffd98a", "#c9892a"]);   // 12/19 UI v4: 金と白だけ・数は6割（色とりどりで安っぽく見えた）
     if (o.sound) o.sound();
     if (window.TW_PEEK) window.TW_PEEK(5000);
     setTimeout(function () { cel.classList.remove("on"); setTimeout(nextCel, 420); }, o.ms || 2600);
