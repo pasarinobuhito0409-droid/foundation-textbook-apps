@@ -7138,6 +7138,8 @@ window.SORA3D = {"pano_machi": "a/348b8e08673641.jpg", "sun_machi": [0.665, 0.37
   resize();
 })();
 
+// 石の金の筋（ブレンダーで焼いた絵・赤緑青に3つの模様・12/19 版108）
+window.SORA_KINSUJI = "a/856161865a3a62.webp";
 
 // ===== 空へ伸びる塔（本物の立体・three.js）=====
 // 10/28 13:27 JST CEO「空が全然だめ！もっとゲームみたいにリアルに。ただ画像をつけただけ！」。
@@ -7804,7 +7806,7 @@ window.SORA3D = {"pano_machi": "a/348b8e08673641.jpg", "sun_machi": [0.665, 0.37
     x.putImageData(o, 0, 0); var t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; return t;
   }
   // 磨いた石: 種類ごとに模様の位置と向きを3通り（同じ模様が並ばない）。照り返しは空の景色から
-  var mats = {}, stoneImg = {};
+  var mats = {}, stoneImg = {}, veinTex31 = null;
   // 遠い塔の下ほど、大気の青いかすみで弱く（近いてっぺんはくっきり・宇宙では無し）
   var hzU = { hzC: { value: new T.Color(0x9db8e0) }, hzN: { value: 20 }, hzF: { value: 60 }, hzK: { value: 0 }, fdLo: { value: -1e6 }, fdHi: { value: -1e6 + 1 } };
   var hzV = new T.Vector3(), hzBlue = new T.Color(0xaecaf0);
@@ -8217,6 +8219,136 @@ function upgradeStoneEdge(T, mat, opts) {
   mat.needsUpdate = true;
   return mat;
 }
+// a31 石の金の筋（アストラ6.3・筋の絵はブレンダーで焼いた e/kinsuji.js）
+function upgradeStoneVein(T, mat, opts) {
+  opts = opts || {};
+
+  // a31 金継ぎの筋
+  if (typeof window !== "undefined" && "__oldVein" in window) return mat;
+  if (!opts.tex || mat.onBeforeCompile._stoneA31) return mat;
+
+  var ch = Math.max(0, Math.min(2, opts.ch | 0));
+  var k = Math.max(0, Math.min(2, opts.k == null ? 1 : opts.k));
+
+  var veinTex = { value: opts.tex };
+  var veinCh = {
+    value: new T.Vector3(
+      ch === 0 ? 1 : 0,
+      ch === 1 ? 1 : 0,
+      ch === 2 ? 1 : 0
+    )
+  };
+  var veinPower = { value: k };
+
+  // r128 は金色を線形RGBに変換して渡す
+  var veinGold = {
+    value: new T.Color(0xe8b84a).convertSRGBToLinear()
+  };
+
+  var prev = mat.onBeforeCompile;
+  var prevCacheKey = mat.customProgramCacheKey;
+  var oldKey = prevCacheKey
+    ? prevCacheKey.call(mat)
+    : String(prev);
+
+  function compile(sh, renderer) {
+    // hazify → contactAO → a15 → a16 を先に適用
+    if (prev) prev.call(this, sh, renderer);
+
+    var vm = "#include <project_vertex>";
+    var fm = "#include <lights_physical_fragment>";
+
+    if (sh.vertexShader.indexOf(vm) < 0 ||
+        sh.fragmentShader.indexOf(fm) < 0) return;
+
+    sh.uniforms.uVeinTex31 = veinTex;
+    sh.uniforms.uVeinCh31 = veinCh;
+    sh.uniforms.uVeinPower31 = veinPower;
+    sh.uniforms.uVeinGold31 = veinGold;
+
+    var vary = "varying vec2 vVeinUv31;\n";
+
+    sh.vertexShader = vary + sh.vertexShader;
+
+    sh.vertexShader = sh.vertexShader.replace(vm, [
+      vm,
+      // 写真の uvTransform を通さず、面ごとの元のUVを使う
+      // 絵の中央70%を使い、繰り返しの境界を面の外に出す
+      "vVeinUv31 = uv * 0.70 + vec2(0.15);"
+    ].join("\n"));
+
+    sh.fragmentShader = [
+      "uniform sampler2D uVeinTex31;",
+      "uniform vec3 uVeinCh31;",
+      "uniform float uVeinPower31;",
+      "uniform vec3 uVeinGold31;",
+      vary,
+      sh.fragmentShader
+    ].join("\n");
+
+    // r128 の物理照明計算に入る直前に素材を変更
+    sh.fragmentShader = sh.fragmentShader.replace(fm, [
+      "{",
+      // RGBのうち、viに対応する筋だけを取り出す
+      "  vec3 svRGB = texture2D(uVeinTex31, vVeinUv31).rgb;",
+      "  float svRaw = dot(svRGB, uVeinCh31);",
+
+      // 縮小表示でも主筋を残し、細い枝は控えめにする
+      "  float svMask = smoothstep(" + (window.__vLo || 0.16).toFixed(3) + ", " + (window.__vHi || 0.5).toFixed(3) + ", svRaw);",
+      "  float svK = clamp(svMask * uVeinPower31, 0.0, 1.0);",
+
+      // 1. 石の写真から明るい金色へ
+      "  diffuseColor.rgb = mix(",
+      "    diffuseColor.rgb, uVeinGold31, svK);",
+
+      // 2. 金属の反射と磨いた表面
+      "  metalnessFactor = mix(metalnessFactor, " + (window.__vM || 0.6).toFixed(3) + ", svK);",
+      "  roughnessFactor = mix(roughnessFactor, 0.16, svK);",
+
+      // 3. 光の当たりにくい向きにも、ごく弱い金色を残す
+      "  totalEmissiveRadiance += uVeinGold31",
+      "    * (" + (window.__vE || 0.4).toFixed(3) + " * svMask * uVeinPower31);",
+      "}",
+      fm
+    ].join("\n"));
+  }
+
+  compile._stoneA31 = true;
+  compile._stoneA16 = !!(prev && prev._stoneA16);
+  compile._stoneA15 = !!(prev && prev._stoneA15);
+  mat.onBeforeCompile = compile;
+
+  // ch・k・tex はuniformなので全種類でプログラムを共有できる
+  function cacheKey() {
+    return oldKey + "|stoneVeinA31";
+  }
+
+  mat.customProgramCacheKey = cacheKey;
+
+  // a16以前のdisposeリスナーが動く前に、元の関数へ戻す
+  var prevDispose = mat.dispose;
+  var ownDispose = Object.prototype.hasOwnProperty.call(mat, "dispose");
+
+  function disposeVein() {
+    if (mat.onBeforeCompile === compile) {
+      mat.onBeforeCompile = prev;
+    }
+    if (mat.customProgramCacheKey === cacheKey) {
+      mat.customProgramCacheKey = prevCacheKey;
+    }
+    if (mat.dispose === disposeVein) {
+      if (ownDispose) mat.dispose = prevDispose;
+      else delete mat.dispose;
+    }
+
+    // 筋のTextureは全素材で共有するため、ここでは破棄しない
+    return prevDispose.apply(this, arguments);
+  }
+
+  mat.dispose = disposeVein;
+  mat.needsUpdate = true;
+  return mat;
+}
 
   function matFor(key, vi) {
     vi = vi || 0; var id = key + vi;
@@ -8246,6 +8378,7 @@ function upgradeStoneEdge(T, mat, opts) {
     }
     if (!window.__oldStone) upgradeStone(T, m, { polish: window.__pol || 1.0, scratches: 0.75 });
     if (!window.__oldStone && !window.__oldEdge) upgradeStoneEdge(T, m, { edge: window.__sEdge || 1.0, weight: window.__sW || 1.0, contact: window.__sC || 1.0 });
+    if (!window.__oldStone && !("__oldVein" in window) && window.SORA_KINSUJI) { if (!veinTex31) { veinTex31 = new T.TextureLoader().load(window.SORA_KINSUJI, function () { kick(); }); veinTex31.anisotropy = ANISO; } upgradeStoneVein(T, m, { tex: veinTex31, ch: vi, k: window.__vK == null ? 1 : window.__vK }); }
     paint(); m.userData.paint = paint;
     mats[id] = m; return m;
   }
@@ -10750,7 +10883,7 @@ document.querySelectorAll('.kigou').forEach(function(k){
 </body>
 </html>
 
-<script>window.TRI_VER="d9d18e15d6";
+<script>window.TRI_VER="80fa655c2d";
 // ===== 積み上げ帳アプリ: 全画面の形・音の合図・留守番係 =====
 (function () {
   var root = document.documentElement;
