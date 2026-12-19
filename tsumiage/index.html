@@ -1364,6 +1364,25 @@ body.app.tw-pv .tg-shiki{opacity:0!important}
 .kin-grid i.now{border-color:rgba(255,226,150,.9);box-shadow:0 0 0 1px rgba(255,226,150,.25)}
 .kin-grid i.now u{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(180deg,#f6cf63,#d99a2b);text-decoration:none}
 @media (prefers-reduced-motion:reduce){.kin-i{animation:none}}
+/* ===== 12/19 UI v3（島と同じ札の形・下のボタンを1列に収める・紙ふぶきを札の下へ） ===== */
+:root{--u3-bg:rgba(20,15,10,.82);--u3-card:rgba(38,30,22,.9);--u3-line:rgba(255,214,140,.22);--u3-gold:#f0cf5a;--u3-tx:#f6efe0}
+.tg-confetti{z-index:21!important}
+.tg-hud{background:var(--u3-bg)!important;border:1px solid var(--u3-line)!important;border-radius:20px!important;box-shadow:0 8px 24px rgba(0,0,0,.45)!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.sora-meter{background:linear-gradient(to left,rgba(14,10,6,.62),rgba(14,10,6,.38) 70%,rgba(14,10,6,0))!important;border-radius:14px 0 0 14px;padding-left:10px}
+.sora-meter em{text-shadow:0 1px 2px #000,0 0 6px rgba(0,0,0,.8)!important}
+.plus.plus4{display:grid!important;grid-template-columns:none!important;grid-auto-flow:column!important;grid-auto-columns:minmax(0,1fr)!important;gap:6px!important;left:0!important;right:0!important;width:auto!important;
+  padding:10px max(10px,env(safe-area-inset-left,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-right,0px))!important;
+  background:linear-gradient(to top,rgba(14,10,6,.94),rgba(14,10,6,.8) 75%,rgba(14,10,6,0))!important;border:0!important;box-shadow:none!important;overflow:visible!important}
+.plus.plus4>button{min-width:0!important;width:auto!important;max-width:none!important;height:64px!important;margin:0!important;border-radius:16px!important;
+  background:var(--u3-card)!important;border:1px solid var(--u3-line)!important;box-shadow:inset 0 -3px 0 rgba(0,0,0,.35),0 2px 6px rgba(0,0,0,.35)!important;
+  display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:4px!important;padding:6px 2px!important;color:var(--u3-tx)!important}
+.plus.plus4>button:active{transform:translateY(2px)}
+.plus.plus4 .pp{display:none!important}
+.plus.plus4 .pk{font-size:17px!important;line-height:1!important}
+.plus.plus4 .pn{font-size:15px!important;font-weight:800!important;line-height:1.3!important;height:auto!important;white-space:nowrap!important;letter-spacing:.02em!important;max-width:100%;overflow:visible!important;padding:0 1px}
+.plus.plus4 .p-add{background:transparent!important;border:1px dashed var(--u3-line)!important;box-shadow:none!important}
+.tg-cel span{word-break:keep-all;text-wrap-style:balance}
+body.app:not(.ui-peek):not(.tw-zen) .sora-zen-btn{visibility:hidden}
 
 </style>
 </head>
@@ -10072,7 +10091,7 @@ document.querySelectorAll('.kigou').forEach(function(k){
 </body>
 </html>
 
-<script>window.TRI_VER="fe2096d5da";
+<script>window.TRI_VER="30f66dedd3";
 // ===== 積み上げ帳アプリ: 全画面の形・音の合図・留守番係 =====
 (function () {
   var root = document.documentElement;
