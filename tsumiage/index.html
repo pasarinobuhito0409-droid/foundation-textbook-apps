@@ -1412,6 +1412,9 @@ body.app:not(.ui-peek):not(.tw-zen) .sora-zen-btn{visibility:hidden}
 .tg-cel.kin{--ray:rgba(255,214,110,.28)}
 .tg-cel.fire{--pl:radial-gradient(130% 120% at 50% 0%,#6a2a14 0%,#2e130c 55%,#140806 100%);--ray:rgba(255,140,60,.22)}
 @media (prefers-reduced-motion:reduce){.tg-cel.on::before,.tg-cel.on::after{animation:none}}
+/* 12/19 UI v4b（アストラ a11 検査「メダルが小さく札の中が寂しい」）: メダルと金の箱の印を大きく、後ろに光の輪 */
+.tg-cel .tg-medal{width:124px;height:124px;margin:0 0 2px;filter:drop-shadow(0 8px 14px rgba(0,0,0,.55)) drop-shadow(0 0 18px rgba(255,214,120,.45))}
+.tg-cel .kin-i{transform:scale(1.45);margin:14px 0 16px;filter:drop-shadow(0 0 16px rgba(255,200,90,.6))}
 
 </style>
 </head>
@@ -10342,7 +10345,7 @@ document.querySelectorAll('.kigou').forEach(function(k){
 </body>
 </html>
 
-<script>window.TRI_VER="7bc6b76cb2";
+<script>window.TRI_VER="71690be661";
 // ===== 積み上げ帳アプリ: 全画面の形・音の合図・留守番係 =====
 (function () {
   var root = document.documentElement;
