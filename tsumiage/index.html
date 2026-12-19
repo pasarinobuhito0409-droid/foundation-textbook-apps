@@ -8987,6 +8987,478 @@ function upgradeStoneVeinA33(T, mat, opts) {
 // 2. 金の象眼
 // ============================================================
 
+// 12/19 版115: アストラ6.3 a50 の金の筋（太さの変化・縁の光と陰・石ごとに模様を回す）。種は部屋の直しで素材ごとの値（opts.vr）。window.__oldVein50 で a33
+function upgradeStoneVeinA50(T, mat, opts) {
+  opts = opts || {};
+
+  var w = typeof window !== "undefined" ? window : {};
+
+  if ("__oldVein" in w) return mat;
+  if (!opts.tex || (mat.onBeforeCompile &&
+      mat.onBeforeCompile._stoneA31)) return mat;
+
+  var ch = Math.max(0, Math.min(2, opts.ch | 0));
+  var k = Math.max(0, Math.min(2,
+    opts.k == null ? 1 : opts.k));
+
+  var veinTex = { value: opts.tex };
+
+  var veinCh = {
+    value: new T.Vector3(
+      ch === 0 ? 1 : 0,
+      ch === 1 ? 1 : 0,
+      ch === 2 ? 1 : 0
+    )
+  };
+
+  // 部屋の直し: 石ごとの模様は素材ごとの種（opts.vr 0〜3 で回す向き・ずらし）
+  var vr = (opts.vr | 0) & 3;
+  var SH50 = [[0.5, 0.5], [0.18, 0.77], [0.83, 0.26], [0.36, 0.12]];
+  var veinSeed = { value: new T.Vector3(SH50[(vr + ch) & 3][0], SH50[(vr + ch * 2) & 3][1], (vr + 0.5) / 4) };
+
+  var veinPower = {
+    get value() {
+      var v = w.__vK == null ? k : Number(w.__vK);
+      return isFinite(v) ? Math.max(0, Math.min(2, v)) : k;
+    }
+  };
+
+  // true でa33の模様・太さ・陰影に戻す
+  var veinOld = {
+    get value() {
+      return !!w.__oldVein50;
+    }
+  };
+
+  var veinGold = {
+    value: new T.Color(0xe8b84a).convertSRGBToLinear()
+  };
+
+  var veinTune = {
+    value: new T.Vector4(
+      w.__vLo == null ? 0.16 : w.__vLo,
+      w.__vHi == null ? 0.50 : w.__vHi,
+      w.__vM  == null ? 0.60 : w.__vM,
+      w.__vE  == null ? 0.40 : w.__vE
+    )
+  };
+
+  mat.extensions = mat.extensions || {};
+  mat.extensions.derivatives = true;
+
+  var prev = mat.onBeforeCompile;
+  var prevCacheKey = mat.customProgramCacheKey;
+  var oldKey = prevCacheKey
+    ? prevCacheKey.call(mat)
+    : String(prev);
+
+  function compile(sh, renderer) {
+    // hazify → contactAO → a15 → a16 を維持
+    if (prev) prev.call(this, sh, renderer);
+
+    var vm = "#include <project_vertex>";
+    var fm = "#include <lights_physical_fragment>";
+    var tm = "#include <tonemapping_fragment>";
+
+    if (sh.vertexShader.indexOf(vm) < 0 ||
+        sh.fragmentShader.indexOf(fm) < 0 ||
+        sh.fragmentShader.indexOf(tm) < 0) return;
+
+    sh.uniforms.uVeinTex50 = veinTex;
+    sh.uniforms.uVeinCh50 = veinCh;
+    sh.uniforms.uVeinPower50 = veinPower;
+    sh.uniforms.uVeinGold50 = veinGold;
+    sh.uniforms.uVeinTune50 = veinTune;
+    sh.uniforms.uVeinOld50 = veinOld;
+    sh.uniforms.uVeinSeed50 = veinSeed;
+
+    // ========================================================
+    // 1. 石ごとの位置から模様を決める
+    //    頂点属性の追加なし。乱数計算は頂点側だけ
+    // ========================================================
+
+    sh.vertexShader = `
+uniform bool uVeinOld50;
+uniform vec3 uVeinSeed50;
+varying vec2 vVeinUv50;
+
+vec3 stoneHash50(vec3 p) {
+  p = fract(p * vec3(0.1031, 0.1030, 0.0973));
+  p += dot(p, p.yxz + 33.33);
+  return fract((p.xxy + p.yzz) * p.zyx);
+}
+` + sh.vertexShader;
+
+    sh.vertexShader = sh.vertexShader.replace(vm, `
+${vm}
+{
+  if (uVeinOld50) {
+    vVeinUv50 = uv * 0.70 + vec2(0.15);
+  } else {
+    // 部屋の直し: 種は石の位置でなく、素材ごとの値（石が沈む・落ちる時に模様が変わらない）
+    vec3 svSeed = uVeinSeed50;
+
+    vec2 svP = uv - vec2(0.5);
+
+    // 0・90・180・270度
+    // 元の模様の縮尺を維持し、画像の外を読まない
+    float svRot = floor(svSeed.z * 4.0);
+
+    if (svRot >= 2.0) svP = -svP;
+
+    if (mod(svRot, 2.0) > 0.5) {
+      svP = vec2(-svP.y, svP.x);
+    }
+
+    vec2 svShift = (svSeed.xy - 0.5) * 0.28;
+
+    vVeinUv50 = svP * 0.70 + vec2(0.5) + svShift;
+  }
+}
+`);
+
+    // ========================================================
+    // 2. RGBの元画像をそのまま使う
+    // ========================================================
+
+    sh.fragmentShader = `
+uniform sampler2D uVeinTex50;
+uniform vec3 uVeinCh50;
+uniform float uVeinPower50;
+uniform vec3 uVeinGold50;
+uniform vec4 uVeinTune50;
+uniform bool uVeinOld50;
+
+varying vec2 vVeinUv50;
+
+float stoneRaw50(vec2 p) {
+  return dot(texture2D(uVeinTex50, p).rgb, uVeinCh50);
+}
+` + sh.fragmentShader;
+
+    sh.fragmentShader = sh.fragmentShader.replace(fm, `
+
+float svGold50 = 0.0;
+float svLight50 = 0.0;
+float svShade50 = 0.0;
+float svFlash50 = 0.0;
+float svGroove50 = 0.0;
+
+{
+  vec2 svUV = vVeinUv50;
+  float svPower = uVeinPower50;
+
+  // ======================================================
+  // 3. 中央と上下左右。a33と同じ合計5回
+  // ======================================================
+
+  float svStep = uVeinOld50 ? 0.65 : 0.92;
+
+  vec2 svDX = dFdx(svUV) * svStep;
+  vec2 svDY = dFdy(svUV) * svStep;
+
+  float svRaw = stoneRaw50(svUV);
+
+  vec4 svAround = vec4(
+    stoneRaw50(svUV - svDX),
+    stoneRaw50(svUV + svDX),
+    stoneRaw50(svUV - svDY),
+    stoneRaw50(svUV + svDY)
+  );
+
+  float svLo = uVeinTune50.x;
+  float svHi = uVeinTune50.y;
+
+  // ======================================================
+  // 4. 金脈の途中で太さを変える
+  //    長い膨らみと短い膨らみを重ねる
+  //    既に読んだ周囲の値で太い部分を広げる
+  // ======================================================
+
+  float svWide = 0.0;
+
+  if (!uVeinOld50) {
+    float svWave =
+        0.62 * sin(dot(svUV, vec2(29.0, 19.0))
+                   + 1.35 * sin(svUV.y * 23.0))
+      + 0.38 * sin(dot(svUV, vec2(-47.0, 71.0)));
+
+    svWide = smoothstep(-0.72, 0.72, svWave);
+
+    float svNear = max(
+      max(svAround.x, svAround.y),
+      max(svAround.z, svAround.w)
+    );
+
+    // 細い所は元の輪郭に近く、太い所は約1px広げる
+    float svGrow = mix(0.045, 0.51, svWide);
+
+    svRaw += max(svNear - svRaw, 0.0) * svGrow;
+
+    svLo *= mix(1.22, 0.68, svWide);
+    svHi *= mix(1.12, 0.80, svWide);
+    svHi = max(svHi, svLo + 0.035);
+  }
+
+  float svMask = smoothstep(svLo, svHi, svRaw);
+  float svK = clamp(svMask * svPower, 0.0, 1.0);
+
+  svGold50 = svK;
+
+  // ======================================================
+  // 5. 丸みのある金属の断面
+  //    左右・上下の高さの差から傾きを取る
+  // ======================================================
+
+  vec4 svH = smoothstep(svLo, svHi + 0.12, svAround);
+
+  vec2 svSlope = vec2(
+    svH.y - svH.x,
+    svH.w - svH.z
+  );
+
+  vec3 svPX = dFdx(-vViewPosition);
+  vec3 svPY = dFdy(-vViewPosition);
+
+  float svScale = max(
+    max(length(svPX), length(svPY)),
+    0.000001
+  );
+
+  svPX /= svScale;
+  svPY /= svScale;
+
+  vec3 svTX = cross(svPY, normal);
+  vec3 svTY = cross(normal, svPX);
+
+  float svDet = dot(svPX, svTX);
+
+  vec3 svGrad = sign(svDet) *
+    (svSlope.x * svTX + svSlope.y * svTY);
+
+  if (svK > 0.0) {
+
+    float svBump = uVeinOld50
+      ? 0.24
+      : mix(0.48, 0.64, svWide);
+
+    normal = normalize(normal - svGrad * (svBump * svK));
+
+    if (uVeinOld50) {
+
+      // ==================================================
+      // a33の見た目に戻す
+      // ==================================================
+
+      float svRim = smoothstep(0.0, 0.18, svMask)
+                  * (1.0 - smoothstep(0.18, 0.62, svMask));
+
+      svGroove50 = svRim * clamp(svPower, 0.0, 1.0);
+
+      diffuseColor.rgb = mix(
+        diffuseColor.rgb, uVeinGold50, svK
+      );
+
+      metalnessFactor = mix(
+        metalnessFactor, uVeinTune50.z, svK
+      );
+
+      float svRough = mix(0.145, 0.105, svMask);
+
+      roughnessFactor = mix(
+        roughnessFactor, svRough, svK
+      );
+
+      totalEmissiveRadiance += uVeinGold50
+        * (uVeinTune50.w * 0.85 * svK);
+
+    } else {
+
+      // ==================================================
+      // 6. 左上を向く縁に光、反対の縁に細い陰
+      //    筋の内側だけに入れる
+      // ==================================================
+
+      float svLen = length(svSlope);
+      vec2 svDir = svSlope / max(svLen, 0.0001);
+
+      float svFacing = dot(
+        svDir, vec2(0.5547, -0.83205)
+      );
+
+      float svEdge = smoothstep(0.045, 0.88, svLen);
+
+      float svBright = svEdge
+        * smoothstep(-0.04, 0.70, svFacing);
+
+      float svDark = svEdge
+        * smoothstep(-0.04, 0.70, -svFacing);
+
+      float svBoost = mix(
+        1.0, 1.32, clamp(svPower - 1.0, 0.0, 1.0)
+      );
+
+      svLight50 = svBright * svK * svBoost;
+      svShade50 = svDark * svK * svBoost;
+
+      // 金と石の接する細い部分
+      float svRim = smoothstep(0.0, 0.22, svMask)
+                  * (1.0 - smoothstep(0.22, 0.72, svMask));
+
+      svGroove50 = svRim * svK;
+
+      // ==================================================
+      // 7. 金の中央は磨き、縁にはわずかに粗さを残す
+      // ==================================================
+
+      vec3 svMetalColor = uVeinGold50
+        * vec3(1.04, 0.96, 0.84);
+
+      diffuseColor.rgb = mix(
+        diffuseColor.rgb, svMetalColor, svK
+      );
+
+      float svMetal = mix(
+        clamp(uVeinTune50.z, 0.0, 1.0), 1.0, 0.62
+      );
+
+      metalnessFactor = mix(
+        metalnessFactor, svMetal, svK
+      );
+
+      float svRough = mix(0.115, 0.205, svEdge);
+
+      roughnessFactor = mix(
+        roughnessFactor, svRough, svK
+      );
+
+      // 発光の一様な黄色を弱め、金属の明暗を残す
+      totalEmissiveRadiance += svMetalColor
+        * (uVeinTune50.w * 0.65 * svK);
+
+      // ==================================================
+      // 8. 見る角度と盛り上がりに応じて動く照り返し
+      //    環境マップの追加なし
+      // ==================================================
+
+      vec3 svEye = isOrthographic
+        ? vec3(0.0, 0.0, 1.0)
+        : normalize(vViewPosition);
+
+      vec3 svRef = reflect(-svEye, normal);
+
+      float svBand = dot(
+        svRef, vec3(-0.455, 0.802, 0.387)
+      );
+
+      float svGlint = 1.0 - smoothstep(
+        0.035, 0.245, abs(svBand - 0.48)
+      );
+
+      svFlash50 = svGlint
+        * (0.46 + 0.54 * svEdge)
+        * (1.0 - 0.82 * svDark)
+        * svK * svBoost;
+    }
+  }
+}
+
+${fm}
+`);
+
+    // ========================================================
+    // 9. 照明計算後。金の部分だけに明暗を仕上げる
+    // ========================================================
+
+    sh.fragmentShader = sh.fragmentShader.replace(tm, `
+{
+  if (svGold50 > 0.0) {
+
+    vec3 svC = gl_FragColor.rgb;
+    float svPeak = max(svC.r, max(svC.g, svC.b));
+
+    // 強い反射で金が白く抜けるのを抑える
+    if (svPeak > 0.80) {
+      float svSoft = 0.80 + 0.18 *
+        (1.0 - exp(-(svPeak - 0.80) / 0.18));
+
+      svC *= mix(1.0, svSoft / svPeak, svGold50);
+    }
+
+    if (uVeinOld50) {
+
+      svC *= 1.0 - 0.24 * svGroove50;
+
+    } else {
+
+      // 石との境界に細い溝
+      svC *= 1.0 - 0.32 * svGroove50;
+
+      // 反対側の縁。金の深い琥珀色を残す
+      svC *= mix(
+        vec3(1.0),
+        vec3(0.43, 0.31, 0.19),
+        min(svShade50, 1.0)
+      );
+
+      // 光を受ける縁。中央の金より明るい淡い金色
+      svC += vec3(1.00, 0.80, 0.43)
+           * (0.57 * svLight50);
+
+      // 金属面を走る、少し白寄りの照り返し
+      svC += vec3(1.00, 0.89, 0.63)
+           * (0.32 * svFlash50);
+    }
+
+    gl_FragColor.rgb = svC;
+  }
+}
+${tm}
+`);
+  }
+
+  compile._stoneA31 = true;
+  compile._stoneA50 = true;
+  compile._stoneA16 = !!(prev && prev._stoneA16);
+  compile._stoneA15 = !!(prev && prev._stoneA15);
+
+  mat.onBeforeCompile = compile;
+
+  function cacheKey() {
+    return oldKey + "|stoneVeinA50";
+  }
+
+  mat.customProgramCacheKey = cacheKey;
+
+  var prevDispose = mat.dispose;
+  var ownDispose = Object.prototype.hasOwnProperty.call(
+    mat, "dispose"
+  );
+
+  function disposeVein() {
+    if (mat.onBeforeCompile === compile) {
+      mat.onBeforeCompile = prev;
+    }
+
+    if (mat.customProgramCacheKey === cacheKey) {
+      mat.customProgramCacheKey = prevCacheKey;
+    }
+
+    if (mat.dispose === disposeVein) {
+      if (ownDispose) mat.dispose = prevDispose;
+      else delete mat.dispose;
+    }
+
+    // 共有Textureは破棄しない
+    return prevDispose.apply(this, arguments);
+  }
+
+  mat.dispose = disposeVein;
+  mat.needsUpdate = true;
+
+  return mat;
+}
+
 function upgradeStoneVein(T, mat, opts) {
   opts = opts || {};
 
@@ -9371,8 +9843,8 @@ function upgradeStoneVein(T, mat, opts) {
   });
 }
 
-  function matFor(key, vi) {
-    vi = vi || 0; var id = key + vi;
+  function matFor(key, vi, vr) {
+    vi = vi || 0; vr = window.__oldVein50 ? 0 : (vr || 0) & 3; var id = key + vi + (vr ? "r" + vr : "");
     if (mats[id]) return mats[id];
     var m = contactAO(hazify(new T.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.24, metalness: 0.0, clearcoat: 1.0, clearcoatRoughness: 0.06, envMapIntensity: 1.05, aoMap: edgeAO, aoMapIntensity: 0.45 })));
     function paint() {   // 色を後から変えた時も、同じ石の色を塗り直す（11/7 CEO「色を後で変えられる自由さ」）
@@ -9399,11 +9871,11 @@ function upgradeStoneVein(T, mat, opts) {
     }
     if (!window.__oldStone) upgradeStone(T, m, { polish: window.__pol || 1.0, scratches: 0.75 });
     if (!window.__oldStone && !window.__oldEdge) upgradeStoneEdge(T, m, { edge: window.__sEdge || 1.0, weight: window.__sW || 1.0, contact: window.__sC || 1.0 });
-    if (!window.__oldStone && !("__oldVein" in window) && window.SORA_KINSUJI) { if (!veinTex31) { veinTex31 = new T.TextureLoader().load(window.SORA_KINSUJI, function () { kick(); }); veinTex31.anisotropy = ANISO; } if (window.SORA_HADA && !("__oldSkin" in window)) { if (!hadaTex35) { hadaTex35 = new T.TextureLoader().load(window.SORA_HADA, function () { kick(); }); hadaTex35.encoding = T.LinearEncoding; hadaTex35.anisotropy = ANISO; } upgradeStoneSkin(T, m, { tex: hadaTex35, k: window.__hK == null ? 1 : window.__hK, vi: vi }); } (window.__vein35 ? upgradeStoneVein : upgradeStoneVeinA33)(T, m, { tex: veinTex31, ch: vi, k: window.__vK == null ? 1 : window.__vK }); }
+    if (!window.__oldStone && !("__oldVein" in window) && window.SORA_KINSUJI) { if (!veinTex31) { veinTex31 = new T.TextureLoader().load(window.SORA_KINSUJI, function () { kick(); }); veinTex31.anisotropy = ANISO; } if (window.SORA_HADA && !("__oldSkin" in window)) { if (!hadaTex35) { hadaTex35 = new T.TextureLoader().load(window.SORA_HADA, function () { kick(); }); hadaTex35.encoding = T.LinearEncoding; hadaTex35.anisotropy = ANISO; } upgradeStoneSkin(T, m, { tex: hadaTex35, k: window.__hK == null ? 1 : window.__hK, vi: vi }); } (window.__vein35 ? upgradeStoneVein : window.__oldVein50 ? upgradeStoneVeinA33 : upgradeStoneVeinA50)(T, m, { tex: veinTex31, ch: vi, vr: vr, k: window.__vK == null ? 1 : window.__vK }); }
     paint(); m.userData.paint = paint;
     mats[id] = m; return m;
   }
-  window.SORA3D_RECOLOR = function (key) { for (var vi = 0; vi < 3; vi++) { var m = mats[key + vi]; if (m && m.userData.paint) m.userData.paint(); } if (zen) { var zm = zMats[key]; if (zm) { zm.map = null; } } if (window.TOU_KINDS) { var KD = window.TOU_KINDS.filter(function (q) { return q.key === key; })[0]; if (KD) COL[key] = KD.color; } kick(); };
+  window.SORA3D_RECOLOR = function (key) { for (var vi = 0; vi < 3; vi++) for (var vr = 0; vr < 4; vr++) { var m = mats[key + vi + (vr ? "r" + vr : "")]; if (m && m.userData.paint) m.userData.paint(); } if (zen) { var zm = zMats[key]; if (zm) { zm.map = null; } } if (window.TOU_KINDS) { var KD = window.TOU_KINDS.filter(function (q) { return q.key === key; })[0]; if (KD) COL[key] = KD.color; } kick(); };
   var goldEdge = new T.LineBasicMaterial({ color: 0xf0c66c, transparent: true, opacity: 0.95 });
   var edgeGeo = new T.EdgesGeometry(new T.BoxGeometry(CUBE + 0.01, CUBE + 0.01, CUBE + 0.01));
   var tower = new T.Group(); scene.add(tower);   // 塔は部屋の床（y=0）から立つ。屋上（world）は天井の上
@@ -10235,8 +10707,8 @@ function upgradeStoneVein(T, mat, opts) {
     while (meshes.length > blocks.length) tower.remove(meshes.pop());
     blocks.forEach(function (b, i) {
       var m = meshes[i];
-      if (!m) { m = new T.Mesh(cubeGeo, matFor(b.type, (i * 7 + (i / 12 | 0)) % 3)); m.castShadow = m.receiveShadow = true; var cs = new T.Mesh(cGeo, cMat); cs.position.y = i < 12 ? -CUBE / 2 + 0.006 : -CUBE / 2 - 0.034; if (i < 12) cs.scale.setScalar(1.12); if (i < 12) { var so = new T.Mesh(bGeo, softMat); so.position.y = -CUBE / 2 + 0.005; so.scale.setScalar(1.15); so.renderOrder = 0; m.add(so); var bo = new T.Mesh(bGeo, bounceMat(b.type)); bo.position.y = -CUBE / 2 + 0.008; bo.renderOrder = 0; m.add(bo); m.userData.bo = bo; } cs.renderOrder = 1; m.add(cs); tower.add(m); meshes[i] = m; }
-      else if (m.userData.type !== b.type) { m.material = matFor(b.type, (i * 7 + (i / 12 | 0)) % 3); if (m.userData.bo) m.userData.bo.material = bounceMat(b.type); }
+      if (!m) { m = new T.Mesh(cubeGeo, matFor(b.type, (i * 7 + (i / 12 | 0)) % 3, (i * 5 + (i / 12 | 0) * 3) % 4)); m.castShadow = m.receiveShadow = true; var cs = new T.Mesh(cGeo, cMat); cs.position.y = i < 12 ? -CUBE / 2 + 0.006 : -CUBE / 2 - 0.034; if (i < 12) cs.scale.setScalar(1.12); if (i < 12) { var so = new T.Mesh(bGeo, softMat); so.position.y = -CUBE / 2 + 0.005; so.scale.setScalar(1.15); so.renderOrder = 0; m.add(so); var bo = new T.Mesh(bGeo, bounceMat(b.type)); bo.position.y = -CUBE / 2 + 0.008; bo.renderOrder = 0; m.add(bo); m.userData.bo = bo; } cs.renderOrder = 1; m.add(cs); tower.add(m); meshes[i] = m; }
+      else if (m.userData.type !== b.type) { m.material = matFor(b.type, (i * 7 + (i / 12 | 0)) % 3, (i * 5 + (i / 12 | 0) * 3) % 4); if (m.userData.bo) m.userData.bo.material = bounceMat(b.type); }
       m.userData.type = b.type;
       var tg = m.userData.tg; if (b.today && !tg) { tg = m.userData.tg = new T.Mesh(cubeGeo, todayM); tg.scale.setScalar(1.006); tg.renderOrder = 3; m.add(tg); } if (tg) tg.visible = !!b.today;
     });
@@ -11904,7 +12376,7 @@ document.querySelectorAll('.kigou').forEach(function(k){
 </body>
 </html>
 
-<script>window.TRI_VER="fe0344b481";
+<script>window.TRI_VER="13aacd124d";
 // ===== 積み上げ帳アプリ: 全画面の形・音の合図・留守番係 =====
 (function () {
   var root = document.documentElement;
