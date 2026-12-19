@@ -8029,6 +8029,197 @@ function upgradeStone(T, mat, opts) {
   return mat;
 }
 
+function upgradeStoneEdge(T, mat, opts) {
+  opts = opts || {};
+
+  // a16 石の面取り・重さ・接触影
+  if (mat.onBeforeCompile._stoneA16) return mat;
+
+  function strength(v, fallback) {
+    return Math.max(0, Math.min(2, v == null ? fallback : v));
+  }
+
+  var edgePower = {
+    value: new T.Vector3(
+      strength(opts.edge, 1.0),     // 角の光
+      strength(opts.weight, 1.0),   // 上下の明暗
+      strength(opts.contact, 1.0)   // すき間の影
+    )
+  };
+
+  var prev = mat.onBeforeCompile;
+  var prevCacheKey = mat.customProgramCacheKey;
+  var oldKey = prevCacheKey
+    ? prevCacheKey.call(mat)
+    : String(prev);
+
+  function compile(sh, renderer) {
+    // hazify・contactAO・a15 を先に適用
+    if (prev) prev.call(this, sh, renderer);
+
+    var vm = "#include <project_vertex>";
+    var fm = "#include <tonemapping_fragment>";
+
+    if (sh.vertexShader.indexOf(vm) < 0 ||
+        sh.fragmentShader.indexOf(fm) < 0) return;
+
+    sh.uniforms.uStoneEdge16 = edgePower;
+
+    var vary = [
+      "varying vec3 vStonePos16;",
+      "varying vec3 vStoneUp16;",
+      "varying vec3 vStoneHalf16;"
+    ].join("\n") + "\n";
+
+    sh.vertexShader = vary + sh.vertexShader;
+
+    sh.vertexShader = sh.vertexShader.replace(vm, [
+      vm,
+      "{",
+      // 写真のUVに左右されない、石そのものの座標
+      "  vStonePos16 = transformed;",
+
+      // 石の向き。InstancedMesh の回転にも対応
+      "  mat3 seBasis = mat3(modelViewMatrix);",
+      "#ifdef USE_INSTANCING",
+      "  seBasis = seBasis * mat3(instanceMatrix);",
+      "#endif",
+      "  seBasis[0] = normalize(seBasis[0]);",
+      "  seBasis[1] = normalize(seBasis[1]);",
+      "  seBasis[2] = normalize(seBasis[2]);",
+
+      // 上からの光と、左手前から差す柔らかい光
+      "  vec3 seUp = mat3(viewMatrix) * vec3(0.0, 1.0, 0.0);",
+      "  vec3 seLight = normalize(",
+      "    seUp + vec3(-0.72, 0.0, 0.38));",
+
+      "  vec3 seEye = isOrthographic",
+      "    ? vec3(0.0, 0.0, 1.0)",
+      "    : normalize(-mvPosition.xyz);",
+
+      // 石の座標に戻して、角の向きと比べる
+      "  vStoneUp16 = seUp * seBasis;",
+      "  vStoneHalf16 = normalize(seLight + seEye) * seBasis;",
+      "}"
+    ].join("\n"));
+
+    sh.fragmentShader = [
+      "uniform vec3 uStoneEdge16;",
+      vary,
+      sh.fragmentShader
+    ].join("\n");
+
+    sh.fragmentShader = sh.fragmentShader.replace(fm, [
+      "{",
+      "  vec3 seP = vStonePos16;",
+      "  vec3 seA = abs(seP);",
+
+      // 箱の半分 0.48、面取り半径 0.075
+      "  const float seOuter = 0.48;",
+      "  const float seInner = 0.405;",
+
+      // 3軸のうち、2番目に大きい値
+      // 丸く削った部分だけが 0.405 を超える
+      "  float seMid = max(",
+      "    min(seA.x, seA.y),",
+      "    min(max(seA.x, seA.y), seA.z));",
+
+      // roundedBox と同じ計算で滑らかな法線を復元
+      // 写真の細かな凹凸から独立させる
+      "  vec3 seCore = clamp(seP,",
+      "    vec3(-seInner), vec3(seInner));",
+      "  vec3 seN = normalize(seP - seCore);",
+
+      "  vec3 seUp = normalize(vStoneUp16);",
+      "  float seNy = dot(seN, seUp);",
+      "  float seH = clamp(",
+      "    dot(seP, seUp) / seOuter, -1.0, 1.0);",
+
+      // ── 1. 石の重さ ──
+      // 側面の下半分をゆっくり暗くする
+      "  float seLow = 1.0 - smoothstep(-1.0, 0.38, seH);",
+
+      // 上を向いた面だけに柔らかく光を足す
+      "  float seTop = smoothstep(0.55, 0.98, seNy);",
+
+      "  float seWeight = 1.0 + uStoneEdge16.y * (",
+      "    0.095 * seTop",
+      "    - 0.19 * seLow);",
+
+      // ── 2. 石と石のすき間 ──
+      // 60px表示で端から約6pxに広がる影
+      "  float seNear = smoothstep(0.335, 0.458, seMid);",
+      "  float seDeep = smoothstep(0.395, 0.456, seMid);",
+
+      // 下側の接地部分を深く、上面は控えめに
+      "  float seContact = (",
+      "    0.13 * seNear",
+      "    + 0.10 * seDeep",
+      "    + 0.19 * seNear * seLow",
+      "  ) * (1.0 - 0.52 * seTop);",
+
+      "  float seShadow = 1.0",
+      "    - uStoneEdge16.z * seContact;",
+
+      "  gl_FragColor.rgb *= seWeight * seShadow;",
+
+      // ── 3. 磨いた角の細い反射 ──
+      // 60px表示でおよそ1～2pxの光の帯
+      "  float seBand = smoothstep(seInner, 0.448, seMid);",
+      "  seBand *= seBand;",
+
+      // 光と視線の向きが合う角ほど強く光る
+      "  float seNH = clamp(",
+      "    dot(seN, normalize(vStoneHalf16)), 0.0, 1.0);",
+      "  float seFlash = pow(seNH, 10.0);",
+
+      // 縦の角にも弱い反射を残し、底の角は沈める
+      "  float seFacing = smoothstep(-0.48, 0.32, seNy);",
+      "  float seGlint = seBand",
+      "    * (0.12 + 0.88 * seFlash)",
+      "    * seFacing",
+      "    * (1.0 - 0.68 * seLow)",
+      "    * uStoneEdge16.x;",
+
+      // 暗い石でも角が読めるように、ごく薄い白い反射
+      // 明るい部分では元の写真の色を多めに残す
+      "  vec3 seBase = gl_FragColor.rgb;",
+      "  vec3 seReflection = vec3(0.065)",
+      "    + 0.14 * min(seBase, vec3(1.0));",
+
+      "  gl_FragColor.rgb += seReflection * seGlint;",
+      "}",
+      fm
+    ].join("\n"));
+  }
+
+  compile._stoneA16 = true;
+  compile._stoneA15 = !!(prev && prev._stoneA15);
+  mat.onBeforeCompile = compile;
+
+  function cacheKey() {
+    return oldKey + "|stoneEdgeA16";
+  }
+
+  mat.customProgramCacheKey = cacheKey;
+
+  function release() {
+    mat.removeEventListener("dispose", release);
+
+    // a15 の解放処理とぶつからないようにする
+    if (mat.onBeforeCompile === compile) {
+      mat.onBeforeCompile = prev;
+    }
+    if (mat.customProgramCacheKey === cacheKey) {
+      mat.customProgramCacheKey = prevCacheKey;
+    }
+  }
+
+  mat.addEventListener("dispose", release);
+  mat.needsUpdate = true;
+  return mat;
+}
+
   function matFor(key, vi) {
     vi = vi || 0; var id = key + vi;
     if (mats[id]) return mats[id];
@@ -8056,6 +8247,7 @@ function upgradeStone(T, mat, opts) {
       }
     }
     if (!window.__oldStone) upgradeStone(T, m, { polish: window.__pol || 1.0, scratches: 0.75 });
+    if (!window.__oldStone && !window.__oldEdge) upgradeStoneEdge(T, m, { edge: window.__sEdge || 1.0, weight: window.__sW || 1.0, contact: window.__sC || 1.0 });
     paint(); m.userData.paint = paint;
     mats[id] = m; return m;
   }
@@ -10556,7 +10748,7 @@ document.querySelectorAll('.kigou').forEach(function(k){
 </body>
 </html>
 
-<script>window.TRI_VER="a7d414fd86";
+<script>window.TRI_VER="6a09dcd334";
 // ===== 積み上げ帳アプリ: 全画面の形・音の合図・留守番係 =====
 (function () {
   var root = document.documentElement;
