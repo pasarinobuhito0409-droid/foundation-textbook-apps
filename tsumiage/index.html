@@ -7872,15 +7872,236 @@ window.SORA3D = {"pano_machi": "a/348b8e08673641.jpg", "sun_machi": [0.665, 0.37
   function pillar(lv) {   // 階ができた時: 塔をつつむ光の柱が、その階から上へ立ち上がって消える
     var g = new T.CylinderGeometry(2.6, 2.6, 6, 48, 1, true), m = new T.Mesh(g, new T.MeshBasicMaterial({ map: pillarTex, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide, fog: false }));
     m.position.set(1, lv + 3, 1.5); m.renderOrder = 4; tower.add(m); var t0 = performance.now();
-    fx.push(function (now) { var u = (now - t0) / 2200; if (u >= 1) { tower.remove(m); g.dispose(); m.material.dispose(); return false; } m.scale.set(1 + u * 0.25, 0.2 + 1.1 * (1 - Math.pow(1 - u, 2)), 1 + u * 0.25); m.position.y = lv + 3 * m.scale.y; m.material.opacity = 0.85 * (u < 0.15 ? u / 0.15 : 1 - (u - 0.15) / 0.85); });
+    fx.push(function (now) { var u = (now - t0) / 2200; if (u >= 1) { tower.remove(m); g.dispose(); m.material.dispose(); return false; } m.scale.set(1 + u * 0.25, 0.2 + 1.1 * (1 - Math.pow(1 - u, 2)), 1 + u * 0.25); m.position.y = lv + 3 * m.scale.y; m.material.opacity = (window.__oldLand ? 0.85 : 0.5) * (u < 0.15 ? u / 0.15 : 1 - (u - 0.15) / 0.85); });
   }
+  // 12/19 アストラ6.3 a10: 石が着いた時の光（四辺の光の線・金のもや・金の粒・段がそろうと登る金の輪）。window.__oldLand で前の輪に戻る
+  function makeLandFx(T, opts) {
+    const r=opts.r, pi=Math.PI;
+    const gold=new T.Color(0xffb943), sun=new T.Color(0xffdf91);
+    const group=new T.Group();
+  
+    // 光のもや・光線・星・金の輪を1枚にまとめる
+    const c=document.createElement("canvas");
+    c.width=c.height=512;
+    const p=c.getContext("2d");
+    const g=p.createRadialGradient(128,128,0,128,128,124);
+    g.addColorStop(0,"white");
+    g.addColorStop(.22,"rgba(255,255,255,.78)");
+    g.addColorStop(.55,"rgba(255,255,255,.25)");
+    g.addColorStop(1,"rgba(255,255,255,0)");
+    p.fillStyle=g;
+    p.fillRect(0,0,256,256);
+    p.globalAlpha=.45;
+    p.drawImage(c,0,0,256,256,0,256,256,256);
+    p.fillStyle=p.strokeStyle="white";
+    p.lineJoin="round";
+    for(let i=0;i<4;i++){
+      p.globalAlpha=[.09,.22,.54,1][i];
+      p.beginPath();
+      p.ellipse(384,128,124-i*5,[119,62,27,12][i],0,0,2*pi);
+      p.fill();
+      p.lineWidth=[32,17,8,3][i];
+      p.strokeRect(278,278,212,212);
+    }
+    p.beginPath();
+    for(let i=0;i<8;i++){
+      const d=i%2?19:123, a=i*pi/4;
+      p.lineTo(128+d*Math.cos(a),384+d*Math.sin(a));
+    }
+    p.fill();
+  
+    const tex=new T.CanvasTexture(c);
+    tex.flipY=false;
+    tex.encoding=T.LinearEncoding;
+    const geo=new T.BufferGeometry();
+    const data=new Float32Array(8*72*4*11);
+    const buf=new T.InterleavedBuffer(data,11);
+    buf.setUsage(T.DynamicDrawUsage);
+    function attr(name,n,o){
+      geo.setAttribute(name,new T.InterleavedBufferAttribute(buf,n,o));
+    }
+    attr("position",3,0);
+    attr("uv",2,3);
+    attr("shift",2,5);
+    attr("tint",4,7);
+    const idx=[];
+    for(let i=0;i<data.length/11;i+=4)
+      idx.push(i,i+1,i+2,i,i+2,i+3);
+    geo.setIndex(idx);
+  
+    // 重なっても白く飛びにくいスクリーン合成
+    const mat=new T.ShaderMaterial({
+      uniforms:{atlas:{value:tex}},
+      transparent:true,depthWrite:false,fog:false,
+      side:T.DoubleSide,
+      blending:T.CustomBlending,
+      blendSrc:T.OneFactor,
+      blendDst:T.OneMinusSrcColorFactor,
+      blendDstAlpha:T.OneMinusSrcAlphaFactor,
+      vertexShader:`
+        attribute vec2 shift;
+        attribute vec4 tint;
+        varying vec2 st;
+        varying vec4 v;
+        void main(){
+          st=uv;
+          v=tint;
+          vec4 a=modelViewMatrix*vec4(position,1.0);
+          a.xy+=shift*length(modelViewMatrix[0].xyz);
+          gl_Position=projectionMatrix*a;
+        }`,
+      fragmentShader:`
+        uniform sampler2D atlas;
+        varying vec2 st;
+        varying vec4 v;
+        void main(){
+          float a=texture2D(atlas,st).a*v.a;
+          gl_FragColor=vec4(v.rgb*a,a);
+        }`
+    });
+    const mesh=new T.Mesh(geo,mat);
+    mesh.frustumCulled=false;
+    mesh.visible=false;
+    mesh.renderOrder=4;
+    group.add(mesh);
+  
+    // hがある時はカメラを向く。ほかは水平面
+    let k=0;
+    function quad(id,col,a,x,y,z,U,V,S,W,h=0){
+      if(a<.003)return;
+      for(let j=0;j<4;j++){
+        const u=j===1||j===2?1:-1, v=j<2?-1:1;
+        data[k++]=x+(h?0:u*U+v*S);
+        data[k++]=y;
+        data[k++]=z+(h?0:u*V+v*W);
+        data[k++]=.25+.5*(id%2)+.244*u;
+        data[k++]=.25+.5*(id>>1)+.244*v;
+        data[k++]=h?u*U:0;
+        data[k++]=h?v*h:0;
+        data[k++]=col.r;
+        data[k++]=col.g;
+        data[k++]=col.b;
+        data[k++]=a;
+      }
+    }
+  
+    // 8回分を使い回し、完成の演出を優先して残す
+    const pool=Array.from({length:8},()=>({
+      t:0,end:0,col:new T.Color(),q:new Float32Array(160)
+    }));
+    function land(x,y,z,color,big){
+      let s=pool[0], best=-1;
+      for(const b of pool){
+        if(b.t>=b.end){s=b;break;}
+        const score=b.t+(b.big?0:2);
+        if(score>best){best=score;s=b;}
+      }
+      s.x=x;s.y=y;s.z=z;s.big=!!big;
+      s.t=0;s.end=big?1.8:1.1;
+      s.col.setHex(color).lerp(gold,.52);
+      for(let i=0;i<(big?160:64);i++)s.q[i]=r();
+      update(0);
+    }
+  
+    const dir=[1,0,-1,0];
+    function update(dt){
+      k=0;
+      for(const s of pool){
+        if(s.t>=s.end)continue;
+        const t=s.t+=Math.max(0,dt);
+        if(t>=s.end)continue;
+        const x=s.x,y=s.y,z=s.z,q=s.q;
+  
+        // 四辺から光が走り、少し遅れてもやがほどける
+        if(t<.76){
+          const u=Math.min(1,t/.34), e=1-(1-u)**3;
+          const b=t/.76, f=1-(1-b)**3;
+          for(let j=0;j<4;j++){
+            const X=dir[j],Z=dir[(j+3)%4];
+            if(u<1){
+              const d=.51+.32*e, w=.49-.17*u;
+              quad(1,s.col,.87*(1-u)**2,
+                x+X*d,y+.032,z+Z*d,-Z*w,X*w,X*.15,Z*.15);
+            }
+            for(let m=-1;m<=1;m++){
+              const n=q[j*3+m+1], o=m*.32+(n-.5)*.09;
+              if(u<1){
+                const l=(.085+.17*Math.sin(pi*u))*(.7+n*.6);
+                const d=.51+l+(.32+.48*n)*e;
+                quad(1,s.col,.94*(1-u),
+                  x+X*d-Z*o,y+.039,z+Z*d+X*o,
+                  X*l,Z*l,-Z*.092,X*.092);
+              }
+              const d=.49+(.26+.31*n)*f;
+              const w=.16+(.21+.16*n)*f;
+              quad(0,gold,.23*(1-b)**2*Math.min(1,.2+t*22),
+                x+X*d-Z*o,y+.045+b*(.12+n*.15),z+Z*d+X*o,
+                w,0,0,0,w*.52);
+            }
+          }
+        }
+  
+        // 金の粒は放物線を描いて落ちる
+        for(let j=0;j<(s.big?40:16);j++){
+          const i=j*4, extra=j>=16;
+          const a=2*pi*(j+q[i])/(extra?24:16);
+          const X=Math.cos(a),Z=Math.sin(a);
+          const n=q[i+1], m=q[i+2], v=q[i+3];
+          const age=t-(extra?.52+.18*n:0);
+          const u=age/(extra?.68+.42*m:.57+.53*m);
+          if(u<0||u>=1)continue;
+          const base=extra?
+            1.04/Math.max(Math.abs(X)/1.5,Math.abs(Z)/2):
+            .52/Math.max(Math.abs(X),Math.abs(Z));
+          const d=base+(.22+.78*n)*u*(2-u);
+          const h=(extra?.45: .29)+(extra?1.12:.95)*v;
+          const py=y+(extra?1.04:.045)+4*h*u*(1-u);
+          const star=extra||j%4===0;
+          const blink=.82+.18*Math.cos(17*age+6*n);
+          const w=(star?.086+.085*m:.043+.035*m)*
+            (1-.48*u)*(star?blink:1);
+          const op=.89*Math.min(1,age*35+.2,(1-u)*3);
+          quad(star?2:0,star?sun:gold,op,
+            (extra?1:x)+X*d,py,(extra?1.5:z)+Z*d,
+            w,0,0,0,w*(star?1.19:1.36));
+        }
+  
+        // 段がそろうと、塔の外周を金の輪が登る
+        if(s.big){
+          const u=t/1.8, e=u*(2-u);
+          const a=.82*Math.min(1,t*12)*(1-u*u);
+          const w=1.92+.23*e, d=2.51+.27*e;
+          quad(3,gold,a,1,y+.035+2.03*e,1.5,w,0,0,d);
+        }
+      }
+      mesh.visible=k>0;
+      geo.setDrawRange(0,k/44*6);
+      if(k){
+        buf.updateRange.offset=0;
+        buf.updateRange.count=k;
+        buf.needsUpdate=true;
+      }
+    }
+  
+    function dispose(){
+      if(group.parent)group.parent.remove(group);
+      group.remove(mesh);
+      geo.dispose();
+      mat.dispose();
+      tex.dispose();
+    }
+    return {group,land,update,dispose};
+  }
+  
+  var landFx = makeLandFx(T, { r: (function () { var s = 11; return function () { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; })() }); tower.add(landFx.group);
   var hitV = new T.Vector3();
   function scr(i) { var c = cellPos(i); hitV.set(c.x, c.y + CUBE / 2, c.z).applyMatrix4(tower.matrixWorld).project(camera); return { x: (hitV.x * 0.5 + 0.5) * W, y: (-hitV.y * 0.5 + 0.5) * H }; }
   function landed(i, now) {
     var c = cellPos(i), floorDone = (i + 1) % 12 === 0, last = drop && i + dispB0 === drop.g;
-    ring(c.x, c.y - CUBE / 2 + 0.02, c.z, 0.9, floorDone ? 2.6 : 2.0, 650, null, 0.9);
+    if (window.__oldLand) ring(c.x, c.y - CUBE / 2 + 0.02, c.z, 0.9, floorDone ? 2.6 : 2.0, 650, null, 0.9);
+    else { var lcS = COL[(blocks[i] || {}).type] || "#f2c14e", lcN = parseInt(String(lcS).replace("#", "").slice(0, 6), 16); landFx.land(c.x, c.y - CUBE / 2, c.z, isFinite(lcN) ? lcN : 0xf2c14e, floorDone); }
     shake = Math.max(shake, floorDone ? 1 : 0.55);
-    if (floorDone) { pillar(Math.floor(i / 12)); ring(1, c.y - CUBE / 2 + 0.03, 1.5, 3, 9, 1400, 0xffe2a0, 1); }
+    if (floorDone) { pillar(Math.floor(i / 12)); if (window.__oldLand) ring(1, c.y - CUBE / 2 + 0.03, 1.5, 3, 9, 1400, 0xffe2a0, 1); }
     try { window.dispatchEvent(new CustomEvent("sora-land", { detail: { i: i, n: blocks.length, type: (blocks[i] || {}).type, floor: floorDone ? Math.floor((i + dispB0) / 12) + 1 : 0, last: !!last, at: scr(i) } })); } catch (e) {}
     if (last) try { window.dispatchEvent(new CustomEvent("sora-drop", { detail: { n: blocks.length } })); } catch (e) {}
   }
@@ -8287,6 +8508,7 @@ window.SORA3D = {"pano_machi": "a/348b8e08673641.jpg", "sun_machi": [0.665, 0.37
       if (dd > 1.6) { drop = null; dropQ = {}; landQ = {}; }
     }
     for (var fi = fx.length - 1; fi >= 0; fi--) { if (fx[fi](now) === false) fx.splice(fi, 1); }
+    landFx.update(Math.min(0.05, dt || 0));
     todayM.opacity = 0.62 + 0.28 * Math.sin(now / 650);
     if (goldLine) { goldLine.material.opacity = 0.65 + 0.3 * Math.sin(now / 400); }
     var gp = 0.5 + 0.5 * Math.sin(now / 520); ghostM.opacity = 0.03 + 0.05 * gp; ghostE.opacity = 0.3 + 0.35 * gp;   /* 次の置き場は、もやの箱でなく金の線で（10/29 透明に） */
@@ -10120,7 +10342,7 @@ document.querySelectorAll('.kigou').forEach(function(k){
 </body>
 </html>
 
-<script>window.TRI_VER="50db688667";
+<script>window.TRI_VER="7bc6b76cb2";
 // ===== 積み上げ帳アプリ: 全画面の形・音の合図・留守番係 =====
 (function () {
   var root = document.documentElement;
