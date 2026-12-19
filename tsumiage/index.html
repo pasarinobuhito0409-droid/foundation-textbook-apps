@@ -11904,7 +11904,7 @@ document.querySelectorAll('.kigou').forEach(function(k){
 </body>
 </html>
 
-<script>window.TRI_VER="f8f416838a";
+<script>window.TRI_VER="fe0344b481";
 // ===== 積み上げ帳アプリ: 全画面の形・音の合図・留守番係 =====
 (function () {
   var root = document.documentElement;
@@ -12619,7 +12619,8 @@ document.querySelectorAll('.kigou').forEach(function(k){
 
   // ---- 紙ふぶきを飛ばす ----
   function confetti(n, colors, from) {
-    var old = !!window.__oldConf;
+    // 版114: アストラ a47〜a49 で 96 を超えず（94・95・95）、先に決めた線の通り版111 の紙ふぶきを既定に戻した。window.__newConf で金箔
+    var old = !window.__newConf;
     var W = window.innerWidth, H = window.innerHeight;
     var small = Math.min(W, H) <= 600;
     var dpr = Math.min(old || !small ? 2 : 1.5, window.devicePixelRatio || 1);
@@ -12816,8 +12817,8 @@ document.querySelectorAll('.kigou').forEach(function(k){
       cx.rotate(p.r);
       cx.fillStyle = color;
 
-      if (p.layer === 2) {
-        // 手前だけ輪郭を少しぼかす。filterは使わない
+      if (p.layer === 2 && window.__confBlur) {
+        // 手前だけ輪郭を少しぼかす（版114 から既定で切る: a48「輪郭がぼやけて紙に見える」・window.__confBlur で前）
         cx.globalAlpha = alpha * 0.10;
         cx.fillRect(x - 1.4, y - 1.4, w + 2.8, h + 2.8);
 
