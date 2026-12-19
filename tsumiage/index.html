@@ -1414,6 +1414,13 @@ body.app:not(.ui-peek):not(.tw-zen) .sora-zen-btn{visibility:hidden}
 .tg-cel.on::after{box-shadow:0 0 0 1px rgba(0,0,0,.45),0 20px 46px rgba(0,0,0,.6),0 0 46px rgba(255,200,100,.55),0 0 0 1px rgba(255,226,150,.35) inset}
 
 /* ===== 12/19 版107（CEO「1列のボタンは押しにくい・変な改良をするな」）: 下のボタンは UI v3・v5・v7・v8 の直しを外し、版96 までの押しやすい形に戻した ===== */
+/* 12/19 版117: お祝いの札の後ろの光の扇を、幅と長さと濃さがそろわない細い光の筋に（アストラ a49 ③「まっすぐな帯が目立つ」）・先は自然に消す */
+.tg-cel::before{background:
+ repeating-conic-gradient(from 5deg,transparent 0deg,var(--ray) 2.2deg,transparent 5.5deg 15deg),
+ repeating-conic-gradient(from 11deg,transparent 0deg,var(--ray) 1.4deg,transparent 3.2deg 18deg),
+ repeating-conic-gradient(from 23deg,transparent 0deg,rgba(255,244,214,.16) 3.5deg,transparent 8deg 40deg);
+ -webkit-mask:radial-gradient(circle,#000 14%,rgba(0,0,0,.62) 30%,rgba(0,0,0,.2) 47%,transparent 63%);mask:radial-gradient(circle,#000 14%,rgba(0,0,0,.62) 30%,rgba(0,0,0,.2) 47%,transparent 63%)}
+
 </style>
 </head>
 <body class="app">
@@ -12376,7 +12383,7 @@ document.querySelectorAll('.kigou').forEach(function(k){
 </body>
 </html>
 
-<script>window.TRI_VER="9ff0d9d2db";
+<script>window.TRI_VER="a3162d8969";
 // ===== 積み上げ帳アプリ: 全画面の形・音の合図・留守番係 =====
 (function () {
   var root = document.documentElement;
