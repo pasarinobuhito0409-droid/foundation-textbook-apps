@@ -1415,6 +1415,11 @@ body.app:not(.ui-peek):not(.tw-zen) .sora-zen-btn{visibility:hidden}
 /* 12/19 UI v4b（アストラ a11 検査「メダルが小さく札の中が寂しい」）: メダルと金の箱の印を大きく、後ろに光の輪 */
 .tg-cel .tg-medal{width:124px;height:124px;margin:0 0 2px;filter:drop-shadow(0 8px 14px rgba(0,0,0,.55)) drop-shadow(0 0 18px rgba(255,214,120,.45))}
 .tg-cel .kin-i{transform:scale(1.45);margin:14px 0 16px;filter:drop-shadow(0 0 16px rgba(255,200,90,.6))}
+/* ===== UI v5（12/19 アストラ a17 ①「押すと何がどれだけ増えるか分かりにくい」）: ボタンの下に増える時間を小さく戻す ===== */
+.plus.plus4>button{height:76px!important;gap:3px!important}
+body.app .plus.plus4.plus4.plus4 button .pp{display:block!important;font:800 10.5px/1.18 "M PLUS 1",var(--body)!important;letter-spacing:0!important;color:var(--u3-gold)!important;
+  white-space:normal!important;word-break:keep-all!important;text-align:center!important;max-width:100%;text-shadow:0 1px 2px rgba(0,0,0,.6)!important}
+body.app.tab-nou .plus.plus4.plus4.plus4 button .pp{color:#1a0c04!important}
 
 </style>
 </head>
@@ -10748,7 +10753,7 @@ document.querySelectorAll('.kigou').forEach(function(k){
 </body>
 </html>
 
-<script>window.TRI_VER="6a09dcd334";
+<script>window.TRI_VER="1334dabbe6";
 // ===== 積み上げ帳アプリ: 全画面の形・音の合図・留守番係 =====
 (function () {
   var root = document.documentElement;
@@ -10824,7 +10829,7 @@ document.querySelectorAll('.kigou').forEach(function(k){
     var isFree = MINS.indexOf(mins) < 0;
     [].forEach.call(chips.querySelectorAll("button[data-min]"), function (b) { var on2 = +b.getAttribute("data-min") === mins; b.classList.toggle("on", on2); b.setAttribute("aria-checked", on2 ? "true" : "false"); });
     var fb = chips.querySelector(".min-free"); fb.classList.toggle("on", isFree); fb.setAttribute("aria-checked", isFree ? "true" : "false"); fb.querySelector(".mf-v").textContent = minTxt(free);
-    [].forEach.call(document.querySelectorAll(".plus.plus4 .pp"), function (p) { p.textContent = "＋" + minTxt(mins); });
+    [].forEach.call(document.querySelectorAll(".plus.plus4 .pp"), function (p) { p.innerHTML = "＋" + String(minTxt(mins)).replace(/[<>&]/g, "").replace("時間", "時間<wbr>"); });
   }
   function setMin(v) { mins = v; paintMin(); try { window.localStorage.setItem("tw-min", String(mins)); } catch (e2) {} }
   // 自由な時間を選ぶ札（−・＋・つまみ）
@@ -11065,7 +11070,7 @@ document.querySelectorAll('.kigou').forEach(function(k){
   function firstFree() { for (var i = 0; i < COLS.length; i++) if (!usedCol(COLS[i][0])) return i; return 0; }
   var MARKS = ["★", "▼", "✚", "⬟", "♥", "✦"];
   function kinds() { return window.TOU_KINDS || []; }
-  function btnHtml(k) { return '<span class="pk" style="color:' + k.color + '">' + k.mark + '</span><span class="pn">' + k.name + '</span><span class="pp">＋' + (window.TW_MIN_TXT ? window.TW_MIN_TXT(window.TW_MIN || 5) : (window.TW_MIN || 5) + "分") + '</span>'; }
+  function btnHtml(k) { return '<span class="pk" style="color:' + k.color + '">' + k.mark + '</span><span class="pn">' + k.name + '</span><span class="pp">＋' + String(window.TW_MIN_TXT ? window.TW_MIN_TXT(window.TW_MIN || 5) : (window.TW_MIN || 5) + "分").replace(/[<>&]/g, "").replace("時間", "時間<wbr>") + '</span>'; }
   var addB = document.createElement("button"); addB.type = "button"; addB.className = "p-add"; addB.setAttribute("aria-label", "積み上げる種類を足す"); addB.innerHTML = '<span class="pk">＋</span><span class="pn">種類</span>';
   function paintPlus() {
     [].forEach.call(p4.querySelectorAll("button[data-x]"), function (b) { b.remove(); });
