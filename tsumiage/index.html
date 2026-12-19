@@ -9036,8 +9036,8 @@ function upgradeStoneVeinA50(T, mat, opts) {
 
   var veinTune = {
     value: new T.Vector4(
-      w.__vLo == null ? 0.16 : w.__vLo,
-      w.__vHi == null ? 0.50 : w.__vHi,
+      w.__vLo == null ? 0.30 : w.__vLo,   // 版116: .16→.30・.50→.58（a51「細い枝まで光って網目」）
+      w.__vHi == null ? 0.58 : w.__vHi,
       w.__vM  == null ? 0.60 : w.__vM,
       w.__vE  == null ? 0.40 : w.__vE
     )
@@ -12376,7 +12376,7 @@ document.querySelectorAll('.kigou').forEach(function(k){
 </body>
 </html>
 
-<script>window.TRI_VER="13aacd124d";
+<script>window.TRI_VER="9ff0d9d2db";
 // ===== 積み上げ帳アプリ: 全画面の形・音の合図・留守番係 =====
 (function () {
   var root = document.documentElement;
