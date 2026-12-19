@@ -7402,6 +7402,8 @@ window.SORA_HADA = "a/ab0ad138121b4e.webp";
     // 床に落ちる塔の影と、足元の暗さ（床は絵なので、影だけの板を重ねる）
     roomFloor = new T.Mesh(new T.PlaneGeometry(40, 40), new T.ShadowMaterial({ opacity: 0.72, transparent: true, depthWrite: false }));
     roomFloor.rotation.x = -Math.PI / 2; roomFloor.position.set(1, 0.002, 1.5); roomFloor.receiveShadow = true; roomFloor.renderOrder = -8; scene.add(roomFloor);
+    var KAGE37 = { center: new T.Vector3(1, 0, 1.5), near: window.__kgN || 1.2, far: window.__kgF || 9, opacity: window.__kgO || 0.62, tint: 0x2a1608, samples: window.__kgS || 12 };
+    upgradeFloorShadow(T, roomFloor.material, KAGE37);
     var aoC = document.createElement("canvas"); aoC.width = aoC.height = 128;
     (function () { var x = aoC.getContext("2d"), g = x.createRadialGradient(64, 64, 18, 64, 64, 64); g.addColorStop(0, "rgba(0,0,0,0.75)"); g.addColorStop(0.55, "rgba(0,0,0,0.3)"); g.addColorStop(1, "rgba(0,0,0,0)"); x.fillStyle = g; x.fillRect(0, 0, 128, 128); })();
     roomAO = new T.Mesh(new T.PlaneGeometry(6.4, 7.6), new T.MeshBasicMaterial({ map: new T.CanvasTexture(aoC), transparent: true, depthWrite: false }));
@@ -7504,7 +7506,7 @@ window.SORA_HADA = "a/ab0ad138121b4e.webp";
         var jT = rtex(HC.juutan); jT.anisotropy = 16;
         var jg = new T.PlaneGeometry(6.9, 4.6); jg.rotateX(-Math.PI / 2); jg.rotateY(Math.PI / 2);
         var jm = new T.Mesh(jg, new T.MeshStandardMaterial({ map: jT, color: 0xd4c8bc, roughness: 0.96, metalness: 0, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
-        jm.position.y = 0.003; jm.receiveShadow = true; heyaG.add(jm);
+        jm.position.y = 0.003; jm.receiveShadow = true; heyaG.add(jm); if (!window.__oldKageRug) upgradeRugShadow(T, jm.material, { center: new T.Vector3(1, 0, 1.5), near: window.__kgN || 1.2, far: window.__kgF || 9, opacity: 1, samples: window.__kgS || 12 });
       }
       if (HC.oculus) {   // MIT の閲覧室の天井の真ん中の丸い天窓（オクルス・本物は直径約8m）: 放射と同心円の支えのガラスから昼の光
         var oc = document.createElement("canvas"); oc.width = oc.height = 1024; var ox = oc.getContext("2d"), og = ox.createRadialGradient(512, 512, 20, 512, 512, 500);
@@ -7827,6 +7829,187 @@ window.SORA_HADA = "a/ab0ad138121b4e.webp";
     };
     return m;
   }
+// a37 床とじゅうたんの影を、塔から離れるほど薄く柔らかく（アストラ6.3・window.__oldKage で前）
+// a37　床とじゅうたんの影を、塔から離れるほど薄く柔らかくする
+function upgradeFloorShadow(T, mat, opts) {
+  return installA37Shadow(T, mat, opts, false);
+}
+
+function upgradeRugShadow(T, mat, opts) {
+  return installA37Shadow(T, mat, opts, true);
+}
+
+function installA37Shadow(T, mat, opts, rug) {
+  opts = opts || {};
+  var mark = Symbol.for("Triwheel.a37.shadow");
+
+  // 旧版に戻す・二重適用を防ぐ
+  if (mat[mark]) {
+    if (window.__oldKage) mat[mark]();
+    return mat;
+  }
+  if (window.__oldKage) return mat;
+
+  var center = opts.center || new T.Vector3(0, 0, 0);
+  var near = Math.max(0, opts.near == null ? 1.2 : opts.near);
+  var far = Math.max(near + 0.01, opts.far == null ? 9 : opts.far);
+  var opacity = Math.max(0, Math.min(1,
+    opts.opacity == null ? 0.62 : opts.opacity));
+  var samples = Math.max(4, Math.min(32,
+    Math.round(opts.samples || 16)));
+
+  var oldCompile = mat.onBeforeCompile;
+  var oldKey = mat.customProgramCacheKey;
+  var baseKey = oldKey.call(mat);
+  var oldOpacity = mat.opacity;
+  var oldColor = mat.color.clone();
+
+  if (!rug) {
+    mat.color.set(opts.tint == null ? 0x2a1608 : opts.tint);
+    mat.opacity = opacity;
+  }
+
+  mat.onBeforeCompile = function (shader, renderer) {
+    oldCompile.call(this, shader, renderer);
+
+    shader.uniforms.a37Center = { value: center };
+    shader.uniforms.a37Near = { value: near };
+    shader.uniforms.a37Far = { value: far };
+    shader.uniforms.a37Strength = { value: rug ? opacity : 1.0 };
+
+    // 板のローカル座標ではなく、世界座標で距離を測る
+    shader.vertexShader = [
+      "varying vec2 vA37XZ;",
+      shader.vertexShader
+    ].join("\n").replace(
+      "#include <worldpos_vertex>",
+      [
+        "#include <worldpos_vertex>",
+        "#ifdef USE_SHADOWMAP",
+        "  vA37XZ = worldPosition.xz;",
+        "#endif"
+      ].join("\n")
+    );
+
+    var softShadow = `
+#ifdef USE_SHADOWMAP
+
+varying vec2 vA37XZ;
+uniform vec3 a37Center;
+uniform float a37Near;
+uniform float a37Far;
+uniform float a37Strength;
+
+float a37GetShadow(
+  sampler2D sm,
+  vec2 mapSize,
+  float bias,
+  float radius,
+  vec4 shadowCoord
+) {
+  float d = distance(vA37XZ, a37Center.xz);
+
+  // 遠くでは影を完全に消し、地図も読まない
+  if (d >= a37Far) return 1.0;
+
+  vec3 p = shadowCoord.xyz / shadowCoord.w;
+  p.z += bias;
+
+  if (p.x < 0.0 || p.x > 1.0 ||
+      p.y < 0.0 || p.y > 1.0 ||
+      p.z < 0.0 || p.z > 1.0) return 1.0;
+
+  // 根元の濃さを保ち、外側ほど滑らかに薄くする
+  float fade = smoothstep(a37Near, a37Far, d);
+  float strength = (1.0 - fade) * a37Strength;
+
+  // 根元は小さく、離れるほど広い範囲をぼかす
+  // 単位は影の地図の画素
+  float spread = smoothstep(a37Near * 0.75, a37Far, d);
+  float blur = mix(1.35, 34.0, spread);
+  vec2 texel = vec2(blur) / mapSize;
+
+  // 円盤状に分散して読む。規則的な縞を抑える
+  float noise = fract(52.9829189 * fract(
+    dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))
+  ));
+  float angle = noise * 6.2831853;
+  vec2 dir = vec2(cos(angle), sin(angle));
+
+  // 黄金角による回転
+  mat2 turn = mat2(
+    -0.73736888,  0.67549029,
+    -0.67549029, -0.73736888
+  );
+
+  float sum = 0.0;
+  float weights = 0.0;
+
+  for (int j = 0; j < ${samples}; j++) {
+    float t = (float(j) + 0.5) / ${samples}.0;
+    vec2 uv = p.xy + dir * sqrt(t) * texel;
+    float w = 1.0 - 0.7 * t;
+    float lit = 1.0;
+
+    if (uv.x >= 0.0 && uv.x <= 1.0 &&
+        uv.y >= 0.0 && uv.y <= 1.0) {
+      lit = texture2DCompare(sm, uv, p.z);
+    }
+
+    sum += lit * w;
+    weights += w;
+    dir = turn * dir;
+  }
+
+  float visibility = sum / weights;
+  return 1.0 - (1.0 - visibility) * strength;
+}
+
+#endif
+`;
+
+    // r128 の既存の深度比較と影の地図を利用する
+    shader.fragmentShader = shader.fragmentShader.replace(
+      "#include <shadowmap_pars_fragment>",
+      "#include <shadowmap_pars_fragment>\n" + softShadow
+    );
+
+    // DirectionalLight の影だけを差し替える
+    var chunkName = rug
+      ? "lights_fragment_begin"
+      : "shadowmask_pars_fragment";
+
+    var chunk = T.ShaderChunk[chunkName].replace(
+      /\bgetShadow\s*\(\s*directionalShadowMap\b/g,
+      "a37GetShadow( directionalShadowMap"
+    );
+
+    shader.fragmentShader = shader.fragmentShader.replace(
+      "#include <" + chunkName + ">",
+      chunk
+    );
+  };
+
+  mat.customProgramCacheKey = function () {
+    return baseKey + "|a37-soft-v1|" +
+      (rug ? "rug" : "floor") + "|" + samples;
+  };
+
+  // 元の材質・シェーダー・キャッシュキーを保存して復元
+  mat[mark] = function () {
+    mat.onBeforeCompile = oldCompile;
+    mat.customProgramCacheKey = oldKey;
+    if (!rug) {
+      mat.color.copy(oldColor);
+      mat.opacity = oldOpacity;
+    }
+    delete mat[mark];
+    mat.needsUpdate = true;
+  };
+
+  mat.needsUpdate = true;
+  return mat;
+}
 // a15 石の磨き仕上げ（全素材で1枚を共有）
 var stoneFinishCache = new WeakMap();
 
@@ -11721,7 +11904,7 @@ document.querySelectorAll('.kigou').forEach(function(k){
 </body>
 </html>
 
-<script>window.TRI_VER="50f787a695";
+<script>window.TRI_VER="e5e6594847";
 // ===== 積み上げ帳アプリ: 全画面の形・音の合図・留守番係 =====
 (function () {
   var root = document.documentElement;
