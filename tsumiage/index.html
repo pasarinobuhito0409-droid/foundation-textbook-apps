@@ -8104,7 +8104,7 @@ window.SORA3D = {"pano_machi": "a/348b8e08673641.jpg", "sun_machi": [0.665, 0.37
     if (window.__oldLand) ring(c.x, c.y - CUBE / 2 + 0.02, c.z, 0.9, floorDone ? 2.6 : 2.0, 650, null, 0.9);
     else { var lcS = COL[(blocks[i] || {}).type] || "#f2c14e", lcN = parseInt(String(lcS).replace("#", "").slice(0, 6), 16); landFx.land(c.x, c.y - CUBE / 2, c.z, isFinite(lcN) ? lcN : 0xf2c14e, floorDone); }
     shake = Math.max(shake, floorDone ? 1 : 0.55);
-    if (floorDone) { pillar(Math.floor(i / 12)); if (window.__oldLand) ring(1, c.y - CUBE / 2 + 0.03, 1.5, 3, 9, 1400, 0xffe2a0, 1); }
+    if (floorDone && window.__oldLand) { pillar(Math.floor(i / 12)); ring(1, c.y - CUBE / 2 + 0.03, 1.5, 3, 9, 1400, 0xffe2a0, 1); }
     try { window.dispatchEvent(new CustomEvent("sora-land", { detail: { i: i, n: blocks.length, type: (blocks[i] || {}).type, floor: floorDone ? Math.floor((i + dispB0) / 12) + 1 : 0, last: !!last, at: scr(i) } })); } catch (e) {}
     if (last) try { window.dispatchEvent(new CustomEvent("sora-drop", { detail: { n: blocks.length } })); } catch (e) {}
   }
@@ -10345,7 +10345,7 @@ document.querySelectorAll('.kigou').forEach(function(k){
 </body>
 </html>
 
-<script>window.TRI_VER="71690be661";
+<script>window.TRI_VER="903708bc40";
 // ===== 積み上げ帳アプリ: 全画面の形・音の合図・留守番係 =====
 (function () {
   var root = document.documentElement;
