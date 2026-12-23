@@ -7227,11 +7227,22 @@ window.SORA_KINHAKO = { n: "data:image/webp;base64,UklGRvYNAABXRUJQVlA4IOoNAADQT
     var mBlur = new T.ShaderMaterial({ uniforms: { t: { value: null }, d: { value: new T.Vector2() } }, vertexShader: vs, depthTest: false, depthWrite: false,
       fragmentShader: "uniform sampler2D t; uniform vec2 d; varying vec2 vU; void main(){ vec3 c = texture2D(t, vU).rgb * 0.2270; c += (texture2D(t, vU + d * 1.3846).rgb + texture2D(t, vU - d * 1.3846).rgb) * 0.3162; c += (texture2D(t, vU + d * 3.2308).rgb + texture2D(t, vU - d * 3.2308).rgb) * 0.0703; gl_FragColor = vec4(c, 1.0); }" });
     var mCopy = new T.ShaderMaterial({ uniforms: { t: { value: null } }, vertexShader: vs, depthTest: false, depthWrite: false, fragmentShader: "uniform sampler2D t; varying vec2 vU; void main(){ gl_FragColor = vec4(texture2D(t, vU).rgb, 1.0); }" });
-    var mFin = new T.ShaderMaterial({ uniforms: { t: { value: null }, b1: { value: null }, b2: { value: null }, k: { value: 0.55 }, vig: { value: 0.28 }, warm: { value: 1 }, asp: { value: 1 } }, vertexShader: vs, depthTest: false, depthWrite: false,
+    var mFin = new T.ShaderMaterial({ uniforms: { t: { value: null }, b1: { value: null }, b2: { value: null }, k: { value: 0.55 }, vig: { value: 0.28 }, warm: { value: 1 }, asp: { value: 1 }, px: { value: new T.Vector2() }, sh: { value: 0.34 } }, vertexShader: vs, depthTest: false, depthWrite: false,
       fragmentShader: [
-        "uniform sampler2D t; uniform sampler2D b1; uniform sampler2D b2; uniform float k; uniform float vig; uniform float warm; uniform float asp; varying vec2 vU;",
+        "uniform sampler2D t; uniform sampler2D b1; uniform sampler2D b2; uniform float k; uniform float vig; uniform float warm; uniform float asp; uniform vec2 px; uniform float sh; varying vec2 vU;",
+        // 12/23 2倍で描いた絵を、画面の3倍の細かさへ、輪郭をにごらせずに引き伸ばす（なめらかな曲線の引き伸ばし＋となりの明るさをこえない輪郭立て）
+        "vec3 up(vec2 u){",
+        "  vec2 p = u / px, q = floor(p - 0.5) + 0.5, f = p - q;",
+        "  vec2 w0 = f * (-0.5 + f * (1.0 - 0.5 * f)), w1 = 1.0 + f * f * (-2.5 + 1.5 * f), w2 = f * (0.5 + f * (2.0 - 1.5 * f)), w3 = f * f * (-0.5 + 0.5 * f);",
+        "  vec2 wm = w1 + w2, a = (q - 1.0) * px, m = (q + w2 / wm) * px, z = (q + 2.0) * px;",
+        "  vec3 cm = texture2D(t, m).rgb, o = texture2D(t, vec2(m.x, a.y)).rgb, n = texture2D(t, vec2(m.x, z.y)).rgb, w = texture2D(t, vec2(a.x, m.y)).rgb, e = texture2D(t, vec2(z.x, m.y)).rgb;",
+        "  float ko = wm.x * w0.y, kn = wm.x * w3.y, kw = w0.x * wm.y, ke = w3.x * wm.y, kc = wm.x * wm.y;",
+        "  vec3 c = (cm * kc + o * ko + n * kn + w * kw + e * ke) / (kc + ko + kn + kw + ke);",
+        "  vec3 lo = min(min(min(n, o), min(e, w)), cm), hi = max(max(max(n, o), max(e, w)), cm), d = hi - lo;",
+        "  return clamp(c + (c - (n + o + e + w) * 0.25) * sh, max(lo - d * 0.06, 0.0), hi + d * 0.06);",
+        "}",
         "void main(){",
-        "  vec3 c = texture2D(t, vU).rgb;",
+        "  vec3 c = up(vU);",
         "  vec3 b = texture2D(b1, vU).rgb * 0.65 + texture2D(b2, vU).rgb * 0.9;",
         "  c = c + b * k * (vec3(1.0) - c * 0.55);",   // 明るい所の光がにじむ（白く飛ばない様に、明るい所ほど控えめ）
         "  vec2 p = (vU - 0.5) * vec2(1.0, asp); float r = dot(p, p);",
@@ -7241,15 +7252,17 @@ window.SORA_KINHAKO = { n: "data:image/webp;base64,UklGRvYNAABXRUJQVlA4IOoNAADQT
         "  c *= mix(vec3(1.0), vec3(1.035, 1.0, 0.955), warm * smoothstep(0.25, 0.9, l));",   // 明るい所を少し暖かく（夕日の色）
         "  gl_FragColor = vec4(c, 1.0);",
         "}"].join("\n") });
-    var Wp = 0, Hp = 0, on = false;
+    var Wp = 0, Hp = 0, on = false, szV = new T.Vector2(), oW = 0, oH = 0;
     function size() {
-      var w = Math.max(4, renderer.domElement.width), h = Math.max(4, renderer.domElement.height);
+      renderer.getSize(szV); var pr0 = renderer.getPixelRatio(), w = Math.max(4, Math.floor(szV.x * pr0)), h = Math.max(4, Math.floor(szV.y * pr0)), cvE = renderer.domElement;
+      var out = window.__noUp ? pr0 : Math.max(pr0, Math.min(window.devicePixelRatio || 1, APP ? (pr0 < 2 ? 2 : 3) : 2));   // 画面に出す細かさ（部屋は pr0 の細かさで描く）
+      oW = Math.max(4, Math.floor(szV.x * out)); oH = Math.max(4, Math.floor(szV.y * out)); if (cvE.width !== oW || cvE.height !== oH) { cvE.width = oW; cvE.height = oH; }
       if (w === Wp && h === Hp) return; Wp = w; Hp = h;
       main.setSize(w, h); var w2 = Math.max(2, Math.round(w / 4)), hh2 = Math.max(2, Math.round(h / 4)); h1.setSize(w2, hh2); h2.setSize(w2, hh2); e1.setSize(Math.max(2, Math.round(w / 8)), Math.max(2, Math.round(h / 8))); e2.setSize(Math.max(2, Math.round(w / 8)), Math.max(2, Math.round(h / 8)));
     }
     function pass(m, tgt) { quad.material = m; renderer.setRenderTarget(tgt); renderer.render(qs, oc); }
     return {
-      ok: true, k: 0.42, vig: 0.24, warm: 1,
+      fin: mFin, ok: true, k: 0.42, vig: 0.24, warm: 1,
       begin: function () { size(); on = true; renderer.setRenderTarget(main); },
       end: function (kk) {
         if (!on) return; on = false; var kUse = kk == null ? this.k : kk;
@@ -7260,13 +7273,13 @@ window.SORA_KINHAKO = { n: "data:image/webp;base64,UklGRvYNAABXRUJQVlA4IOoNAADQT
         mCopy.uniforms.t.value = h1.texture; pass(mCopy, e1);
         mBlur.uniforms.t.value = e1.texture; mBlur.uniforms.d.value.set(1.5 / e1.width, 0); pass(mBlur, e2);
         mBlur.uniforms.t.value = e2.texture; mBlur.uniforms.d.value.set(0, 1.5 / e1.height); pass(mBlur, e1);
-        mFin.uniforms.t.value = main.texture; mFin.uniforms.b1.value = h1.texture; mFin.uniforms.b2.value = e1.texture; mFin.uniforms.k.value = kUse; mFin.uniforms.vig.value = this.vig; mFin.uniforms.warm.value = this.warm; mFin.uniforms.asp.value = Hp / Wp;
-        pass(mFin, null);
+        mFin.uniforms.t.value = main.texture; mFin.uniforms.b1.value = h1.texture; mFin.uniforms.b2.value = e1.texture; mFin.uniforms.k.value = kUse; mFin.uniforms.vig.value = this.vig; mFin.uniforms.warm.value = this.warm; mFin.uniforms.asp.value = Hp / Wp; mFin.uniforms.px.value.set(1 / Wp, 1 / Hp);
+        var prN = renderer.getPixelRatio(); renderer.setViewport(0, 0, oW / prN, oH / prN); pass(mFin, null); renderer.setViewport(0, 0, szV.x, szV.y);
         renderer.toneMapping = tm; renderer.autoClear = ac;
       }
     };
   })();
-  window.SORA3D_POST = function (v) { if (!POST) return null; if (v != null) POST.ok = !!v; return POST.ok; };   // 試しの道具が、前と後を並べて撮る
+  window.SORA3D_POST = function (v) { if (!POST) return null; if (v != null) { POST.ok = !!v; if (!v) renderer.setSize(W, H); } return POST.ok; }; window.SORA3D_FIN = POST && POST.fin;   // 試しの道具が、前と後を並べて撮る
   var cv = renderer.domElement; cv.className = "sora-3d"; cv.setAttribute("aria-hidden", "true"); cv.setAttribute("data-moji", "kazari");   // 絵の中に名前の字は描かない（名前と時間の札は、絵の上の字の箱。字の門 moji_check が数える）
   // スマホの描く力が足りなくなって絵が止まった時（11/4 CEO「ブロックが落ちてこない・エラー」）: 開き直して描き直す。記録はスマホに残っているので消えない
   cv.addEventListener("webglcontextlost", function (e) {
@@ -10195,6 +10208,38 @@ function upgradeStoneVein(T, mat, opts) {
   var cMat = hazify(new T.MeshBasicMaterial({ map: cTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
   // 12/23 みがいた石（window.__oldSeki で前の石）: 奥まで透けて見える模様・平らにはめ込んだ金の筋・細い白い筋・金の粒。1つずつ場所で模様がちがう
   var sekiTx = null, SEKI = { lo: { value: 0.27 }, hi: { value: 0.44 }, dep: { value: 0.05 }, con: { value: 1 } };
+  // 1つの面の石の色 c・金の筋（l.x = 金・l.y = 光る側）・筋の丸みの向き g。ax = 面の向き（1つだけ 1）、pen = 角に近い所で筋を細く閉じる量
+  var SEKI_FACE = `
+#define TG(t, p, k) texture2DGradEXT(t, (p) * (k) + of, dx * (k), dy * (k))
+void sFace(vec3 ax, vec3 vd, vec3 px, vec3 py, float pen, out vec3 c, out vec3 g, out vec2 l) {
+  vec3 U = ax.x > 0.5 ? vec3(0.0, 0.0, 1.0) : vec3(1.0, 0.0, 0.0), V = ax.y > 0.5 ? vec3(0.0, 0.0, 1.0) : vec3(0.0, 1.0, 0.0);
+  vec2 q = vec2(dot(vSP, U), dot(vSP, V)), pv = vec2(dot(vd, U), dot(vd, V)), dx = vec2(dot(px, U), dot(px, V)), dy = vec2(dot(py, U), dot(py, V));
+  float dn = abs(dot(vd, ax)), fi = dot(ax, vec3(1.0, 3.0, 5.0)) + step(0.0, dot(sNr, ax));
+  vec3 sd = vec3(floor(vSI + 0.5) * 7.0 + 19.0, fi * 3.0 + sVar.x); vec2 of = vec2(sH(sd), sH(sd + 5.7));
+  float fw = max(length(dx), length(dy)); if (fw > 0.05) { dx *= 0.05 / fw; dy *= 0.05 / fw; fw = 0.05; }
+  pv /= max(dn, 0.25);
+  mat2 R = mat2(sVar.y, sVar.z, -sVar.z, sVar.y);
+  // 表の模様と、奥の模様（見る向きでずれる＝透けて見える）
+  vec3 s0 = TG(sTx, q, 0.46).rgb; vec3 s1 = TG(sTx, q - pv * sDep, 0.62).rgb;
+  float cl = clamp((s0.r * 0.48 + s1.r * 0.52 - 0.5) * 1.45 * sCon + 0.5, 0.0, 1.0);
+  float lum = dot(sCol, vec3(0.3, 0.6, 0.1));
+  vec3 dk = sCol * sCol * 0.30 + sCol * 0.06, li = mix(sCol * 1.05, vec3(1.0), 0.07 + 0.05 * (1.0 - lum));
+  c = mix(mix(dk, sCol * 0.66, smoothstep(0.05, 0.62, cl)), li, smoothstep(0.55, 1.0, cl) * 0.62);
+  c = mix(c, mix(sCol, vec3(1.0, 0.97, 0.92), 0.55), clamp(s0.g * 0.42 + s1.g * 0.16, 0.0, 0.5));
+  // 金の筋: 表面と同じ高さにみがいた、はめ込みの金。ふちは画面の1点の幅でなめらかに（ぎざぎざにしない）
+  vec2 gq = R * q * 0.70 + of.yx, gx = R * dx * 0.70, gy = R * dy * 0.70;
+  float v = dot(texture2DGradEXT(sVn, gq, gx, gy).rgb, sSch) - pen; l = vec2(0.0); g = vec3(0.0);
+  if (v > sLo - 0.20) {
+    vec2 ge = vec2(dot(texture2DGradEXT(sVn, gq + vec2(0.005, 0.0), gx, gy).rgb, sSch), dot(texture2DGradEXT(sVn, gq + vec2(0.0, 0.005), gx, gy).rgb, sSch)) - pen - v;
+    float hw = max((sHi - sLo) * 0.5, length(ge) * 140.0 * fw * 0.62), md = (sLo + sHi) * 0.5;
+    float gd = smoothstep(md - hw, md + hw, v);
+    c *= 1.0 - 0.55 * smoothstep(sLo - 0.16 - hw, sLo, v) * (1.0 - gd);
+    ge = ge * R; l = vec2(gd, clamp(dot(ge, vec2(0.6, -0.8)) * 5.0, -1.0, 1.0) * gd);
+    vec2 gg = vec2(s1.r - s0.r, s0.g - s1.r + 0.3) * 0.10 * gd + ge * 2.6 * gd; g = U * gg.x + V * gg.y;
+  }
+  float fl = s1.b * 0.9; if (fl > l.x) l.x = fl;
+}
+`;
   function sekiMat(key, vi, vr) {
     if (!sekiTx) { sekiTx = new T.TextureLoader().load(window.SORA_SEKI, function () { kick(); }); sekiTx.wrapS = sekiTx.wrapT = T.RepeatWrapping; sekiTx.anisotropy = Math.min(2, ANISO); }
     if (!veinTex31) { veinTex31 = new T.TextureLoader().load(window.SORA_KINSUJI, function () { kick(); }); veinTex31.anisotropy = ANISO; }
@@ -10205,43 +10250,26 @@ function upgradeStoneVein(T, mat, opts) {
       ob.call(m, sh, r);
       sh.uniforms.sTx = { value: sekiTx }; sh.uniforms.sVn = { value: veinTex31 }; sh.uniforms.sCol = uC; sh.uniforms.sLo = SEKI.lo; sh.uniforms.sHi = SEKI.hi; sh.uniforms.sDep = SEKI.dep; sh.uniforms.sCon = SEKI.con; sh.uniforms.sVar = { value: new T.Vector3(vi * 1.7 + vr * 4.1 + 0.3, Math.cos(rot), Math.sin(rot)) }; sh.uniforms.sSch = { value: new T.Vector3(vi % 3 === 0 ? 1 : 0, vi % 3 === 1 ? 1 : 0, vi % 3 === 2 ? 1 : 0) };
       sh.vertexShader = "varying vec3 vSP; varying vec3 vSN; varying vec3 vSE; varying vec2 vSI;\n" + sh.vertexShader.replace("#include <project_vertex>", "#include <project_vertex>\n  vSP = position; vSN = normal; vSE = (inverse(modelMatrix) * vec4(cameraPosition, 1.0)).xyz - position; vSI = modelMatrix[3].xz;");
-      sh.fragmentShader = ("varying vec3 vSP; varying vec3 vSN; varying vec3 vSE; varying vec2 vSI; uniform sampler2D sTx; uniform sampler2D sVn; uniform vec3 sCol; uniform float sLo; uniform float sHi; uniform float sDep; uniform float sCon; uniform vec3 sVar; uniform vec3 sSch;\nfloat sGold = 0.0; float sEdge = 0.0; float sLit = 0.0; vec2 sGrad = vec2(0.0); vec3 sTU; vec3 sTV;\nfloat sH(vec3 p) { p = fract(p * 0.1031); p += dot(p, p.yzx + 33.33); return fract((p.x + p.y) * p.z); }\n" + sh.fragmentShader)
+      sh.fragmentShader = ("varying vec3 vSP; varying vec3 vSN; varying vec3 vSE; varying vec2 vSI; uniform sampler2D sTx; uniform sampler2D sVn; uniform vec3 sCol; uniform float sLo; uniform float sHi; uniform float sDep; uniform float sCon; uniform vec3 sVar; uniform vec3 sSch;\nfloat sGold = 0.0; float sLit = 0.0; vec3 sGrad = vec3(0.0); vec3 sNr = vec3(0.0);\nfloat sH(vec3 p) { p = fract(p * 0.1031); p += dot(p, p.yzx + 33.33); return fract((p.x + p.y) * p.z); }\n" + SEKI_FACE + sh.fragmentShader)
         .replace("#include <color_fragment>", `#include <color_fragment>
   {
-    vec3 an = abs(vSN); vec2 q; vec3 vd = normalize(vSE); vec2 pv; float fi, dn;
-    if (an.x > an.y && an.x > an.z) { q = vSP.zy; pv = vd.zy; dn = abs(vd.x); fi = 1.0 + step(0.0, vSN.x); sTU = vec3(0.0, 0.0, 1.0); sTV = vec3(0.0, 1.0, 0.0); }
-    else if (an.y > an.z) { q = vSP.xz; pv = vd.xz; dn = abs(vd.y); fi = 3.0 + step(0.0, vSN.y); sTU = vec3(1.0, 0.0, 0.0); sTV = vec3(0.0, 0.0, 1.0); }
-    else { q = vSP.xy; pv = vd.xy; dn = abs(vd.z); fi = 5.0 + step(0.0, vSN.z); sTU = vec3(1.0, 0.0, 0.0); sTV = vec3(0.0, 1.0, 0.0); }
-    vec3 sd = vec3(floor(vSI + 0.5) * 7.0 + 19.0, fi * 3.0 + sVar.x); vec2 of = vec2(sH(sd), sH(sd + 5.7));
-    vec2 dx = dFdx(q), dy = dFdy(q); float fw = max(length(dx), length(dy)); if (fw > 0.05) { dx *= 0.05 / fw; dy *= 0.05 / fw; }
-    pv /= max(dn, 0.25);
-    mat2 R = mat2(sVar.y, sVar.z, -sVar.z, sVar.y);
-    #define TG(t, p, k) texture2DGradEXT(t, (p) * (k) + of, dx * (k), dy * (k))
-    // 表の模様と、奥の模様（見る向きでずれる＝透けて見える）
-    vec3 s0 = TG(sTx, q, 0.46).rgb; vec3 s1 = TG(sTx, q - pv * sDep, 0.62).rgb;
-    float cl = clamp((s0.r * 0.48 + s1.r * 0.52 - 0.5) * 1.45 * sCon + 0.5, 0.0, 1.0);
-    float lum = dot(sCol, vec3(0.3, 0.6, 0.1));
-    vec3 dk = sCol * sCol * 0.30 + sCol * 0.06, li = mix(sCol * 1.05, vec3(1.0), 0.07 + 0.05 * (1.0 - lum));
-    vec3 c = mix(mix(dk, sCol * 0.66, smoothstep(0.05, 0.62, cl)), li, smoothstep(0.55, 1.0, cl) * 0.62);
-    c = mix(c, mix(sCol, vec3(1.0, 0.97, 0.92), 0.55), clamp(s0.g * 0.42 + s1.g * 0.16, 0.0, 0.5));
-    // 金の筋: 表面と同じ高さにみがいた、はめ込みの金
-    vec2 gq = R * q * 0.70; vec2 gx = R * dx * 0.70, gy = R * dy * 0.70; vec2 go = of.yx;
-    float v = dot(texture2DGradEXT(sVn, gq + go, gx, gy).rgb, sSch);
-    sGold = smoothstep(sLo, sHi, v); sEdge = smoothstep(sLo - 0.16, sLo, v) * (1.0 - sGold);
-    float fl = s1.b; sGold = max(sGold, fl * 0.9);
-    c *= 1.0 - 0.55 * sEdge;
-    diffuseColor.rgb = c;
-    if (sGold > 0.01) {   // 金の所だけ: 打ち出しの濃淡と、ふちの丸み（光る側と陰の側）
-      float hm = s0.r; sGrad = vec2(s1.r - s0.r, s0.g - s1.r + 0.3) * 0.10 * sGold;
-      vec2 ge = vec2(dot(texture2DGradEXT(sVn, gq + go + vec2(0.005, 0.0), gx, gy).rgb, sSch), dot(texture2DGradEXT(sVn, gq + go + vec2(0.0, 0.005), gx, gy).rgb, sSch)) - v;
-      ge = ge * R; sLit = clamp(dot(ge, vec2(0.6, -0.8)) * 5.0, -1.0, 1.0) * sGold; sGrad += ge * 2.6 * sGold;
-      diffuseColor.rgb = mix(c, mix(vec3(0.74, 0.34, 0.045), vec3(1.0, 0.64, 0.17), smoothstep(0.25, 0.8, hm)), sGold);
-    }
+    // 一番 向いている面と、二番目の面。角の丸みの所は、二つの面の模様をなめらかにつなぐ（12/23 版123: 角の四角い線を消した）
+    vec3 nq = vSP - clamp(vSP, vec3(-0.395), vec3(0.395)); sNr = dot(nq, nq) > 1e-6 ? normalize(nq) : vSN;   // 丸みの向きを場所から計算する（角ばった3枚の面取りを、なめらかな丸みに見せる）
+    vec3 an = abs(sNr), vd = normalize(vSE), px = dFdx(vSP), py = dFdy(vSP);
+    vec3 a1 = an.x > an.y && an.x > an.z ? vec3(1.0, 0.0, 0.0) : an.y > an.z ? vec3(0.0, 1.0, 0.0) : vec3(0.0, 0.0, 1.0);
+    vec3 am = an * (1.0 - a1); vec3 a2 = am.x > am.y && am.x > am.z ? vec3(1.0, 0.0, 0.0) : am.y > am.z ? vec3(0.0, 1.0, 0.0) : vec3(0.0, 0.0, 1.0);
+    float n1 = dot(an, a1), n2 = dot(an, a2), w = 0.5 + 0.5 * smoothstep(0.0, 0.62, n1 - n2);
+    vec3 c1, g1, c2, g2; vec2 l1, l2;
+    sFace(a1, vd, px, py, (1.0 - w) * 0.5, c1, g1, l1);
+    if (w < 0.995) { sFace(a2, vd, px, py, w * 0.5, c2, g2, l2); c1 = mix(c2, c1, w); if (l2.x > l1.x) { l1 = l2; g1 = g2; } }
+    sGold = l1.x; sLit = l1.y; sGrad = g1;
+    float hm = clamp(dot(c1, vec3(0.6)), 0.0, 1.0);
+    diffuseColor.rgb = mix(c1, mix(vec3(0.74, 0.34, 0.045), vec3(1.0, 0.64, 0.17), 0.35 + 0.65 * hm), sGold);
   }`)
         .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\n  roughnessFactor = mix(roughnessFactor, 0.24, sGold);")
         .replace("#include <metalnessmap_fragment>", "#include <metalnessmap_fragment>\n  metalnessFactor = sGold * 0.86;")
         .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n  totalEmissiveRadiance += (vec3(1.0, 0.58, 0.14) * 0.12 + vec3(1.0, 0.76, 0.34) * 0.50 * max(sLit, 0.0)) * sGold; diffuseColor.rgb *= 1.0 - 0.45 * max(-sLit, 0.0);")
-        .replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\n  normal = normalize(normal - normalMatrix2(sTU * sGrad.x + sTV * sGrad.y));")
+        .replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\n  normal = normalize(normal + normalMatrix2(sNr - normalize(vSN) - sGrad)); geometryNormal = normalize(geometryNormal + normalMatrix2(sNr - normalize(vSN)));")
         .replace("#include <lights_physical_fragment>", "#include <lights_physical_fragment>\n  material.clearcoat *= 1.0 - 0.75 * sGold;")
         .replace("void main() {", "uniform mat3 sNM;\nvec3 normalMatrix2(vec3 v) { return (viewMatrix * vec4(v, 0.0)).xyz; }\nvoid main() {")
         .replace("uniform mat3 sNM;\n", "");
@@ -10496,7 +10524,7 @@ vec3 kagami(vec3 n, vec3 v, float bias) {   // n と v はカメラから見た�
   window.SORA3D_KAGAMI = kagamiTake; window.SORA3D_KAG = KAG;
   function dropAt(g, now) { var t = dropQ[g]; return t == null ? 1 : Math.min(1, (now - t) / 900); }
   function frame(now) {
-    if (lastNow && now - lastNow < 200) { prQ.n++; prQ.s += now - lastNow; if (prQ.n >= 90) { var av = prQ.s / prQ.n; if (POST && POST.ok && av > 24 && prMax <= 1.5) POST.ok = false; var nx0 = av > 40 ? 1.5 : av > 22 ? Math.max(1.5, prMax - 0.5) : prMax; if (nx0 < prMax) { prMax = nx0; prQ.lock = true; renderer.setPixelRatio(prMax); resize(); } else if (!prQ.lock && av < 17.6 && prMax < prTop && ++prQ.ok >= 3) { prQ.ok = 0; prMax = Math.min(prTop, prMax + 0.5); renderer.setPixelRatio(prMax); resize(); } else if (av >= 17.6) prQ.ok = 0; prQ.n = prQ.s = 0; } }   // 1コマ 22ms を超える時は 0.5 ずつ下げる（滑らかさが先）
+    if (lastNow && now - lastNow < 200 && !window.__prLock) { prQ.n++; prQ.s += now - lastNow; if (prQ.n >= 90) { var av = prQ.s / prQ.n; if (POST && POST.ok && av > 24 && prMax <= 1.5) { POST.ok = false; renderer.setSize(W, H); } var nx0 = av > 40 ? 1.5 : av > 22 ? Math.max(1.5, prMax - 0.5) : prMax; if (nx0 < prMax) { prMax = nx0; prQ.lock = true; renderer.setPixelRatio(prMax); resize(); } else if (!prQ.lock && av < 17.6 && prMax < prTop && ++prQ.ok >= 3) { prQ.ok = 0; prMax = Math.min(prTop, prMax + 0.5); renderer.setPixelRatio(prMax); resize(); } else if (av >= 17.6) prQ.ok = 0; prQ.n = prQ.s = 0; } }   // 1コマ 22ms を超える時は 0.5 ずつ下げる（滑らかさが先）
     var dt = lastNow ? Math.min(0.05, (now - lastNow) / 1000) : 0.016; lastNow = now;
     if (GEM) GEM.update(dt, now / 1000);
     var n = blocks.length, floors = Math.floor(n / 12), part = n % 12, topLv = floors + (part ? 1 : 0);
@@ -11295,7 +11323,7 @@ vec3 kagami(vec3 n, vec3 v, float bias) {   // n と v はカメラから見た�
     zSkyCam.aspect = W / H; zSkyCam.updateProjectionMatrix(); zSkyCam.position.set(0, 0, 0); zSkyCam.quaternion.copy(zCam.quaternion); w.sky.scale.set(50, 50, 50);
     var fw = new T.Vector3(0, 0, -1).applyQuaternion(zCam.quaternion), pitch = Math.asin(Math.max(-1, Math.min(1, fw.y)));
     w.su.hz.value = pitch + Math.atan((H / 2 - (zen.yB + 6)) / (H / 2) * Math.tan(zSkyCam.fov * D2R / 2));   // 雲の海の地平線を、塔の足元の高さへ w.su.yaw.value = orbit * 0.85 / 6.2831853;   // 夕日がいつも塔の後ろの近く（回ると少しずつ動く）
-    w.su.res.value.set(renderer.domElement.width, renderer.domElement.height);
+    w.su.res.value.set(W * renderer.getPixelRatio(), H * renderer.getPixelRatio());
     w.su.bA.value = 1 - Math.min(1, (zen.yB + 40) / H); w.su.bB.value = 1 - Math.max(0, (zen.yA - 30) / H);
     w.pg.position.set(1, 0, 1.5); w.pg.rotation.y = zOb;   // 窓と道は、いつも塔の右に（回っても正面を向く）
     var sv = !(zen && zen.split); w.pg.children.forEach(function (c) { if (c !== w.rays && c !== w.star && c !== w.sunD) c.visible = sv; });   // 種類ごとの時は、窓と道と今の光を出さない
@@ -12525,7 +12553,7 @@ document.querySelectorAll('.kigou').forEach(function(k){
 </body>
 </html>
 
-<script>window.TRI_VER="654628e5be";
+<script>window.TRI_VER="f512775a21";
 // ===== 積み上げ帳アプリ: 全画面の形・音の合図・留守番係 =====
 (function () {
   var root = document.documentElement;
