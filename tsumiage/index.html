@@ -1473,6 +1473,9 @@ body.hako .tg-cel i{border-radius:6px;padding:7px 26px 8px;color:#2f1a04;font-we
 body.hako .tg-cel:not(.mk) i{margin:-52px 0 10px;font-size:15px}
 body.hako .tg-cel i{line-height:1.3;align-self:start;height:auto}
 body.hako .tg-cel.all4 b{font-size:36px}
+.tg-cel.mk .mk-e u{clip-path:circle(34.2% at 48.6% 46.1%)}
+.tg-cel.mk:not(.hatsu).on .mk-e{animation-duration:.6s}.tg-cel.mk:not(.hatsu).on .mk-e u{animation-duration:1s;animation-delay:.4s;animation-iteration-count:1}
+.tg-cel.mk.hatsu .mk-e{box-shadow:0 26px 54px rgba(0,0,0,.62),0 0 0 1px rgba(0,0,0,.5),0 0 80px rgba(255,215,130,.75)}
 
 </style>
 </head>
@@ -12951,7 +12954,7 @@ document.querySelectorAll('.kigou').forEach(function(k){
 </body>
 </html>
 
-<script>window.TRI_VER="dea4b76c77";
+<script>window.TRI_VER="b52fc68d76";
 // ===== 積み上げ帳アプリ: 全画面の形・音の合図・留守番係 =====
 (function () {
   var root = document.documentElement;
@@ -13995,7 +13998,9 @@ window.TW_KINPAKU = "a/d559cb5a3019da.webp";
       var k4 = function (x) { return x.kinds[0] > 0 && x.kinds[1] > 0 && x.kinds[2] > 0 && x.kinds[3] > 0; };
       if (!k4(last) && k4(s)) pend.push({ cls: "all4", top: "今日は", big: "4種類 そろった", sub: "論文・算数・MMA・瞑想", conf: 70, sound: sMedal, ms: 2400 });
       if (m0 < 2 && m1 >= 2 && window.TW_KOU_CEL) { var kuO = window.TW_KOU_CEL(s); if (kuO) pend.push(kuO); }   // 12/20 a56: 金メダルの日に、鉱物が1つ図鑑に入る
-      if (m1 > m0) pend.push({ cls: "medal m" + m1 + (MDE(m1) ? " mk" : ""), icon: MDE(m1) || medalSvg(m1), top: "今日の" + MEDALS[m1].name + "メダル", big: hm(MEDALS[m1].m, true) + " 達成", sub: MEDALS[m1 + 1] ? "次は " + MEDALS[m1 + 1].name + "（" + hm(MEDALS[m1 + 1].m, true) + "）" : "今日の一番上のメダル", conf: 120 + 40 * m1, sound: MDE(m1) ? function () { sHako(m1); } : sMedal, ms: MDE(m1) ? 4200 : 3000 });
+      // 初めて取った日は長く大きく、2回目からは短く（慣れて飽きない様に・調査部の意見）
+      var hatsu = m1 > m0 && Object.keys(s.A || {}).filter(function (k) { return sum(s.A[k]) >= MEDALS[m1].m; }).length <= 1;
+      if (m1 > m0) pend.push({ cls: "medal m" + m1 + (MDE(m1) ? " mk" + (hatsu ? " hatsu" : "") : ""), icon: MDE(m1) || medalSvg(m1), top: (hatsu && MDE(m1) ? "はじめての" : "今日の") + MEDALS[m1].name + "メダル", big: hm(MEDALS[m1].m, true) + " 達成", sub: MEDALS[m1 + 1] ? "次は " + MEDALS[m1 + 1].name + "（" + hm(MEDALS[m1 + 1].m, true) + "）" : "今日の一番上のメダル", conf: 120 + 40 * m1, sound: MDE(m1) ? function () { sHako(m1); } : sMedal, ms: MDE(m1) ? (hatsu ? 5200 : 2800) : 3000 });
       if (s.bestOther > 0 && last.today <= s.bestOther && s.today > s.bestOther && ls("tw-best") !== s.key) { ls("tw-best", s.key); pend.push({ cls: "best", top: "自己ベスト 更新", big: hm(s.today, true), sub: "前の一番は " + hm(s.bestOther, true), conf: 90, sound: sFloor, ms: 2600 }); }
       jissekiCheck(s).forEach(function (j) { pend.push({ cls: "badge", top: "実績 解除", big: j.n, sub: j.d, conf: 30, sound: sBadge, ms: 2000 }); });
       var skO = skGrant(s); if (skO) { pend.push(skO); skHide(); }
