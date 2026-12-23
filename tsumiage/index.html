@@ -10362,11 +10362,11 @@ vec3 kagami(vec3 n, vec3 v, float bias) {   // n と v はカメラから見た�
     vec3 kn = normalize((vec4(geometry.normal, 0.0) * viewMatrix).xyz);
     iblIrradiance += kagHdr(textureCube(uKagC, vec3(-kn.x, kn.yz), 7.0).rgb) * PI * uKagD;
     #ifdef CLEARCOAT
-    clearcoatRadiance += kagami(geometry.clearcoatNormal, geometry.viewDir, uKagB);
+    clearcoatRadiance += kagami(geometry.clearcoatNormal, geometry.viewDir, KB1) * KW1 + kagami(geometry.clearcoatNormal, geometry.viewDir, KB2) * KW2;   /* 版134: 窓の形はくっきり、まわりに柔らかい光のにじみ */
     #endif
   }
   #endif
-  #include <lights_fragment_end>`.replace("envMapInt", (m.userData.kagI || 1).toFixed(2)).replace(/KAGZ/g, (m.userData.kagZ || 0).toFixed(2)));
+  #include <lights_fragment_end>`.replace("KB1", (window.__kb || [0.9, 5.2, 0.72, 0.42])[0].toFixed(2)).replace("KB2", (window.__kb || [0.9, 5.2, 0.72, 0.42])[1].toFixed(2)).replace("KW1", (window.__kb || [0.9, 5.2, 0.72, 0.42])[2].toFixed(2)).replace("KW2", (window.__kb || [0.9, 5.2, 0.72, 0.42])[3].toFixed(2)).replace("envMapInt", (m.userData.kagI || 1).toFixed(2)).replace(/KAGZ/g, (m.userData.kagZ || 0).toFixed(2)));
     };
     m.customProgramCacheKey = function () { return (ok ? ok.call(m) : "") + "|kag" + (m.userData.kagI || 1) + "z" + (m.userData.kagZ || 0); };
     return m;
@@ -10612,7 +10612,7 @@ void main() { vec2 u = vU; float b = 0.012 + 0.030 * u.y;
   function kagamiTake() {
     if (window.__noKagami || !HEYA_KAG) return;
     try {
-      if (!kagT) { kagT = new T.WebGLCubeRenderTarget(256, { format: T.RGBAFormat, encoding: T.sRGBEncoding, generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter, magFilter: T.LinearFilter }); kagCam = new T.CubeCamera(0.1, 60, kagT); kagCam.position.copy(KAG.pos); }
+      if (!kagT) { kagT = new T.WebGLCubeRenderTarget(window.__kagR || 512, { format: T.RGBAFormat, encoding: T.sRGBEncoding, generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter, magFilter: T.LinearFilter }); kagCam = new T.CubeCamera(0.1, 60, kagT); kagCam.position.copy(KAG.pos); }
       var tv = tower.visible, hid = []; tower.visible = false; scene.traverse(function (o) { var mt = o.material; if (o.visible && mt && (o.isLine || o.isSprite || o.isPoints || mt.isMeshMatcapMaterial || mt.blending === T.AdditiveBlending)) { hid.push(o); o.visible = false; } });
       KAG.on.value = 0; scene.add(kagCam); kagCam.update(renderer, scene); scene.remove(kagCam); hid.forEach(function (o) { o.visible = true; }); tower.visible = tv;
       KAG.tx.value = kagT.texture; if (window.__kagK != null) KAG.k.value = window.__kagK;
@@ -12652,7 +12652,7 @@ document.querySelectorAll('.kigou').forEach(function(k){
 </body>
 </html>
 
-<script>window.TRI_VER="caab8a5305";
+<script>window.TRI_VER="28b8cef8c8";
 // ===== 積み上げ帳アプリ: 全画面の形・音の合図・留守番係 =====
 (function () {
   var root = document.documentElement;
