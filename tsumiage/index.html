@@ -10208,7 +10208,7 @@ function upgradeStoneVein(T, mat, opts) {
   function bounceMat(type) { return bMats[type] || (bMats[type] = new T.MeshBasicMaterial({ map: bTex, color: new T.Color(COL[type] || "#888"), transparent: true, opacity: 0.16, blending: T.AdditiveBlending, depthWrite: false })); }
   var cMat = hazify(new T.MeshBasicMaterial({ map: cTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
   // 12/23 みがいた石（window.__oldSeki で前の石）: 奥まで透けて見える模様・平らにはめ込んだ金の筋・細い白い筋・金の粒。1つずつ場所で模様がちがう
-  var sekiTx = null, SEKI = { lo: { value: 0.27 }, hi: { value: 0.44 }, dep: { value: 0.05 }, con: { value: 1 }, sat: { value: 1.22 } };
+  var sekiTx = null, SEKI = { lo: { value: 0.27 }, hi: { value: 0.44 }, dep: { value: 0.05 }, con: { value: 1 }, sat: { value: 1.22 }, aa: { value: 1.4 }, kin: { value: new T.Vector4(8, 0.75, 0.20, 1.1) }, kcA: { value: new T.Vector3(0.62, 0.27, 0.04) }, kcB: { value: new T.Vector3(1.0, 0.74, 0.32) } };
   // 1つの面の石の色 c・金の筋（l.x = 金・l.y = 光る側）・筋の丸みの向き g。ax = 面の向き（1つだけ 1）、pen = 角に近い所で筋を細く閉じる量
   var SEKI_FACE = `
 #define TG(t, p, k) texture2DGradEXT(t, (p) * (k) + of, dx * (k), dy * (k))
@@ -10232,11 +10232,11 @@ void sFace(vec3 ax, vec3 vd, vec3 px, vec3 py, float pen, out vec3 c, out vec3 g
   float v = dot(texture2DGradEXT(sVn, gq, gx, gy).rgb, sSch) - pen; l = vec2(0.0); g = vec3(0.0);
   if (v > sLo - 0.20) {
     vec2 ge = vec2(dot(texture2DGradEXT(sVn, gq + vec2(0.005, 0.0), gx, gy).rgb, sSch), dot(texture2DGradEXT(sVn, gq + vec2(0.0, 0.005), gx, gy).rgb, sSch)) - pen - v;
-    float hw = max((sHi - sLo) * 0.5, length(ge) * 140.0 * fw * 0.62), md = (sLo + sHi) * 0.5;
+    float hw = max((sHi - sLo) * 0.5, length(ge) * 140.0 * fw * sAa), md = (sLo + sHi) * 0.5;
     float gd = smoothstep(md - hw, md + hw, v);
-    c *= 1.0 - 0.55 * smoothstep(sLo - 0.16 - hw, sLo, v) * (1.0 - gd);
+    c *= 1.0 - sKin.y * smoothstep(sLo - 0.16 - hw, sLo, v) * (1.0 - gd);
     ge = ge * R; l = vec2(gd, clamp(dot(ge, vec2(0.6, -0.8)) * 5.0, -1.0, 1.0) * gd);
-    vec2 gg = vec2(s1.r - s0.r, s0.g - s1.r + 0.3) * 0.10 * gd + ge * 2.6 * gd; g = U * gg.x + V * gg.y;
+    vec2 gg = vec2(s1.r - s0.r, s0.g - s1.r + 0.3) * 0.10 * gd + ge * sKin.x * gd; g = U * gg.x + V * gg.y;
   }
   float fl = s1.b * 0.9; if (fl > l.x) l.x = fl;
 }
@@ -10249,9 +10249,9 @@ void sFace(vec3 ax, vec3 vd, vec3 px, vec3 py, float pen, out vec3 c, out vec3 g
     var ob = m.onBeforeCompile, uC = { value: new T.Color("#888") }, rot = (vr & 3) * 1.5708 + 0.13;
     m.onBeforeCompile = function (sh, r) {
       ob.call(m, sh, r);
-      sh.uniforms.sTx = { value: sekiTx }; sh.uniforms.sVn = { value: veinTex31 }; sh.uniforms.sCol = uC; sh.uniforms.sLo = SEKI.lo; sh.uniforms.sHi = SEKI.hi; sh.uniforms.sDep = SEKI.dep; sh.uniforms.sCon = SEKI.con; sh.uniforms.sSat = SEKI.sat; sh.uniforms.sVar = { value: new T.Vector3(vi * 1.7 + vr * 4.1 + 0.3, Math.cos(rot), Math.sin(rot)) }; sh.uniforms.sSch = { value: new T.Vector3(vi % 3 === 0 ? 1 : 0, vi % 3 === 1 ? 1 : 0, vi % 3 === 2 ? 1 : 0) };
+      sh.uniforms.sTx = { value: sekiTx }; sh.uniforms.sVn = { value: veinTex31 }; sh.uniforms.sCol = uC; sh.uniforms.sLo = SEKI.lo; sh.uniforms.sHi = SEKI.hi; sh.uniforms.sDep = SEKI.dep; sh.uniforms.sCon = SEKI.con; sh.uniforms.sSat = SEKI.sat; sh.uniforms.sKin = SEKI.kin; sh.uniforms.sAa = SEKI.aa; sh.uniforms.sKcA = SEKI.kcA; sh.uniforms.sKcB = SEKI.kcB; sh.uniforms.sVar = { value: new T.Vector3(vi * 1.7 + vr * 4.1 + 0.3, Math.cos(rot), Math.sin(rot)) }; sh.uniforms.sSch = { value: new T.Vector3(vi % 3 === 0 ? 1 : 0, vi % 3 === 1 ? 1 : 0, vi % 3 === 2 ? 1 : 0) };
       sh.vertexShader = "varying vec3 vSP; varying vec3 vSN; varying vec3 vSE; varying vec2 vSI;\n" + sh.vertexShader.replace("#include <project_vertex>", "#include <project_vertex>\n  vSP = position; vSN = normal; vSE = (inverse(modelMatrix) * vec4(cameraPosition, 1.0)).xyz - position; vSI = modelMatrix[3].xz;");
-      sh.fragmentShader = ("varying vec3 vSP; varying vec3 vSN; varying vec3 vSE; varying vec2 vSI; uniform sampler2D sTx; uniform sampler2D sVn; uniform vec3 sCol; uniform float sLo; uniform float sHi; uniform float sDep; uniform float sCon; uniform float sSat; uniform vec3 sVar; uniform vec3 sSch;\nfloat sGold = 0.0; float sLit = 0.0; vec3 sGrad = vec3(0.0); vec3 sNr = vec3(0.0);\nfloat sH(vec3 p) { p = fract(p * 0.1031); p += dot(p, p.yzx + 33.33); return fract((p.x + p.y) * p.z); }\n" + SEKI_FACE + sh.fragmentShader)
+      sh.fragmentShader = ("varying vec3 vSP; varying vec3 vSN; varying vec3 vSE; varying vec2 vSI; uniform sampler2D sTx; uniform sampler2D sVn; uniform vec3 sCol; uniform float sLo; uniform float sHi; uniform float sDep; uniform float sCon; uniform float sSat; uniform vec3 sVar; uniform vec3 sSch; uniform vec4 sKin; uniform float sAa; uniform vec3 sKcA; uniform vec3 sKcB;\nfloat sGold = 0.0; float sLit = 0.0; vec3 sGrad = vec3(0.0); vec3 sNr = vec3(0.0);\nfloat sH(vec3 p) { p = fract(p * 0.1031); p += dot(p, p.yzx + 33.33); return fract((p.x + p.y) * p.z); }\n" + SEKI_FACE + sh.fragmentShader)
         .replace("#include <color_fragment>", `#include <color_fragment>
   {
     // 一番 向いている面と、二番目の面。角の丸みの所は、二つの面の模様をなめらかにつなぐ（12/23 版123: 角の四角い線を消した）
@@ -10265,11 +10265,11 @@ void sFace(vec3 ax, vec3 vd, vec3 px, vec3 py, float pen, out vec3 c, out vec3 g
     if (w < 0.995) { sFace(a2, vd, px, py, w * 0.5, c2, g2, l2); c1 = mix(c2, c1, w); if (l2.x > l1.x) { l1 = l2; g1 = g2; } }
     sGold = l1.x; sLit = l1.y; sGrad = g1;
     float hm = clamp(dot(c1, vec3(0.6)), 0.0, 1.0);
-    diffuseColor.rgb = mix(c1, mix(vec3(0.74, 0.34, 0.045), vec3(1.0, 0.64, 0.17), 0.35 + 0.65 * hm), sGold);
+    diffuseColor.rgb = mix(c1, mix(sKcA, sKcB, 0.35 + 0.65 * hm), sGold);
   }`)
-        .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\n  roughnessFactor = mix(roughnessFactor, 0.33, sGold);")
+        .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\n  roughnessFactor = mix(roughnessFactor, sKin.z, sGold);")
         .replace("#include <metalnessmap_fragment>", "#include <metalnessmap_fragment>\n  metalnessFactor = sGold * 0.94;")
-        .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n  totalEmissiveRadiance += (vec3(1.0, 0.58, 0.14) * 0.12 + vec3(1.0, 0.76, 0.34) * 0.50 * max(sLit, 0.0)) * sGold; diffuseColor.rgb *= 1.0 - 0.45 * max(-sLit, 0.0);")
+        .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n  totalEmissiveRadiance += (vec3(1.0, 0.58, 0.14) * 0.12 + vec3(1.0, 0.80, 0.42) * sKin.w * max(sLit, 0.0)) * sGold; diffuseColor.rgb *= 1.0 - 0.45 * max(-sLit, 0.0);")
         .replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\n  normal = normalize(normal + normalMatrix2(sNr - normalize(vSN) - sGrad)); geometryNormal = normalize(geometryNormal + normalMatrix2(sNr - normalize(vSN)));")
         .replace("#include <lights_physical_fragment>", "#include <lights_physical_fragment>\n  material.clearcoat *= 1.0 - 0.96 * sGold;")
         .replace("void main() {", "uniform mat3 sNM;\nvec3 normalMatrix2(vec3 v) { return (viewMatrix * vec4(v, 0.0)).xyz; }\nvoid main() {")
@@ -10493,6 +10493,24 @@ vec3 kagami(vec3 n, vec3 v, float bias) {   // n と v はカメラから見た�
       vertexShader: "attribute float sd; varying vec2 vU; varying float vS; varying float vY; varying float vD; void main(){ vU = uv; vS = sd; vec4 w = modelMatrix * vec4(position, 1.0); vY = w.y; vD = distance(w.xyz, cameraPosition); gl_Position = projectionMatrix * viewMatrix * w; }",
       fragmentShader: "uniform float k; uniform float tm; varying vec2 vU; varying float vS; varying float vY; varying float vD; void main(){ float ew = 0.14 + 0.34 * vU.y; float e = smoothstep(0.0, ew, vU.x) * smoothstep(1.0, 1.0 - ew, vU.x); float st = 0.55 + 0.30 * sin(vU.x * 21.0 + vS * 3.1 + tm * 0.11) + 0.22 * sin(vU.x * 47.0 - vS * 5.3 - tm * 0.17); st = mix(st, 0.62, 0.15 + 0.75 * vU.y); float f = (0.12 + 0.88 * smoothstep(0.02, 0.30, vU.y)) * pow(1.0 - vU.y, 1.1) * smoothstep(0.0, 0.5, vY) * smoothstep(7.0, 12.0, vD); gl_FragColor = vec4(vec3(1.0, 0.66, 0.34) * k * e * max(st, 0.0) * f, 1.0); }" });
     hikariM = new T.Mesh(g, m); hikariM.frustumCulled = false; hikariM.renderOrder = 5; heyaG.updateMatrixWorld(true); hikariM.applyMatrix4(heyaG.matrixWorld.clone().invert()); heyaG.add(hikariM); window.SORA3D_HIKARI = m;
+    // 12/23 版126: 窓の形の日だまり（窓わくの影つき）を、床と敷物に落とす。下の色に掛け算で明るくする（木目や敷物の柄が残る）
+    if (!window.__noHidamari) {
+      var hp = [], hu = [], hi = [], hn = 0;
+      [[5.5, -7.2, -0.5, 1, 2.3], [-3.5, 10.2, 0.5, -1, 1.7]].forEach(function (Q) {
+        [[-0.5, 1.75], [0.5, 1.75], [0.5, 4.75], [-0.5, 4.75]].forEach(function (k) { var y = k[1], t = y / 3.1, sp = 1.16; hp.push(Q[0] + k[0] * Q[4] * sp + Q[2] * t, 0.03, Q[1] + 6.6 * Q[3] * t); hu.push(k[0] * sp + 0.5, (y - 1.75) / 3); });
+        hi.push(hn, hn + 1, hn + 2, hn, hn + 2, hn + 3); hn += 4; });
+      var hg = new T.BufferGeometry(); hg.setAttribute("position", new T.Float32BufferAttribute(hp, 3)); hg.setAttribute("uv", new T.Float32BufferAttribute(hu, 2)); hg.setIndex(hi);
+      var hm = new T.ShaderMaterial({ uniforms: { k: { value: 1.35 } }, transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.CustomBlending, blendEquation: T.AddEquation, blendSrc: T.DstColorFactor, blendDst: T.OneFactor, toneMapped: false,
+        vertexShader: "varying vec2 vU; varying float vD; void main(){ vU = uv; vec4 w = modelMatrix * vec4(position, 1.0); vD = distance(w.xyz, cameraPosition); gl_Position = projectionMatrix * viewMatrix * w; }",
+        fragmentShader: `uniform float k; varying vec2 vU; varying float vD;
+float bar(float x, float n, float w, float b) { float f = abs(fract(x * n + 0.5) - 0.5) / n; return smoothstep(w - b, w + b, f); }
+void main() { vec2 u = vU; float b = 0.012 + 0.030 * u.y;
+  float ar = 0.72, yy = max(u.y - ar, 0.0) / (1.0 - ar), xx = (u.x - 0.5) * 2.0, r = sqrt(xx * xx + yy * yy);
+  float e = smoothstep(0.0 - b, b * 2.0, u.x) * smoothstep(1.0 + b, 1.0 - b * 2.0, u.x) * smoothstep(0.0, 0.05, u.y) * smoothstep(1.0 + b, 1.0 - b * 3.0, r);
+  float g = bar(u.x, 4.0, 0.016, b) * bar(u.y / ar, 4.0, 0.012, b);
+  gl_FragColor = vec4(vec3(1.0, 0.72, 0.42) * k * e * mix(0.32, 1.0, g) * (1.0 - 0.45 * u.y), 1.0); }` });
+      var hd = new T.Mesh(hg, hm); hd.frustumCulled = false; hd.renderOrder = 1; hd.applyMatrix4(heyaG.matrixWorld.clone().invert()); heyaG.add(hd); window.SORA3D_HIDAMARI = hd;
+    }
   }
   function resize() {
     W = host.clientWidth || 360; H = document.body.classList.contains("app") ? (host.clientHeight || window.innerHeight || Math.round(W * 1.5)) : Math.round(W * 1.5);   // アプリでは画面いっぱい
@@ -11022,7 +11040,7 @@ vec3 kagami(vec3 n, vec3 v, float bias) {   // n と v はカメラから見た�
       fillM = kagamize(new T.MeshStandardMaterial({ userData: { kagI: 1.5 }, color: 0xffb83a, metalness: 1.0, roughness: 0.2, envMapIntensity: 0.8, emissive: 0xff9a1c, emissiveIntensity: 0.12 }));
     }
     var glassM = new T.MeshBasicMaterial({ color: 0xfff1cc, transparent: true, opacity: 0.09, depthWrite: false });
-    var glassE = new T.LineBasicMaterial({ color: 0xf6d27a, transparent: true, opacity: 0.8 });
+    var glassE = new T.LineBasicMaterial({ color: 0xf6d27a, transparent: true, opacity: 0.38 });
     var eGeo = new T.EdgesGeometry(new T.BoxGeometry(S, S, S)), fGeo = new T.BoxGeometry(S * 0.84, 1, S * 0.84);
     var shGeo = new T.PlaneGeometry(S * 1.9, S * 1.9); shGeo.rotateX(-Math.PI / 2);
     var shM = new T.MeshBasicMaterial({ map: bTex, color: 0x000000, transparent: true, opacity: 0.55, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
@@ -12571,7 +12589,7 @@ document.querySelectorAll('.kigou').forEach(function(k){
 </body>
 </html>
 
-<script>window.TRI_VER="d8e51b0b1d";
+<script>window.TRI_VER="7b33508df5";
 // ===== 積み上げ帳アプリ: 全画面の形・音の合図・留守番係 =====
 (function () {
   var root = document.documentElement;
