@@ -7640,7 +7640,8 @@ window.SORA_SUJI2 = "a/dc347c26a611a8.webp";
       var woodC = new T.MeshBasicMaterial({ map: mokume(false), color: new T.Color(HC.hashiraC || 0x412516).convertSRGBToLinear(), vertexColors: true, toneMapped: false });   // 天井のふちは日の光が当たらない暗い木（光を受けると左の壁で白茶の帯になった・ソル29回目 1）
       var KB = window.SORA_KIBORI && !HC.hashira && !window.__noKibori ? window.SORA_KIBORI : null, woodT = woodC, woodI = wood, woodJ = woodC;   /* 版128: ブレンダーで彫った木（数学者の部屋だけ） */
       if (KB) {
-        var kbT = function (u, rx, ry, my) { var t = ltex(u); t.wrapS = T.RepeatWrapping; t.wrapT = my ? T.MirroredRepeatWrapping : T.ClampToEdgeWrapping; t.repeat.set(rx, ry); t.anisotropy = ANISO; return t; }, kbM = function (t, v) { return new T.MeshBasicMaterial({ map: t, color: new T.Color(v, v * 0.80, v * 0.64), vertexColors: true, toneMapped: false }); };
+        var kbT = function (u, rx, ry, my) { var t = ltex(u); if (!t.image) { var pc = document.createElement("canvas"); pc.width = pc.height = 4; var px = pc.getContext("2d"); px.fillStyle = "#6a4226"; px.fillRect(0, 0, 4, 4); t.image = pc; t.needsUpdate = true; }   /* 版135: 絵が来るまで、黒でなく木の色 */
+          t.wrapS = T.RepeatWrapping; t.wrapT = my ? T.MirroredRepeatWrapping : T.ClampToEdgeWrapping; t.repeat.set(rx, ry); t.anisotropy = ANISO; return t; }, kbM = function (t, v) { return new T.MeshBasicMaterial({ map: t, color: new T.Color(v, v * 0.80, v * 0.64), vertexColors: true, toneMapped: false }); };
         var kbN = Math.round((HF * 2 + 0.3) / 1.28);
         wood = kbM(kbT(KB.h, 1, HT / 2, true), 0.64); woodC = kbM(kbT(KB.f, kbN, 1), 0.62); woodT = kbM(kbT(KB.t, kbN, 1), 0.70); woodI = kbM(kbT(KB.i, 1, 1), 0.56); woodJ = kbM(woodI.map, 0.58);
         window.SORA3D_KIBORI = [wood, woodC, woodT, woodI, woodJ];
@@ -12652,7 +12653,7 @@ document.querySelectorAll('.kigou').forEach(function(k){
 </body>
 </html>
 
-<script>window.TRI_VER="28b8cef8c8";
+<script>window.TRI_VER="b9984d7943";
 // ===== 積み上げ帳アプリ: 全画面の形・音の合図・留守番係 =====
 (function () {
   var root = document.documentElement;
@@ -13048,6 +13049,9 @@ document.querySelectorAll('.kigou').forEach(function(k){
   window.TW_PAINT_PLUS = paintPlus;
 })();
 
+// 金箔の紙ふぶき（12/23 版135・ブレンダー・作り mokuhyo-1215/shima-g8/kinpaku.py）横16の向き・縦6つの形・1つ96
+window.TW_KINPAKU = "a/d559cb5a3019da.webp";
+
 // ===== 塔のゲーム（10/31 10:47 JST CEO「今日何時間積み上げたのかをもっと見やすく」「ゲームみたいに積み上げるのが楽しくなる要素を、どんどん考えて入れて」）=====
 // 上の札: 今日の時間（大きく）・今日のメダルの輪・種類ごとの分・連続の日・階のレベルの棒。
 // 積んだ時: 石の所から「＋5分」が浮かぶ・数が数え上がる。
@@ -13365,6 +13369,9 @@ document.querySelectorAll('.kigou').forEach(function(k){
     return { gold: gold, champagne: champagne };
   }
 
+  // 版135: ブレンダーで作った、ちぎれた金箔（向き16・形6）。window.__oldConf で前の紙
+  var kpI = null, KP = 96;
+  if (window.TW_KINPAKU) { kpI = new Image(); kpI.src = window.TW_KINPAKU; }
   // ---- 紙ふぶきを飛ばす ----
   function confetti(n, colors, from) {
     // 版114: アストラ a47〜a49 で 96 を超えず（94・95・95）、先に決めた線の通り版111 の紙ふぶきを既定に戻した。window.__newConf で金箔
@@ -13398,6 +13405,16 @@ document.querySelectorAll('.kigou').forEach(function(k){
       var v = 4 + Math.random() * 9;
 
       // ---- 元の紙ふぶき ----
+      if (old && kpI && kpI.naturalWidth && !window.__oldConf) {
+        var kz = Math.random(), kq = kz < 0.35 ? 0.62 : kz < 0.86 ? 1 : 1.55;   // 奥・真ん中・手前
+        parts.push({
+          old: true, kp: Math.floor(Math.random() * 6), s: (13 + Math.random() * 10) * kq, k: kq,
+          x: X, y: Y, vx: Math.cos(a) * v * (0.7 + 0.3 * kq), vy: Math.sin(a) * v - 5,
+          r: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.10,
+          f: Math.random() * 16, vf: (0.16 + Math.random() * 0.30) * (Math.random() < 0.5 ? -1 : 1), ph: Math.random() * 6.28, t: 0
+        });
+        continue;
+      }
       if (old) {
         parts.push({
           old: true,
@@ -13507,6 +13524,13 @@ document.querySelectorAll('.kigou').forEach(function(k){
         p.x += p.vx;
         p.y += p.vy;
         p.r += p.vr;
+
+        if (p.kp != null) {   // 金箔: 薄いので、ひらひら ゆっくり落ちる
+          p.f += p.vf; p.vy -= 0.10; if (p.vy > 2.6 * p.k + 0.6) p.vy *= 0.94; if (p.vy > 0) p.x += Math.sin(p.t * 0.07 + p.ph) * 0.9;
+          if (p.x < -30 || p.x > W + 30 || p.y < -30) continue;
+          cx.save(); cx.globalAlpha = Math.min(1, (150 - p.t) / 40); cx.translate(p.x, p.y); cx.rotate(p.r);
+          cx.drawImage(kpI, ((Math.floor(p.f) % 16 + 16) % 16) * KP, p.kp * KP, KP, KP, -p.s / 2, -p.s / 2, p.s, p.s); cx.restore(); continue;
+        }
 
         cx.save();
         cx.globalAlpha = Math.min(1, (150 - p.t) / 40);
