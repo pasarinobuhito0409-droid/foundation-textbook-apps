@@ -1369,7 +1369,7 @@ body.app.tw-pv .tg-shiki{opacity:0!important}
 :root{--u3-bg:rgba(20,15,10,.82);--u3-card:rgba(38,30,22,.9);--u3-line:rgba(255,214,140,.22);--u3-gold:#f0cf5a;--u3-tx:#f6efe0}
 .tg-confetti{z-index:21!important}
 .tg-hud{background:var(--u3-bg)!important;border:1px solid var(--u3-line)!important;border-radius:20px!important;box-shadow:0 8px 24px rgba(0,0,0,.45)!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-.sora-meter{background:linear-gradient(to left,rgba(14,10,6,.62),rgba(14,10,6,.38) 70%,rgba(14,10,6,0))!important;border-radius:14px 0 0 14px;padding-left:10px}
+.sora-meter{background:none!important;padding-left:10px}.sora-meter::before{content:"";position:absolute;z-index:-1;inset:-46px -10px -30px -16px;background:linear-gradient(to left,rgba(14,10,6,.60),rgba(14,10,6,.40) 62%,rgba(14,10,6,0));-webkit-mask:linear-gradient(transparent,#000 60px,#000 calc(100% - 60px),transparent);mask:linear-gradient(transparent,#000 60px,#000 calc(100% - 60px),transparent)}
 .sora-meter em{text-shadow:0 1px 2px #000,0 0 6px rgba(0,0,0,.8)!important}
 .tg-cel span{word-break:keep-all;text-wrap-style:balance}
 body.app:not(.ui-peek):not(.tw-zen) .sora-zen-btn{visibility:hidden}
@@ -7170,6 +7170,153 @@ window.SORA_SEKI = "a/c9dad050159ba4.webp";
 window.SORA_KINHAKO = { n: "data:image/webp;base64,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", a: "data:image/webp;base64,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" };   // ブレンダーで彫った金の箱の面（作り /tmp/claude-0/bl3/kin.py）
 /* 版128: ブレンダーで彫った木（作り: mokuhyo-1215/shima-g8/kibori.py。h=柱 f=天井のふち t=玉の段 i=柱の台の板 c=天井の板 b=梁） */
 window.SORA_KIBORI = {"h": "a/c412b29ed4e3a2.webp", "f": "a/1deff2bf99883d.webp", "t": "a/29700b80fdf851.webp", "i": "a/f0d0863c7ad8f4.webp", "c": "a/c77c531b6bf819.webp", "b": "a/c11d278e83d490.webp", "j": "a/c4a5d99aad5faf.webp", "y": "a/13e24cc843cefa.webp"};
+// 12/23 版136: 丸い窓の壁（GPT イメージ k3/W1・奥行きは Depth Anything・作り mokuhyo-1215/shima-g9/h2/pack.py）
+window.SORA_HEYA2 = { w: "a/9d061033966199.webp", d: "a/9fc78c74033b11.png" };
+window.SORA_HOSEKI = "a/9604d4bf14a695.webp";   // 宝石の中（k3 G1・G2）赤=表の近く 緑=奥 青=白いきらめき
+window.SORA_FOTO={"heya": "a/d833718a843369.webp", "lum": {"b0": 0.0559, "b1": 0.0489, "b2": 0.0579, "r0": 0.0702, "r1": 0.0529, "r2": 0.0648, "p1": 0.2182, "p2": 0.2321, "g1": 0.0476, "g2": 0.0447}, "b0": "a/1c7fafa4dae0ae.webp", "b0n": "data:image/webp;base64,UklGRk4DAABXRUJQVlA4IEIDAABQOwCdASoAAgACPikUiUOhoSEQBAAYAoS0t3C7sHgCrEB71PXjGsAFpbJyHvtk5D32ych77ZOYT2ntk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJwqJh5OQ99snIe+2TkPfbHODAPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D3qBnk5D32ych77ZOQ99snIe+2TkPfbJyIgeTkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPeoGeTkPfbJyHvtk5D32ych77ZOQ96yrXi5OQ99snIe+2TkPfbJyHvtk5D32ychvAA/v+Man//Jsv/8my//ybL/8my/9CvE3jn1GEhzgBlBgEXnuqSXkwWre/fHcUI281CuY9HtsxiHGZJdZAnagaQQzrE0vLHIO6cSoCAAGV/0sXiC+MfquTy5FQaW3pvrWpknwXZG+uyl26BrHr6JUAbdLBu9CkucdVVJroCD8IKDVahKlhpDml0NEHVi0ukZxX1O1QUV9ER5dqj6lKj5Cj5JFjhO4Id2sW2VqVcl0APmGzPQJRAP0L7l9NNrWZBhEYINSHuGVfrWJh3Nj5s2xbukKZPc++BoJe7GoPxQZoSvQcIrXfXFdwp6EUyXXZwUMKS4X4DMP2t718ojCcpbcpKaGzYuImJ1WYmrpEzVvNmSy3JgYtXQ7jbOQQSconyT5cfmGi9Ou5gjjv+dL3+adBUBqB9hGKCVcs0RRZizPyRcdzCORbNpm9NQW9AADAhmSuPC+bFYF2hAE2doY87CAA=", "b0m": "data:image/webp;base64,UklGRmYEAABXRUJQVlA4IFoEAADQfwCdASoAAwADPjEYjESiIaEQBAAgAwS0t3C7sI9uA/AD8AAACewD32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+sAAD+/+SEP//9GC4Dge+l///YzH7Rn+N4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", "b1": "a/ccc8f4bf414998.webp", "b1n": "a/fc5621d13c4399.webp", "b1m": "a/5f523a60440f15.webp", "b2": "a/2d4cfcbafd0d99.webp", "b2n": "a/4b8e8a871a5348.webp", "b2m": "a/35d00842cc4d96.webp", "r0": "a/bb2c84180e6cda.webp", "r0n": "data:image/webp;base64,UklGRmwCAABXRUJQVlA4IGACAABwOgCdASoAAgACPikUiUOhoSEQBAAYAoS0t3C7raP2AAAC0tk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJwoAD+/4xqf//Jsv/5Nl//Jsv+TZf/oV0g7ALoAAAAH6dqVcAQN+EFIOzBqD3tDdwWQDdAmwsQucXDgmMBAnjSucJHTngIlQLPNIQNSEibASDjLQVFghAWh8Egce6uJEGAm3Cmin3pbBKISrTjTSr8VkU+RQuQft7MESCztONopDftjRAQAA==", "r0m": "data:image/webp;base64,UklGRmYEAABXRUJQVlA4IFoEAADQfwCdASoAAwADPjEYjESiIaEQBAAgAwS0t3C7sI9uA/AD8AAACewD32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+sAAD+/+SEP//9GC4Dge+l///YzH7Rn+N4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", "r1": "a/b26ec2114fb476.webp", "r1n": "a/b15ffb6b3b73a3.webp", "r1m": "a/d0f091bfc416a6.webp", "r2": "a/7798a0afae8e4a.webp", "r2n": "a/58ef185fb2766f.webp", "r2m": "a/85bc519ee2ae30.webp", "p1": "a/f6bb95db8066ac.webp", "p1n": "a/3a7e76320bf268.webp", "p1m": "a/cdb28d53d2c761.webp", "p2": "a/fada48e06c4b78.webp", "p2n": "a/2bc227d5ed14da.webp", "p2m": "a/c7e96cfaeaa9da.webp", "g1": "a/39d0051e0cfc91.webp", "g1n": "data:image/webp;base64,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", "g1m": "data:image/webp;base64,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", "g2": "a/af02f9a2a94ddc.webp", "g2n": "a/e5f6763213989f.webp", "g2m": "data:image/webp;base64,UklGRnoQAABXRUJQVlA4IG4QAACQswCdASoAAwADPjEYiEQiIYh0rBABglpbvUrqAehFL2K5gD+wEXZ/HsjH/nwH9Z/JDw8L1d5/wH6t/1D9dOpZ5D7QftR/dud25n9YPUl8d/Pv7r/bP7X/3v7H2iv4N+yvuAfwD+D/zf+m/rT/Zv//3+f636Dv4V/H/8f/bP3w+en0s/8j1A/7R/lP/12AHoAebR/q/2o/6nyc/sN/6f8t+//0G/yb+rf6v9t///3AH//9QD//+xu0H4F/c3zff/5gP//vh/ANTsArvjYLfM0h+qQz3yw+Ngt8zSH6pDPfLD42C3zNIfqkM98sPjYLfM0h+qQz3yw+Ngt8zSH6pDPfLD42C3zNIfqkM98sPjYLfM0h+qQz3yw+Ngt8zSH6pDPfLD42C3zNIfqkM98sPjYLfM0h+qQz3yw+Ngt8zSH6pDPfLD42C3zDTkr+SGe+WHxsFvmaQ/VIZ75YfGwW+YYOrbhN00h+qQz3yw+Ngt8zSH6pDPfLD2QCk7si5sO7wBPR8sG2We+WHxsFvmaQ/VIZ75XwsMZKOYiuFC5dnq6jQybDIUaQw4a3wnQqD1faxWHxsFvmaQ/VIZ75YfGlRGo5Mo6n3U6xqdPYjWyux1NJvB2vOeoi5yV+aQ/VIZ75YfGwW+ZocmELj97+0W9G58qO9alWjINvrlNUGk60NHfM0h+qQz3yw+Ngt8zSH3TYMaoguYTP4DH2iH6pDPfLD42C3zNIfqkM98sPYUXynBLiUT4d5pD9Uhnvlh8bBb5mkP1SGe+UCEJwJwKQyAhdpmNz3yw+Ngt8zSH6pDPfLD4mPFWmtvnl40CGpGxGhgVHehM18JLPfLD42C3zNIfqkM98sPYRGpFeWysLsoAotG27+qk/qkM98sPjYLfM0h+qQnSoNRXixBi7I1uDuFVblH2Ga4VKK2Nue6PMMrhdlh8bBb5mkP1SGe+WGxCP+bBO6uBQoTh/GomIiwZTtHZZdlmGNBH6pDPfLD42C3zNIGgTsEkkz5ww69UAb6qt67woSxwmkP1SGe+WHxsFvmaQ/VITmUT2x3WwYWwuyw+Ngt8zSH6pDPfLD42C3zDPhBlAYg6jlAyq/9dpoG7LD42C3zNIfqkM98sPjSlhs9+XrenXroEUqsc4waigPLxJZ75YfGwW+ZpD9Uhnvlh8aUW24YrF50w3yk3GxCqjTM7M0h+qQz3yw+Ngt8zSH6pDPHcmweYFkm75mkP1SGe+WHxsFvmaQ/VIZ7o5pVAn3n+qQz3yw+Ngt8zSH6pDPfLD42C3zNIfqkM98sPjYLfM0h+qQz3yw+Ngt8zSH6pDPfLD42C3zNIfqkM98sPjYLfM0h+qQz3yw+Ngt8zSH6pDPfLD42C3zNIfqkM98sPjYLfM0h+qQz3yw+Ngt8zSH6pDPfLD42C3zNIfqkM98sPjYLfM0h+qQz3yw+Ngt8zSH6pDPfLD42C3zNIfqkM98sPjYLfM0h+qQz3yw+Ngt8zSH6pDPfLD42C3zNIfqkM98sPjYLfM0h+qQz3yw+Ngt8zSH6pDPfLD42C3zNIfqkM98sPjYLfM0h+qQz3yw+Ngt8zSH6pDPfLD42C3zNIfqkM98sPjYLfM0h+qQz3yw+Ngt8zSH6pDPfLD42C3zNIfqkM98sPjYLfM0h+qQz3yw+Ngt8zSH6pDPfLD42C3zNIfqkM98sPjYLfM0h+qQz3yw+Ngt8zSH6pDPfLD42C3zNIfqkM98sPjYLfM0h+qQz3yw+Ngt8zSH6pDPfLD42C3zNIfqkM98sPjYLfM0h+qQz3yw+Ngt8zSH6pDPfLD42C3zNIfqkM98sPjYLfM0h+qQz3yw+Ngt8zSH6pDPfLD42C3zNIfqkM98sPjYLfM0h+qQz3yw+Ngt8zSH6pDPfLD42C3zNIfqkM98sPjYLfM0h+qQz3yw+Ngt8zQ4AD+7OD9T9EzgAnt4Un460wAAAAAAAAAAAAAtG1oBW188710451Y91/JbAjgbolBXW+MOSsPMcRjsI0AJ+re4mWXVZr0LhLEeRbnhhSg2xwqOoHET17+AJnwxu+FKPYLrtuIONFj0n9GfkOAPJKtPoTgFDEAABeShS8Ojfa4zkgq5Jxsva+fhX+mtZ0KGaiDqYxOvyQxhVJxMdktDE3XTS32XwbIvTxddjvUotAleMZ++zhStjb7xp3QtbTmXFW18lHVj8V1zMqhfAri+zPFbzsOo8WAuRa8NUiYnvh6MXUSlWwRD1/q5/iastQR49jhXi/g2YRnNufHerBqMD3e2litm3YSVbe54E9TvFe+E0AvCmmQjYQNmQKNwnQf7i7wUbgOi8FcFPGuB/EzCsGaU4mqXC+wNpZW4HyAf96pSyGZCasqSV0EWRInTqBE2sSxpM0af3TDFit9K74jz8QHp7gqpnLcExjNnsfTuSdGc97a9PW11xiNGg4cdXZXCvrjsBbPOfwPDTViPrlVt+fq22DuxLkAAbH+nm+ChFkeKXiwYwre+RUWoQIeEnSiBQCe8nlbSMmBxcXlxXJdw5No2Sm5kS1U0rPQz0HWdDCkNSVjtD8aTZzEKiydAkjn+GsqSfgaC0keafkABj5TrXmpq1kb7aIyQcZjupL7WUwBP/mcjiN20LpUBktHl9fqM6gasHnAGUdDqqEdnUcRx82ZZn7pA50oW2suhxKYOcX+7Sy/SAdBJFp7PX32OIEXxUe5bPaljsDq2SCd6Ep+zqdgAAOenIj5z62opvCEJdbYb44xxK0w8bUtYaxLYAwBxGa3KodbodsVZwNFMZGIkYYQipfY/E6ShZUwHNK38HGRa4Ab2dguTpEo96U5ruy1ZT5GqVgGZxVWzUncOtoZIcDcCRNOckWJWIW3pzxXARb4fvtIRzxpugVdU5kyy/QcogKofX4W1mOOAqSmCN2RFSSzJbCP5OhGVJafKn2Qal+PzeEEjK3yTwZmTAymkAL2cvta16X5UAAAV7we7ZPchHGdcvsdiaDPjuLufm2In4NEoEwzCcbf715TwLDhHagOQZcvjqbpdsAVWSWAGQD6TXF6b70mq1cKCmB9wXtkIMCZ0A00kyTREbMWfqLeTcDRrrLChrysBAg3hjhjNslDXMK9AcHwKQ3uG7obvgAAEF1SuEQ3648+opBI/63Wd6NjjS4mRXFGNcEjCXIj/XpR0B2iGVkn//fZjR8wWA4DifTwkCpqOxJLhaVJT28wUNjU2RGR9BvTJpPdWJUJuQkLEyrJfaImXq7rPzYA8wfC2Ug3+rsTuVAAHQLkCw4fBkKjccilIRK8ziYR3ebOwsPxeyrlfC4IJNtEDdQUXKdmmB+a42enUMZ6GE7RpBQUsih+fXECAgFlTqCKR4fEh9LgALaISQn38Zo+7K/uasuasJvtcNf3btYAFboY50VMrBAAAchTbT4bJwjCROILQfXxTdJ/PXjVrHZge1YvIQjiHlbxqLIMN3kgsPtQVYuqvugIBkcoa4h4MPA7M45lbSlL01sTTzRNxqYDERSOywqBN+raVQuiX5lNi/rUv4iK/glTLvFk8Ufw1Btd9ccbvaXJXBzg7U7g1TQAZ3Kp6KUmZaDSFI9lg2UcPeNpkHCrX624fNAUlj/APhEgMftDPcghryADUiHI49x5nJ9AQEk70tq7Za5XaPGy0rBKagTwm9WrnvW6bhAAAWVheSouCBZEI9HVtsRzfMfixEHX7hsKvDpoxFMxECuksr361NjXLReSeza5WYRBgQut238SxErW4UpvhBnEzhC/mAAQ7Bvo0pcPF/lEfviAP7BZEkidPVY9xh2hd+KNAT8/PbMEXdy0brs1RqbWHDvVQMc0n48lJZVicDjBtFn0AABzDllqEBiktJ+feORiys9vD3Xnrog315S+8RdK2iQAe4KVLZscl4WSh/Jlqh7eZrtLA3u9+V3vAHePXqCLXambEqt4LbUCQof6U2mh+NJs5iWMGg7gkLnLvLFeJnAW58IZbB04uDYWHbGS8SZCBYNNLyobSrDni3NXfQ3E79JPysE5UiFitRrBCqQR2a+MAlA2jGXVipsAuqAjKTsfeuqG59Mk+agXOVRRng6UC3kg7bzEtp4QnMAiXECL2RCvJiKSlp80PnviWoAeEE/uBdaeIKaLiLYda/vAhx2Z2OZ/LLAAvHd0upyBUu8RlcAk6L9sYD0vGaaNk43r8W6e+ME91ryDF6eLFiYjtux/pPPjLrl4qdWZ7//uBEpXGWeQy+c+8xJtFqVYlLltBObzTPIasUMXc1YYkE+A/z1O5B6+yKEC5iQOic644L4gS+zjZhHQMuHdLzHjbmtASP2hdFlTbqe/Ka4jHgs9LHJrj6DCXbeF4u3P7sMzxRrEhvaKholR2nI3BMp9SV/hvWQb/V5tAAAAALClrw5+2aEU2VluASVsjpX6rd8AENTjxpQYGQEBsjuv2yv1ndD7GgLFf6xdWRB0XzZ7xfsarR1YRge/zZYLusObP1L5u0td1RmO6f4ETTJKe4iHBd+YSBlx1+WYDmNOExhrKX2Ajhn9e1q7AdA7IEmCq50Ntl3LzItD1JJkSgesG2YD7x9pyb6f7sAAABYUtpjdFYYVYfSwCe4O1veT4Uhpm2Yl7TdYdBunvL/A8SweQEI3DuJpwG6SDHUmwEs0PCY1hLMx2kDPPo7Qhpq0u64REqqOTu6pQxMMVncb0qT1ds2/aTpjKiCH+Q1uJEagC18IhSWZudz+ejYYu3Ephm37YZ31fsd9Y8ouwAACGAR0liHTf03t/FvZARi5jerzvRlzMV2uaY66QzH/CzzsTtQE3URXBcqAVnHhk0Zw7/HnEsKq4MjAMz1S9MSJGpMsIi/9LuQNd8h9B3Zp0gQcAlRPeH8caNjMuL+qhzhY5hFIRahxMxAYGBdddymeOR4CR0Tv0X6Dzp2OaDIyoAAoX12nw2TM2PDBQVzprUtTteyaldre9bEf+mMhFzIgvb3Cii7iu/tD4Cg+/9AxMP/YU5Dhrc81ikbkuQB5Xxg5merT70DuCgQWoAd4K9I/3/7F458QjFSmcwr+cou2/rs08SurLfhTGI0KYXbdvBYP4X+rnsT83yAOjhD+Kjx0+/BRz5Jy2JWJ5xVczQPIPx+UtHxH+VJN8UH5mWqP85DszMiG8exZFPk7eM4SRlQAABlsVPlLXAykU/zerT8l8AENTtNe9obHI+3wt745GFixMZ60xmDNH59XV6f92iJtRmT6Uaexp5f4mgcOxkYiUWRnV2s0/PZQ2aBfc9PmYuhk57CKHqJOPZCfgE04lseq615R4Fygd8VRUNAXN0MyOUovxbl8fGlbb/Lf/z3t9VagRq360FsH9XtE5bvuOonhZTuMlIkEiA/rVGYammgtZTHoEDgvoXIXoIftgrjMfarCvVmVAADDYO0gp01EON4P3NM4xaT5A5WOcCeqF5bIf/c2fg1B52o4pVWt7XZwZQhIM5MB7wQlSXaOcNbBu8A/X2rpT9u3AAAAmoAYWS7/2AV8elclXFEXJ+dc4ER1TGU8vdCqVETaNukHr/1v4mm3TsES7gw3yb9ouaQHCqipo3KgACFvDSVMM2UQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=", "k": "a/9202b3f13b032c.webp", "kn": "a/a4e0bef1ab819d.webp", "long": 1, "kb": "a/737dbb4446f512.webp"};
+// ===== 写真の部屋に、石の塔を置く（12/24 CEO「もっと現実的に」「積み上げブロックもよくして」）=====
+// 部屋は GPT イメージの写真（e/foto.js の SORA_FOTO）。写真のカメラの場所を合わせて、塔と金の箱だけを立体で重ねる。
+// 数学者の部屋の時だけ使う。ほかの部屋と「全部の高さ」は、前のまま。window.__oldFoto=1 で前の部屋に戻る。
+window.FOTO3D = function (T, renderer, F, kick, onReady) {
+  var FOV = 34.974, P9 = -1.12052, CP = new T.Vector3(-6.875, 5.639, 15.31), RY = -0.45318, RX = 0.12462, D2 = Math.PI / 180;
+  var L = F.long ? (F.up || 512) : 0, IH = F.long ? 2560 : 1536;                 // 写真の上に続きが何ピクセルあるか・写真全部の高さ
+  var S = window.__ftS || 0.88, OX = 1 - (window.__ftX != null ? window.__ftX : -0.16), OZ = 3.48;   // 塔の大きさ・置く所（塔の座標 = 写真の座標 / S + ずれ）
+  var toP = function (v) { return new T.Vector3((v.x - OX) * S, v.y * S, (v.z - OZ) * S + 1.4265); };
+  var scene = new T.Scene(), left = 0, out = { scene: scene, ready: false, S: S };
+  var loader = new T.TextureLoader();
+  function tex(u, srgb, rep) { left++; var t = loader.load(u, function () { t.needsUpdate = true; done(); }, undefined, done); if (srgb) t.encoding = T.sRGBEncoding; t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); t.wrapS = t.wrapT = rep || T.ClampToEdgeWrapping; return t; }
+  function done() { if (--left === 0) { out.ready = true; try { envMake(); } catch (e) {} onReady && onReady(); kick(); } }
+  left++;
+  var f = 1 / Math.tan(FOV * D2 / 2), c0 = new T.PerspectiveCamera(); c0.position.copy(CP); c0.rotation.set(RX, RY, 0, "YXZ"); c0.updateMatrixWorld();
+  function ray(u, v) { return new T.Vector3((u * 2 - 1) * (2 / 3) / f, ((1 - v * 2) + P9) / f, -1).applyQuaternion(c0.quaternion); }   // u,v は元の写真（2:3）の中の場所
+  var wd = ray(0.55, 0.465), wallD = -CP.y / wd.y, wallZ = CP.z + wd.z * wallD;
+  var bg = tex(F.heya, false), G = new T.Group(); scene.add(G);
+  // 部屋: 写真を、床と奥の壁に貼る（少し回しても、じゅうたんと塔がずれない）
+  var NX = 84, NY = 150, ge = new T.PlaneGeometry(1, 1, NX, NY), gp = ge.attributes.position, uv = ge.attributes.uv, fl = new Float32Array(gp.count);
+  for (var i = 0; i < gp.count; i++) {
+    var gu = uv.getX(i) * 1.7 - 0.35, gv = (1 - uv.getY(i)) * 1.0, py = gv * IH - L, d = ray(gu, py / 1536), t0 = d.y < -1e-3 ? -CP.y / d.y : 1e9, k0 = Math.min(t0, wallD);
+    gp.setXYZ(i, (CP.x + d.x * k0) / S + OX, (CP.y + d.y * k0) / S, (CP.z + d.z * k0 - 1.4265) / S + OZ); uv.setXY(i, gu, 1 - gv); fl[i] = t0 <= wallD ? 1 : 0;
+  }
+  ge.setAttribute("flo", new T.BufferAttribute(fl, 1));
+  // 黒板: 今日 勉強した分だけ、図と式が チョークで1つずつ増える（12/24・調査部の T5 と T4 の、字の所だけの違い）
+  var CH = [[31.2, 551.2, 80, 90.8], [116.2, 578.8, 91.8, 37.5], [58.8, 643, 115, 95.8], [120, 633.8, 53.8, 9.2], [33.8, 740, 112.5, 41.2], [163.8, 737.5, 30, 62.5]], CT = [5, 15, 30, 30, 60, 90];   // 何分で増えるか
+  var RU = { B: { value: bg }, box: { value: new T.Vector4(1, 1.5, 1.52, 2.02) }, sk: { value: 1 }, ds: { value: new T.Vector4(0, 0, 0, 0) }, K: { value: null }, cr: { value: CH.map(function (q) { return new T.Vector4(q[0], q[1], q[2], q[3]); }) }, cp: { value: CH.map(function () { return 1.2; }) } };
+  if (F.kb) RU.K.value = tex(F.kb, false);
+  var room = new T.Mesh(ge, new T.ShaderMaterial({ uniforms: RU, toneMapped: false,
+    vertexShader: "attribute float flo; varying vec2 u; varying vec3 w; varying float f; void main(){ u = uv; f = flo; w = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+    fragmentShader: [
+      "precision highp float; uniform sampler2D B; uniform vec4 box; uniform float sk; uniform vec4 ds; uniform sampler2D K; uniform vec4 cr[6]; uniform float cp[6]; varying vec2 u; varying vec3 w; varying float f;",
+      "float bx(vec2 p, vec2 c, vec2 h, float r){ vec2 d = abs(p - c) - h + r; return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0) - r; }",
+      "void main(){ vec2 q = u; q.x = q.x < 0.0 ? -q.x : q.x > 1.0 ? 2.0 - q.x : q.x; vec3 c = texture2D(B, q).rgb; float s = 1.0;",
+      F.kb ? " { vec2 p = vec2(u.x * 1024.0, (1.0 - u.y) * 2560.0); if (p.x > 22.0 && p.x < 208.0 && p.y > 545.0 && p.y < 804.0) { float h = 0.0; for (int i = 0; i < 6; i++) { vec2 e = p - cr[i].xy; if (e.x > 0.0 && e.y > 0.0 && e.x < cr[i].z && e.y < cr[i].w) h = max(h, 1.0 - smoothstep(cp[i] - 0.10, cp[i], e.x / cr[i].z)); } if (h < 1.0) { bool inn = false; for (int i = 0; i < 6; i++) { vec2 e = p - cr[i].xy; if (e.x > 0.0 && e.y > 0.0 && e.x < cr[i].z && e.y < cr[i].w) inn = true; } if (inn) c = mix(texture2D(K, vec2(p.x / 256.0, 1.0 - (p.y - 512.0) / 328.0)).rgb, c, h); } } }" : "",
+      " c = pow(c, vec3(2.2));",
+      " if (f > 0.99) { float d = max(0.0, bx(w.xz, box.xy, box.zw, 0.10)); s *= 1.0 - 0.80 * sk * exp(-d * d * 26.0); s *= 1.0 - 0.42 * sk * exp(-d * 1.5);",
+      "  float e = max(0.0, bx(w.xz - vec2(-0.9, 0.75), box.xy, box.zw, 0.5)); s *= 1.0 - 0.40 * sk * exp(-e * e * 1.1);",   // 窓の光は右の奥から。影は左の手前へ
+      "  if (ds.w > 0.0) { float g = length((w.xz - ds.xy) / ds.z); s *= 1.0 - ds.w * exp(-g * g * 2.0); } }",
+      " c *= vec3(s, mix(s, s * s, 0.25), mix(s, s * s, 0.35)); gl_FragColor = vec4(pow(c, vec3(1.0 / 2.2)), 1.0); }"].join("\n") }));
+  room.frustumCulled = false; room.renderOrder = -10; G.add(room);
+  // まわりの光（ぼんやりした照り返し）。はっきり映る窓は、石の材料の中で光の道を計算する
+  function envMake() {
+    var W = 256, H = 128, k = document.createElement("canvas"); k.width = W; k.height = H; var x = k.getContext("2d"), g = x.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, "#2a1a10"); g.addColorStop(0.5, "#3a2415"); g.addColorStop(0.62, "#3b1812"); g.addColorStop(1, "#401610"); x.fillStyle = g; x.fillRect(0, 0, W, H);
+    var im = bg.image, v0 = ray(0.5, 0.5), a0 = (Math.atan2(v0.z, v0.x) / 6.28318 + 0.5) * W, w0 = W * 0.17, o;
+    if (im && im.width) for (o = -W; o <= W; o += W) x.drawImage(im, 0, L, im.width, 952, a0 - w0 / 2 + o, H * 0.30, w0, H * 0.28);
+    [[0.95, 0.24, 0.06, 0.24, "#ffd9a0"], [1.57, 0.24, 0.06, 0.24, "#ffd9a0"], [2.7, 0.26, 0.05, 0.22, "#ffcf98"]].forEach(function (q) { for (var o2 = -W; o2 <= W; o2 += W) { x.fillStyle = q[4]; x.fillRect((q[0] + Math.PI) / 6.28318 * W + o2 - W * q[2] / 2, H * q[1], W * q[2], H * q[3]); } });
+    var p = x.getImageData(0, 0, W, H).data, D = new Uint16Array(W * H * 4), hf = T.DataUtils.toHalfFloat;
+    for (var i2 = 0; i2 < W * H; i2++) { var r = Math.pow(p[i2 * 4] / 255, 2.2), g2 = Math.pow(p[i2 * 4 + 1] / 255, 2.2), b = Math.pow(p[i2 * 4 + 2] / 255, 2.2), l = Math.max(r, g2, b), e = 0.55 * (1 + 5 * Math.max(0, l - 0.45) / 0.55), oo = ((H - 1 - (i2 / W | 0)) * W + i2 % W) * 4; D[oo] = hf(r * e); D[oo + 1] = hf(g2 * e); D[oo + 2] = hf(b * e); D[oo + 3] = hf(1); }
+    var t = new T.DataTexture(D, W, H, T.RGBAFormat, T.HalfFloatType); t.mapping = T.EquirectangularReflectionMapping; t.encoding = T.LinearEncoding; t.minFilter = t.magFilter = T.LinearFilter; t.needsUpdate = true;
+    var pm = new T.PMREMGenerator(renderer); scene.environment = pm.fromEquirectangular(t).texture; pm.dispose(); t.dispose();
+  }
+  var sun = new T.DirectionalLight(0xffe2bc, 1.2); sun.position.set(-2, 5, 9); scene.add(sun); var bk = new T.DirectionalLight(0xffb070, 0.26); bk.position.set(4, 5, -7); scene.add(bk); scene.add(new T.AmbientLight(0xffe8d0, 0.17));
+  var WU = { Bg: { value: bg }, iv: { value: c0.matrixWorldInverse }, wz: { value: wallZ }, ho: { value: new T.Vector3(OX, 0, OZ) }, hs: { value: S }, bv: { value: new T.Vector2(1536 / IH, L / IH) }, wq: { value: new T.Vector2(6.64, 0.6) }, pu: { value: [0, 1, 2, 3].map(function () { return new T.Vector4(0, 0, 0, 9); }) } };
+  var HF = [
+    "varying vec3 vL; varying vec3 vO; uniform sampler2D Bg; uniform mat4 iv; uniform float wz; uniform float hs; uniform vec3 ho; uniform vec2 bv; uniform vec2 wq; uniform vec3 hh; uniform vec3 tC; uniform vec2 tK;",
+    "uniform vec4 pu[4];",
+    "vec3 wn(vec2 p, vec2 c, float R, float s){ vec2 d = (p - c) / R; float l = length(d); if (l > 1.0) return vec3(0.0); vec2 u = vec2(0.5879 - s * d.x * 0.2246, 1.0 - ((333.0 - d.y * 230.0) * bv.x / 1536.0 + bv.y)); return pow(texture2D(Bg, u).rgb, vec3(1.8)) * smoothstep(1.0, 0.90, l); }",   // 丸い窓の夕日を、そのまま石に映す
+    "vec3 heya(vec3 P, vec3 r){ vec3 c = vec3(0.0);",
+    " if (r.z < 0.0) { float t = (wz - P.z) / r.z; vec3 q = (iv * vec4(P + r * t, 1.0)).xyz; if (q.z < 0.0) { vec2 u = vec2(q.x / -q.z * " + (f * 1.5).toFixed(5) + ", q.y / -q.z * " + f.toFixed(5) + " + " + (-P9).toFixed(5) + ") * 0.5 + 0.5; float m = smoothstep(1.35, 1.0, max(abs(u.x - 0.5), abs(u.y - 0.5)) * 2.0); float v = 1.0 - clamp(u.y, 0.0, 1.0); c += pow(texture2D(Bg, vec2(clamp(u.x, 0.0, 1.0), 1.0 - (v * bv.x + bv.y))).rgb, vec3(2.2)) * m * 1.5; } }",
+    " if (r.z > 0.0) { float t = (15.0 - P.z) / r.z; vec3 q = P + r * t; vec2 gq = (q.xy - wq) / vec2(2.6, 1.7); c += vec3(0.85, 0.52, 0.28) * 0.45 * exp(-dot(gq, gq)) + 1.7 * wn(q.xy, wq, 0.76, 1.0); c += vec3(0.10, 0.055, 0.03) * smoothstep(-3.0, 6.0, q.y); }",
+    " if (r.x < 0.0) { float t = (-13.0 - P.x) / r.x; vec3 q = P + r * t; c += 4.0 * wn(q.zy, vec2(7.0, 4.4), 1.5, -1.0); }",
+    " return c; }"].join("\n");
+  function wrap(m, half, kk, nm, tint) {
+    m.toneMapped = false; var u2 = { hh: { value: new T.Vector3(half[0], half[1], half[2]) }, tC: { value: new T.Color(1, 1, 1) }, tK: { value: new T.Vector2(0, 0.05) } }; m.userData.ft = u2;
+    m.onBeforeCompile = function (s) {
+      Object.keys(WU).forEach(function (k) { s.uniforms[k] = WU[k]; }); Object.keys(u2).forEach(function (k) { s.uniforms[k] = u2[k]; });
+      s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vL; varying vec3 vO; uniform vec3 ho; uniform float hs;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvL = position; vO = ((modelMatrix * vec4(position, 1.0)).xyz - ho) * hs + vec3(0.0, 0.0, 1.4265);");
+      s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\n" + HF)
+        .replace("#include <map_fragment>", "#include <map_fragment>\n" + (tint ? "if (tK.x > 0.0) { float gd = texture2D(metalnessMap, vUv).b; float lm = dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15)) / tK.y; vec3 tc = tC * clamp(0.18 + 0.82 * pow(lm, 0.75), 0.0, 3.2); tc = mix(tc, vec3(1.0), clamp((lm - 3.0) * 0.12, 0.0, 0.5)); diffuseColor.rgb = mix(diffuseColor.rgb, tc, tK.x * (1.0 - gd)); }" : ""))
+        .replace("gl_FragColor = vec4( outgoingLight, diffuseColor.a );", [
+          "vec3 fe = hh - abs(vL); float fk = min(max(fe.x, fe.y), min(max(fe.y, fe.z), max(fe.x, fe.z))); float fao = mix(0.30, 1.0, smoothstep(0.0, 0.075, fk)); fao *= mix(0.80, 1.0, smoothstep(0.0, 1.6, vO.y)); outgoingLight *= fao;",
+          "{ vec3 V = normalize((cameraPosition - ho) * hs + vec3(0.0, 0.0, 1.4265) - vO), N = inverseTransformDirection(normalize(mix(geometryNormal, normal, " + nm.toFixed(3) + ")), viewMatrix); float nv = clamp(dot(N, V), 0.0, 1.0); outgoingLight += heya(vO, reflect(-V, N)) * (0.045 + 0.955 * pow(1.0 - nv, 5.0)) * " + kk.toFixed(3) + " * mix(0.5, 1.0, fao); }",
+          tint ? "{ float gm = texture2D(metalnessMap, vUv).b; vec3 lit = vec3(0.0); for (int i = 0; i < 4; i++) { float ag = pu[i].w; if (ag < 2.6) { float dd = distance(vO, pu[i].xyz), wv = (dd - ag * 2.3) / 0.42; float e = exp(-wv * wv) * exp(-ag * 0.55) + 0.55 * exp(-ag * 1.9) * exp(-dd * 1.1); lit = max(lit, e * (gm * vec3(3.4, 1.95, 0.55) + diffuseColor.rgb * (1.0 - gm) * vec3(1.05, 0.90, 0.78))); } } outgoingLight += lit; }" : "",
+          "gl_FragColor = vec4( outgoingLight, diffuseColor.a );"].join("\n"));
+    };
+    m.customProgramCacheKey = function () { return "ft" + kk + "," + nm + "," + (tint ? 1 : 0); };
+    return m;
+  }
+  // 角の丸い石。面ごとに模様の向きを変えられる
+  function rbox(w, h, d, r, seg, rot) {
+    var g = new T.BoxGeometry(2, 2, 2, seg, seg, seg), p = g.attributes.position, n = g.attributes.normal, u = g.attributes.uv, H2 = [w / 2, h / 2, d / 2], v = [0, 0, 0], q = [0, 0, 0], per = p.count / 6, half = seg / 2, a = Math.max(1, Math.round(seg * 0.34));
+    function map(t, H1) { var j = Math.round((t + 1) * half), e = Math.min(j, seg - j); if (e > a) { return (H1 - r) * ((t) / ((half - a) / half)); } var s = t < 0 ? -1 : 1; return s * (H1 - r + r * Math.tan((1 - e / a) * Math.PI / 4)); }
+    for (var i = 0; i < p.count; i++) {
+      v[0] = map(p.getX(i), H2[0]); v[1] = map(p.getY(i), H2[1]); v[2] = map(p.getZ(i), H2[2]); var L2 = 0;
+      for (var j = 0; j < 3; j++) { var c = Math.max(-H2[j] + r, Math.min(H2[j] - r, v[j])); q[j] = v[j] - c; v[j] = c; L2 += q[j] * q[j]; } L2 = Math.sqrt(L2) || 1;
+      p.setXYZ(i, v[0] + q[0] / L2 * r, v[1] + q[1] / L2 * r, v[2] + q[2] / L2 * r); n.setXYZ(i, q[0] / L2, q[1] / L2, q[2] / L2);
+      var fc = Math.floor(i / per), X = p.getX(i) / w + 0.5, Y = p.getY(i) / h + 0.5, Z = p.getZ(i) / d + 0.5, A = fc === 0 ? 1 - Z : fc === 1 ? Z : X, B = fc === 2 ? 1 - Z : fc === 3 ? Z : Y; if (fc === 5) A = 1 - X;
+      var t = (rot + fc * 3) % 4; if (t === 1 || t === 3) A = 1 - A; if (t >= 2) B = 1 - B; u.setXY(i, 0.02 + A * 0.96, 0.02 + B * 0.96);
+    }
+    p.needsUpdate = n.needsUpdate = u.needsUpdate = true; return g;
+  }
+  var SW = 0.985, SH = 0.955, half = [SW / 2, SH / 2, SW / 2], geos = [0, 1, 2, 3].map(function (r) { var g = rbox(SW, SH, SW, 0.082, 12, r); g.setAttribute("uv2", g.attributes.uv); return g; });
+  var maps = {}, mats = {}, HUE = { ao: ["b", "#3d7be0"], sa: ["p", "#CC79A7"], mm: ["r", "#D55E00"], mi: ["g", "#2f9e5e"] };
+  function setOf(n) { return maps[n] || (maps[n] = { c: tex(F[n], true), m: tex(F[n + "m"]), n: tex(F[n + "n"]) }); }
+  function base(key, color) {   // その種類の色に、いちばん近い石を選ぶ。元の色のままなら、染めずに本物の石の色で
+    var c = new T.Color(color), h = {}; c.getHSL(h); var hu = h.h * 360, b = h.s < 0.12 ? "b" : hu < 24 || hu > 345 ? "r" : hu < 60 ? "r" : hu < 175 ? "g" : hu < 268 ? "b" : "p", d = HUE[key];
+    var same = d && String(color).toLowerCase() === d[1].toLowerCase(); if (same) b = d[0]; var have = !!F[b + "1"], use = have ? b : b === "g" ? "b" : "r"; return { b: use, tint: same && have ? 0 : 0.92 };
+  }
+  var LUM = { b: 0.040, r: 0.075, p: 0.16, g: 0.09 };
+  out.mat = function (key, color, i) {
+    var v = [1, 2, 1, 0, 2, 1, 2, 1, 0, 2, 1, 2, 2][(i * 5 + (i / 12 | 0) * 7) % 13]; if (!F[base(key, color).b + v]) v = 1 + i % 2; var id = key + v, m = mats[id];
+    if (!m) { m = mats[id] = wrap(new T.MeshPhysicalMaterial({ metalness: 1, roughness: 1, clearcoat: 1, clearcoatRoughness: 0.12, normalScale: new T.Vector2(0.9, 0.9), envMapIntensity: 1 }), half, 1, 0.07, true); m.userData.v = v; }
+    if (m.userData.color !== color) { m.userData.color = color; var b = base(key, color), s = setOf(b.b + v); m.map = s.c; m.metalnessMap = m.roughnessMap = s.m; m.normalMap = s.n; m.userData.ft.tK.value.set(b.tint, (F.lum || {})[b.b + v] || LUM[b.b]); m.userData.ft.tC.value.set(color).convertSRGBToLinear().multiplyScalar(0.62); m.needsUpdate = true; }
+    return m;
+  };
+  out.geo = function (i) { return geos[(i * 7 + (i / 12 | 0) * 3) % 4]; };
+  var brass = wrap(new T.MeshPhysicalMaterial({ color: 0x86662e, metalness: 1, roughness: 0.36, envMapIntensity: 1.5 }), [9, 9, 9], 0.45, 0, false), bandX = rbox(2.975, 0.022, 0.07, 0.010, 6, 0), bandZ = rbox(0.07, 0.022, 3.975, 0.010, 6, 0);
+  out.bands = [0, 1, 2, 3, 4, 5].map(function () { var m = new T.Group(); [[bandX, 0, -1.953], [bandX, 0, 1.953], [bandZ, -1.453, 0], [bandZ, 1.453, 0]].forEach(function (q) { var b = new T.Mesh(q[0], brass); b.position.set(q[1], 0, q[2]); m.add(b); }); m.visible = false; return m; });
+  out.kinM = wrap(new T.MeshPhysicalMaterial({ map: tex(F.k, true), normalMap: tex(F.kn), normalScale: new T.Vector2(0.8, 0.8), metalness: 0.5, roughness: 0.30, envMapIntensity: 2.2 }), [0.202, 0.245, 0.202], 0.45, 0.35, false);
+  out.kinG = function (s) { var k = 1.26, g = rbox(s * k, s * k * 1.05, s * k, s * 0.07, 6, 0); g.translate(0, s * (k * 1.05 - 1) / 2, 0); return g; };
+  // 石が着地した所から、金の筋に夕日の光が走る（アストラ a90 の1位）
+  var pI = 0, pT = [-1e9, -1e9, -1e9, -1e9];
+  out.pulse = function (v, now) { var k = pI++ % 4, w = toP(v); WU.pu.value[k].set(w.x, w.y, w.z, 0); pT[k] = now; };
+  // 今日の分数に合わせて、1つずつ左から右へ書く。開いた時は、もう書いて有る
+  var cN = -1, cNext = 0;
+  out.chalk = function (min, now) {
+    var P = RU.cp.value, first = cN < 0, on = false; cN = min;
+    for (var i = 0; i < 6; i++) { var want = min >= CT[i]; if (!want) P[i] = 0; else if (first) P[i] = 1.2; else if (P[i] < 1.2) { if (P[i] === 0) { if (now < cNext) { on = true; continue; } cNext = now + (i === 2 ? 0 : 900); } P[i] = Math.min(1.2, P[i] + 0.02 + (now - (out._ct || now)) / 1100); on = true; } }
+    out._ct = now; return on;
+  };
+  out.tick = function (now) { var on = false; for (var k = 0; k < 4; k++) { var a = (now - pT[k]) / 1000; WU.pu.value[k].w = a < 0 ? 9 : Math.min(9, a); if (a >= 0 && a < 2.6) on = true; } return on; };
+  // カメラ: 写真のカメラと同じ場所。指で回すと、塔を中心に少しだけ回る
+  var TG = new T.Vector3(0, 2.2, 0), Y = new T.Vector3(0, 1, 0);
+  out.cam = function (cam, W, H, a, ly, z) {
+    var v = CP.clone().sub(TG).applyAxisAngle(Y, a).add(TG); v.y += ly * 0.5; cam.position.set(v.x / S + OX, v.y / S, (v.z - 1.4265) / S + OZ); cam.rotation.set(RX - ly * 0.03, RY + a, 0, "YXZ");
+    var n = 0.3, r = 300, px = W / 1024 * 1.045, A = out.cy != null ? out.cy : 0.142, top = A * H;   // px: 写真の1ピクセルが、画面の何ピクセルか。横はばをぴったり合わせる。top: 元の写真の上のはしを、画面のどこに置くか
+    if (px * (IH - L) < H - top) px = (H - top) / (IH - L); if (px * L < top) top = px * L;
+    var sx = 1024 * px / W, sy = 1536 * px / H, oy = 1 - 2 * (top + 768 * px) / H;   // 画面の座標 = 写真の座標 × s + ずれ
+    var e = cam.projectionMatrix.elements, ax = f * 1.5 * sx, ay = f * sy, bx = 0, by = -(P9 * -1) * 0;
+    // 写真の中の y（-1〜1）= f*Y/Z - P9 → 画面 = それ × sy + oy
+    var mx = 0, my = oy; if (z && z.z > 1.001) { var zx = z.cx / W * 2 - 1, zy = 1 - z.cy / H * 2; ax *= z.z; ay *= z.z; mx = (mx - zx) * z.z; my = (oy - zy) * z.z; sy *= z.z; }
+    for (var i = 0; i < 16; i++) e[i] = 0; e[0] = ax; e[8] = -mx; e[5] = ay; e[9] = P9 * sy - my; e[10] = -(r + n) / (r - n); e[11] = -1; e[14] = -2 * r * n / (r - n);
+    if (cam.projectionMatrixInverse.copy && cam.projectionMatrix.clone().invert) cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert(); cam.updateMatrixWorld(true);
+  };
+  out.shade = function (n, sink, dp) { var wy = 2 * (Math.max(1, Math.ceil(n / 12)) - 0.44) * S - CP.y; WU.wq.value.y += (wy - WU.wq.value.y) * 0.2;   // 部屋の手前の窓の光は、いつも一番上の段に映る   // 塔の足元の影（1段目の広さ）と、落ちて来る石の影
+    var rows = n >= 12 || sink ? 4 : Math.ceil(n / 3); RU.sk.value = rows ? 1 : 0; RU.box.value.set(1, (rows - 1) / 2, 1.52, Math.max(0.3, rows / 2 + 0.02)); if (dp) RU.ds.value.set(dp.x, dp.z, 0.7 + dp.h * 0.12, 0.55 / (1 + dp.h * 0.25)); else RU.ds.value.w = 0;
+  };
+  ["b0", "b1", "b2", "b3", "b4", "r0", "r1", "r2", "r3", "r4"].forEach(function (n) { if (F[n]) setOf(n); }); if (F.p1) ["p1", "p2"].forEach(setOf); if (F.g1) ["g1", "g2"].forEach(setOf);
+  done(); return out;
+};
+
 // 金の筋（GPTイメージ2.6 の本物の金の筋・12/23 版133・作り shima-g8/suji133b.py）赤=場所 緑=明るさ 青=高さ
 window.SORA_SUJI2 = "a/dc347c26a611a8.webp";
 
@@ -7481,10 +7628,32 @@ window.SORA_SUJI2 = "a/dc347c26a611a8.webp";
     roomAO.rotation.x = -Math.PI / 2; roomAO.position.set(1, 0.004, 1.5); roomAO.renderOrder = -7; scene.add(roomAO);
     // ---- 本物の箱の部屋（10/28 20:54 CEO「画像が粗い・売るつもりで」）: ルナの壁の板8枚（奥行きで家具が前へ出る）・くっきりした床の模様・木の柱 ----
     // 10/31 人生の段階の部屋（CEO「積み上げればステージが変わる」）: 部屋の作りを関数にし、段階ごとに作って差しかえる
+    function heya2(H2, G, HF, HT, ZN) {   /* 版136: 丸い窓の壁。真ん中に窓、左右に同じ本棚をつなぐ。奥行きの地図で、棚・地球ぎ・望遠鏡を前へ出す */
+      var tx = rtex(H2.w); tx.anisotropy = 16;
+      var W = HT * 1.5, u0 = 0.197, sw = W * u0, X0 = 1.5, L = [[X0, 1, 0]], n = Math.ceil((HF - W / 2 + X0) / sw), i;
+      for (i = 0; i < n; i++) { L.push([X0 - (W / 2 + sw * (i + 0.5)), i % 2 ? 1 : -1, 1]); if (X0 + W / 2 + sw * i < HF) L.push([X0 + W / 2 + sw * (i + 0.5), i % 2 ? -1 : 1, 1]); }
+      var di = new Image(); rpend(1); di.onerror = function () { rpend(-1); };
+      di.onload = function () {
+        var cv = document.createElement("canvas"); cv.width = di.width; cv.height = di.height; var cx = cv.getContext("2d", { willReadFrequently: true }); cx.drawImage(di, 0, 0); var px = cx.getImageData(0, 0, di.width, di.height).data;
+        L.forEach(function (q) {
+          var g = new T.PlaneGeometry(q[2] ? sw : W, HT, q[2] ? 24 : 176, 112), uv = g.attributes.uv, ps = g.attributes.position, c = new Float32Array(ps.count * 3);
+          for (var j = 0; j < ps.count; j++) {
+            var u = uv.getX(j); if (q[2]) { u = (q[1] < 0 ? 1 - u : u) * u0; uv.setX(j, u); }
+            var ix = Math.min(di.width - 1, Math.floor(u * di.width)), iy = Math.min(di.height - 1, Math.floor((1 - uv.getY(j)) * di.height)), d = px[(iy * di.width + ix) * 4] / 255;
+            ps.setZ(j, Math.max(0, d - 0.72) * 1.5); var y = uv.getY(j), v = (0.72 + 0.28 * Math.min(1, y / 0.12)) * (0.74 + 0.26 * Math.min(1, (1 - y) / 0.14)) * (q[2] ? 0.86 : 1); c[j * 3] = v; c[j * 3 + 1] = v; c[j * 3 + 2] = v;
+          }
+          g.setAttribute("color", new T.BufferAttribute(c, 3)); g.computeBoundingSphere();
+          var m = new T.Mesh(g, new T.MeshBasicMaterial({ map: tx, vertexColors: true, toneMapped: false, color: 0xffffff })); m.position.set(q[0], HT / 2, -ZN); G.add(m);
+        }); rpend(-1); kick();
+      }; di.src = H2.d;
+    }
     function makeHeya(HC) {
       var heyaG = new T.Group(); heyaG.position.set(1, 0, 1.5); scene.add(heyaG);
       var HF = HC.half, HT = HC.ht, ROT = { N: 0, E: -Math.PI / 2, S: Math.PI, W: Math.PI / 2 };
+      var H2 = window.SORA_HEYA2 && !HC.hashira && !window.__noHeya2 ? window.SORA_HEYA2 : null, ZN = H2 ? 6.3 : HF;   /* 版136: 丸い窓の壁を、塔のすぐ後ろに立てる */
+      if (H2) { heya2(H2, heyaG, HF, HT, ZN); heyaG.userData.h2 = true; }
       HC.walls.forEach(function (w) {
+        if (H2 && w.side === "N") return;
         var g = new T.PlaneGeometry(HF, HT, 256, 160), tx = rtex(window.SORA_KIBORI && window.SORA_KIBORI[w.n] && !HC.hashira ? window.SORA_KIBORI[w.n] : w.img);
         tx.anisotropy = 8;
         var uv = g.attributes.uv, yk0 = w.yuka || 0, ytp = Math.min(0.995, yk0 + HT / (HF / 1.5)); for (var i = 0; i < uv.count; i++) uv.setY(i, yk0 + uv.getY(i) * (ytp - yk0));   // 絵（3:2）の床の線から天井の高さまで。絵に写った床（下の yuka の割合）は使わず、家具の足を部屋の床へ着ける（ソル29回目 2）
@@ -9976,9 +10145,20 @@ function upgradeStoneVein(T, mat, opts) {
     kagamize(m); paint(); m.userData.paint = paint;
     mats[id] = m; return m;
   }
-  window.SORA3D_RECOLOR = function (key) { if (mats[key + "0z"]) mats[key + "0z"].userData.paint(); for (var vi = 0; vi < 3; vi++) for (var vr = 0; vr < 4; vr++) { var m = mats[key + vi + (vr ? "r" + vr : "")]; if (m && m.userData.paint) m.userData.paint(); } if (zen) { var zm = zMats[key]; if (zm) { zm.map = null; } } if (window.TOU_KINDS) { var KD = window.TOU_KINDS.filter(function (q) { return q.key === key; })[0]; if (KD) COL[key] = KD.color; } kick(); };
+  window.SORA3D_RECOLOR = function (key) { if (ftOn) meshes.forEach(function (m) { if (m) m.userData.ftOn = null; }), ftDress(); if (mats[key + "0z"]) mats[key + "0z"].userData.paint(); for (var vi = 0; vi < 3; vi++) for (var vr = 0; vr < 4; vr++) { var m = mats[key + vi + (vr ? "r" + vr : "")]; if (m && m.userData.paint) m.userData.paint(); } if (zen) { var zm = zMats[key]; if (zm) { zm.map = null; } } if (window.TOU_KINDS) { var KD = window.TOU_KINDS.filter(function (q) { return q.key === key; })[0]; if (KD) COL[key] = KD.color; } kick(); };
   var goldEdge = new T.LineBasicMaterial({ color: 0xf0c66c, transparent: true, opacity: 0.95 });
   var edgeGeo = new T.EdgesGeometry(new T.BoxGeometry(CUBE + 0.01, CUBE + 0.01, CUBE + 0.01));
+  var FT = null, ftOn = false, FTW = function () { return false; };   // 写真の部屋（parts/FOTO3D.js・12/24）
+  if (window.SORA_FOTO && window.FOTO3D && APP && ROOM_H && !window.__oldFoto && !window.__gem) try { rpend(1); FT = window.FOTO3D(T, renderer, window.SORA_FOTO, function () { kick(); }, function () { rpend(-1); kick(); }); } catch (e) { FT = null; rpend(-1); console.error("foto", e); }
+  function mFor(key, vi, vr, i) { return ftOn ? FT.mat(key, kindCol(key), i + dispB0) : matFor(key, vi, vr); }
+  function kindCol(key) { var K = (window.TOU_KINDS || []).filter(function (q) { return q.key === key; })[0]; return K ? K.color : (COL[key] || "#3d7be0"); }
+  function ftDress() {   // 石の着せ替え: 写真の部屋では本物の石の写真・ほかの部屋では前の石
+    meshes.forEach(function (m, i) { if (!m || m.userData.ftOn === ftOn && m.userData.ftT === m.userData.type && m.userData.ftB === dispB0) return; m.userData.ftB = dispB0; m.userData.ftOn = ftOn; m.userData.ftT = m.userData.type; m.material = mFor(m.userData.type, (i * 7 + (i / 12 | 0)) % 3, (i * 5 + (i / 12 | 0) * 3) % 4, i); m.geometry = ftOn ? FT.geo(i + dispB0) : cubeGeo; m.children.forEach(function (ch) { if (ch !== m.userData.tg) ch.visible = !ftOn; }); });
+  }
+  function ftSwap(on) {
+    if (on === ftOn) return; ftOn = on; var to = on ? FT.scene : scene; to.add(tower); if (kinG) to.add(kinG); FT.bands.forEach(function (b) { if (on) tower.add(b); else tower.remove(b); });
+    if (!on) { camOff(); camera.updateProjectionMatrix(); } ftDress(); shadowKey = "";
+  }
   var tower = new T.Group(); scene.add(tower);   // 塔は部屋の床（y=0）から立つ。屋上（world）は天井の上
   var meshes = [], blocks = [], lastIdx = -1, drop = null, goldLine = null, dispB0 = 0, dropQ = {}, landQ = {};   // dropQ: 落ち始める時刻（塔の下からの番号ごと・11/4 沈んで並びがずれても続く）   // dispB0: 床の下へ沈んだ個数（段階の部屋の床から上だけを見せる）
   function cellPos(i) { var j = i % 12, lv = Math.floor(i / 12); return new T.Vector3(j % 3, lv + CUBE / 2, Math.floor(j / 3)); }
@@ -10231,7 +10411,7 @@ function upgradeStoneVein(T, mat, opts) {
     var c = cellPos(i), floorDone = (i + 1) % 12 === 0, last = drop && i + dispB0 === drop.g;
     if (window.__oldLand) ring(c.x, c.y - CUBE / 2 + 0.02, c.z, 0.9, floorDone ? 2.6 : 2.0, 650, null, 0.9);
     else { var lcS = COL[(blocks[i] || {}).type] || "#f2c14e", lcN = parseInt(String(lcS).replace("#", "").slice(0, 6), 16); landFx.land(c.x, c.y - CUBE / 2, c.z, isFinite(lcN) ? lcN : 0xf2c14e, floorDone); }
-    shake = Math.max(shake, floorDone ? 1 : 0.55);
+    shake = Math.max(shake, floorDone ? 1 : 0.55); if (ftOn) { FT.pulse(c, now); if (floorDone) FT.pulse({ x: 1, y: c.y, z: 1.5 }, now + 260); }
     if (floorDone && window.__oldLand) { pillar(Math.floor(i / 12)); ring(1, c.y - CUBE / 2 + 0.03, 1.5, 3, 9, 1400, 0xffe2a0, 1); }
     try { window.dispatchEvent(new CustomEvent("sora-land", { detail: { i: i, n: blocks.length, type: (blocks[i] || {}).type, floor: floorDone ? Math.floor((i + dispB0) / 12) + 1 : 0, last: !!last, at: scr(i) } })); } catch (e) {}
     if (last) try { window.dispatchEvent(new CustomEvent("sora-drop", { detail: { n: blocks.length } })); } catch (e) {}
@@ -10250,12 +10430,12 @@ function upgradeStoneVein(T, mat, opts) {
   var cGeo = new T.PlaneGeometry(1.34, 1.34); cGeo.rotateX(-Math.PI / 2);
   // 床への色の照り返し（1段目だけ・積み木の色がうすく床に広がる。ソル28回目 5）
   var bTex = (function () { var c = document.createElement("canvas"); c.width = c.height = 128; var x = c.getContext("2d"), g = x.createRadialGradient(64, 64, 20, 64, 64, 64); g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = g; x.fillRect(0, 0, 128, 128); return new T.CanvasTexture(c); })();
-  var bGeo = new T.PlaneGeometry(2.1, 2.1); bGeo.rotateX(-Math.PI / 2); var bMats = {};
+  var bGeo = new T.PlaneGeometry(window.SORA_HOSEKI ? 3.2 : 2.1, window.SORA_HOSEKI ? 3.2 : 2.1); bGeo.rotateX(-Math.PI / 2); var bMats = {};
   var softMat = new T.MeshBasicMaterial({ map: bTex, color: 0x000000, transparent: true, opacity: 0.42, depthWrite: false });   // 1段目の下から外へ柔らかく広がる影（ソル30回目 5）
-  function bounceMat(type) { return bMats[type] || (bMats[type] = new T.MeshBasicMaterial({ map: bTex, color: new T.Color(COL[type] || "#888"), transparent: true, opacity: 0.16, blending: T.AdditiveBlending, depthWrite: false })); }
+  function bounceMat(type) { return bMats[type] || (bMats[type] = new T.MeshBasicMaterial({ map: bTex, color: new T.Color(COL[type] || "#888"), transparent: true, opacity: window.SORA_HOSEKI ? 0.42 : 0.16, blending: T.AdditiveBlending, depthWrite: false })); }
   var cMat = hazify(new T.MeshBasicMaterial({ map: cTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
   // 12/23 みがいた石（window.__oldSeki で前の石）: 奥まで透けて見える模様・平らにはめ込んだ金の筋・細い白い筋・金の粒。1つずつ場所で模様がちがう
-  var sekiTx = null, suji2Tx = null, SEKI = { s2: { value: new T.Vector4(0.34, 0.40, 2.8, 0.7) }, lo: { value: 0.27 }, hi: { value: 0.44 }, dep: { value: 0.05 }, con: { value: 1 }, sat: { value: 1.22 }, aa: { value: 1.4 }, bn: { value: 0.85 }, ks: { value: new T.Vector2(0.020, 0.0) }, kin: { value: new T.Vector4(8, 0.75, 0.20, 1.1) }, kcA: { value: new T.Vector3(0.62, 0.27, 0.04) }, kcB: { value: new T.Vector3(1.0, 0.74, 0.32) } };
+  var sekiTx = null, suji2Tx = null, hoTx = null, SEKI = { gk: { value: window.__gk || 0.75 }, s2: { value: new T.Vector4(0.34, 0.40, 2.8, 0.7) }, lo: { value: 0.27 }, hi: { value: 0.44 }, dep: { value: 0.05 }, con: { value: 1 }, sat: { value: 1.22 }, aa: { value: 1.4 }, bn: { value: 0.85 }, ks: { value: new T.Vector2(0.020, 0.0) }, kin: { value: new T.Vector4(8, 0.75, 0.20, 1.1) }, kcA: { value: new T.Vector3(0.62, 0.27, 0.04) }, kcB: { value: new T.Vector3(1.0, 0.74, 0.32) } };
   // 1つの面の石の色 c・金の筋（l.x = 金・l.y = 光る側）・筋の丸みの向き g。ax = 面の向き（1つだけ 1）、pen = 角に近い所で筋を細く閉じる量
   var SEKI_FACE = `
 #define TG(t, p, k) texture2DGradEXT(t, (p) * (k) + of, dx * (k), dy * (k))
@@ -10268,12 +10448,22 @@ void sFace(vec3 ax, vec3 vd, vec3 px, vec3 py, float pen, out vec3 c, out vec3 g
   pv /= max(dn, 0.25);
   mat2 R = mat2(sVar.y, sVar.z, -sVar.z, sVar.y);
   // 表の模様と、奥の模様（見る向きでずれる＝透けて見える）
+#ifndef HOSEKI
   vec3 s0 = TG(sTx, q, 0.46).rgb; vec3 s1 = TG(sTx, q - pv * sDep, 0.62).rgb;
   float cl = clamp((s0.r * 0.48 + s1.r * 0.52 - 0.5) * 1.45 * sCon + 0.5, 0.0, 1.0);
   float lum = dot(sCol, vec3(0.3, 0.6, 0.1));
   vec3 dk = sCol * sCol * 0.30 + sCol * 0.06, li = mix(sCol * 1.05, vec3(1.0), 0.05 + 0.03 * (1.0 - lum));
   c = mix(mix(dk, sCol * 0.66, smoothstep(0.05, 0.62, cl)), li, smoothstep(0.55, 1.0, cl) * 0.62);
+#endif
+#ifdef HOSEKI
+  // 版136: 宝石の中。表の近くと奥の2枚が、見る向きで別々にずれる（奥まで光が入って見える）
+  { vec2 pq = pv / max(1.0, length(pv) * 0.8); vec3 h0 = TG(hTx, q - pq * 0.10, 0.27).rgb, h1 = TG(hTx, q - pq * 0.34, 0.40).rgb;
+    float hv = clamp(h0.r * 0.55 + h1.g * 0.50 - 0.04, 0.0, 1.0);
+    c = mix(sCol * sCol * 0.30 + sCol * 0.10, sCol * 0.62, smoothstep(0.08, 0.70, hv)); c = mix(c, mix(sCol, vec3(1.0), 0.10) * 1.15, smoothstep(0.50, 1.05, hv) * 0.80);
+    c = max(mix(vec3(dot(c, vec3(0.3, 0.59, 0.11))), c, 1.22), 0.0); c += mix(sCol, vec3(1.0), 0.45) * h0.b * 0.40; }
+#else
   c = max(mix(vec3(dot(c, vec3(0.3, 0.59, 0.11))), c, sSat), 0.0); c = mix(c, mix(sCol, vec3(1.0, 0.97, 0.92), 0.55), clamp((s0.g * 0.36 + s1.g * 0.14) * HAIR, 0.0, 0.5));
+#endif
   // 金の筋: 表面と同じ高さにみがいた、はめ込みの金。ふちは画面の1点の幅でなめらかに（ぎざぎざにしない）
 #ifdef SUJI2
   // 版133: 本物の金の筋の絵。赤=場所 緑=つちめの明るさ 青=高さ
@@ -10299,21 +10489,24 @@ void sFace(vec3 ax, vec3 vd, vec3 px, vec3 py, float pen, out vec3 c, out vec3 g
     vec2 gg = vec2(s1.r - s0.r, s0.g - s1.r + 0.3) * 0.10 * gd + ge * sKin.x * gd; g = U * gg.x + V * gg.y;
   }
 #endif
+#ifndef HOSEKI
   float fl = s1.b * 0.9; if (fl > l.x) l.x = fl;
+#endif
 }
 `;
   function sekiMat(key, vi, vr) {
     if (!sekiTx) { sekiTx = new T.TextureLoader().load(window.SORA_SEKI, function () { kick(); }); sekiTx.wrapS = sekiTx.wrapT = T.RepeatWrapping; sekiTx.anisotropy = Math.min(2, ANISO); }
     if (!veinTex31) { veinTex31 = new T.TextureLoader().load(window.SORA_KINSUJI, function () { kick(); }); veinTex31.anisotropy = ANISO; }
     veinTex31.wrapS = veinTex31.wrapT = T.RepeatWrapping;
+    var HO = !!window.SORA_HOSEKI && !window.__oldGem; if (HO && !hoTx) { hoTx = new T.TextureLoader().load(window.SORA_HOSEKI, function () { kick(); }); hoTx.wrapS = hoTx.wrapT = T.RepeatWrapping; hoTx.anisotropy = Math.min(4, ANISO); }
     var S2 = !!window.SORA_SUJI2 && !window.__oldSuji; if (S2 && !suji2Tx) { suji2Tx = new T.TextureLoader().load(window.SORA_SUJI2, function () { kick(); }); suji2Tx.wrapS = suji2Tx.wrapT = T.RepeatWrapping; suji2Tx.anisotropy = Math.min(4, ANISO); }
     var m = contactAO(hazify(new T.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.5, metalness: 0.0, clearcoat: 1.0, clearcoatRoughness: 0.03, reflectivity: 0.3, envMapIntensity: 1.0, aoMap: edgeAO, aoMapIntensity: 0.18 })));
     var ob = m.onBeforeCompile, uC = { value: new T.Color("#888") }, rot = (vr & 3) * 1.5708 + 0.13;
     m.onBeforeCompile = function (sh, r) {
       ob.call(m, sh, r);
-      sh.uniforms.sTx = { value: sekiTx }; sh.uniforms.sVn = { value: S2 ? suji2Tx : veinTex31 }; sh.uniforms.sS2 = SEKI.s2; sh.uniforms.sCol = uC; sh.uniforms.sLo = SEKI.lo; sh.uniforms.sHi = SEKI.hi; sh.uniforms.sDep = SEKI.dep; sh.uniforms.sCon = SEKI.con; sh.uniforms.sSat = SEKI.sat; sh.uniforms.sKin = SEKI.kin; sh.uniforms.sAa = SEKI.aa; sh.uniforms.sBn = SEKI.bn; sh.uniforms.sKs = SEKI.ks; sh.uniforms.sKcA = SEKI.kcA; sh.uniforms.sKcB = SEKI.kcB; sh.uniforms.sVar = { value: new T.Vector3(vi * 1.7 + vr * 4.1 + 0.3, Math.cos(rot), Math.sin(rot)) }; sh.uniforms.sSch = { value: new T.Vector3(vi % 3 === 0 ? 1 : 0, vi % 3 === 1 ? 1 : 0, vi % 3 === 2 ? 1 : 0) };
+      sh.uniforms.sTx = { value: sekiTx }; if (HO) sh.uniforms.hTx = { value: hoTx }; sh.uniforms.sGk = SEKI.gk; sh.uniforms.sVn = { value: S2 ? suji2Tx : veinTex31 }; sh.uniforms.sS2 = SEKI.s2; sh.uniforms.sCol = uC; sh.uniforms.sLo = SEKI.lo; sh.uniforms.sHi = SEKI.hi; sh.uniforms.sDep = SEKI.dep; sh.uniforms.sCon = SEKI.con; sh.uniforms.sSat = SEKI.sat; sh.uniforms.sKin = SEKI.kin; sh.uniforms.sAa = SEKI.aa; sh.uniforms.sBn = SEKI.bn; sh.uniforms.sKs = SEKI.ks; sh.uniforms.sKcA = SEKI.kcA; sh.uniforms.sKcB = SEKI.kcB; sh.uniforms.sVar = { value: new T.Vector3(vi * 1.7 + vr * 4.1 + 0.3, Math.cos(rot), Math.sin(rot)) }; sh.uniforms.sSch = { value: new T.Vector3(vi % 3 === 0 ? 1 : 0, vi % 3 === 1 ? 1 : 0, vi % 3 === 2 ? 1 : 0) };
       sh.vertexShader = "varying vec3 vSP; varying vec3 vSN; varying vec3 vSE; varying vec2 vSI;\n" + sh.vertexShader.replace("#include <project_vertex>", "#include <project_vertex>\n  vSP = position; vSN = normal; vSE = (inverse(modelMatrix) * vec4(cameraPosition, 1.0)).xyz - position; vSI = modelMatrix[3].xz;");
-      sh.fragmentShader = ((S2 ? "#define SUJI2\n#define HAIR 0.45\n#define SKR 0.30\n#define SKG 0.90\n#define SAME (1.0 - dot(a1, a2))\n" : "#define HAIR 1.0\n#define SKR sKin.z\n#define SKG 1.0\n#define SAME 1.0\n") + "varying vec3 vSP; varying vec3 vSN; varying vec3 vSE; varying vec2 vSI; uniform sampler2D sTx; uniform sampler2D sVn; uniform vec3 sCol; uniform float sLo; uniform float sHi; uniform float sDep; uniform float sCon; uniform float sSat; uniform vec3 sVar; uniform vec3 sSch; uniform vec4 sKin; uniform vec4 sS2; uniform float sAa; uniform float sBn; uniform vec2 sKs; vec3 sBase = vec3(0.0); uniform vec3 sKcA; uniform vec3 sKcB;\nfloat sGold = 0.0; float sLit = 0.0; vec3 sGrad = vec3(0.0); vec3 sNr = vec3(0.0);\nfloat sH(vec3 p) { p = fract(p * 0.1031); p += dot(p, p.yzx + 33.33); return fract((p.x + p.y) * p.z); }\n" + SEKI_FACE + sh.fragmentShader)
+      sh.fragmentShader = ((HO ? "#define HOSEKI\nuniform sampler2D hTx; uniform float sGk;\n" : "") + (S2 ? "#define SUJI2\n#define HAIR 0.45\n#define SKR 0.30\n#define SKG 0.90\n#define SAME (1.0 - dot(a1, a2))\n" : "#define HAIR 1.0\n#define SKR sKin.z\n#define SKG 1.0\n#define SAME 1.0\n") + "varying vec3 vSP; varying vec3 vSN; varying vec3 vSE; varying vec2 vSI; uniform sampler2D sTx; uniform sampler2D sVn; uniform vec3 sCol; uniform float sLo; uniform float sHi; uniform float sDep; uniform float sCon; uniform float sSat; uniform vec3 sVar; uniform vec3 sSch; uniform vec4 sKin; uniform vec4 sS2; uniform float sAa; uniform float sBn; uniform vec2 sKs; vec3 sBase = vec3(0.0); uniform vec3 sKcA; uniform vec3 sKcB;\nfloat sGold = 0.0; float sLit = 0.0; vec3 sGrad = vec3(0.0); vec3 sNr = vec3(0.0);\nfloat sH(vec3 p) { p = fract(p * 0.1031); p += dot(p, p.yzx + 33.33); return fract((p.x + p.y) * p.z); }\n" + SEKI_FACE + sh.fragmentShader)
         .replace("#include <color_fragment>", `#include <color_fragment>
   {
     // 一番 向いている面と、二番目の面。角の丸みの所は、二つの面の模様をなめらかにつなぐ（12/23 版123: 角の四角い線を消した）
@@ -10331,13 +10524,13 @@ void sFace(vec3 ax, vec3 vd, vec3 px, vec3 py, float pen, out vec3 c, out vec3 g
   }`)
         .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\n  roughnessFactor = mix(roughnessFactor, SKR, sGold);")
         .replace("#include <metalnessmap_fragment>", "#include <metalnessmap_fragment>\n  metalnessFactor = sGold * 0.94;")
-        .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n  totalEmissiveRadiance += " + (S2 ? "(mix(vec3(0.075, 0.022, 0.002), vec3(1.00, 0.52, 0.030), clamp(0.5 + 0.55 * sLit, 0.0, 1.0)) + vec3(0.70, 0.47, 0.12) * smoothstep(0.30, 0.95, sLit)) * SEKIE * sGold" : "(vec3(1.0, 0.58, 0.14) * 0.12 + vec3(1.0, 0.80, 0.42) * sKin.w * max(sLit, 0.0)) * sGold").replace("SEKIE", (window.__sekiE || 0.75).toFixed(2)) + "; diffuseColor.rgb *= 1.0 - 0.45 * max(-sLit, 0.0); totalEmissiveRadiance += sBase * sBn * smoothstep(0.0, 0.6, -sNr.y) * (0.35 + 0.65 * smoothstep(-0.500, -0.462, vSP.y));   /* 版129: 強さ 0.5→1.3・底の近くまで */   /* 版127: 下を向いた丸い角に、下の石からの照り返し（まっ黒な線にしない） */")
+        .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n  totalEmissiveRadiance += " + (S2 ? "(mix(vec3(0.075, 0.022, 0.002), vec3(1.00, 0.52, 0.030), clamp(0.5 + 0.55 * sLit, 0.0, 1.0)) + vec3(0.70, 0.47, 0.12) * smoothstep(0.30, 0.95, sLit)) * SEKIE * sGold" : "(vec3(1.0, 0.58, 0.14) * 0.12 + vec3(1.0, 0.80, 0.42) * sKin.w * max(sLit, 0.0)) * sGold").replace("SEKIE", (window.__sekiE || 0.75).toFixed(2)) + (HO ? "; { float gm = max(sBase.r, max(sBase.g, sBase.b)); totalEmissiveRadiance += sBase * smoothstep(0.10, 0.90, gm) * sGk * (1.0 - sGold); }" : "") + "; diffuseColor.rgb *= 1.0 - 0.45 * max(-sLit, 0.0); totalEmissiveRadiance += sBase * sBn * smoothstep(0.0, 0.6, -sNr.y) * (0.35 + 0.65 * smoothstep(-0.500, -0.462, vSP.y));   /* 版129: 強さ 0.5→1.3・底の近くまで */   /* 版127: 下を向いた丸い角に、下の石からの照り返し（まっ黒な線にしない） */")
         .replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\n  normal = normalize(normal + normalMatrix2(sNr - normalize(vSN) - sGrad)); geometryNormal = normalize(geometryNormal + normalMatrix2(sNr - normalize(vSN)));")
-        .replace("#include <lights_physical_fragment>", "#include <lights_physical_fragment>\n  material.clearcoat *= 1.0 - 0.96 * sGold;")
+        .replace("#include <lights_physical_fragment>", "#include <lights_physical_fragment>\n  material.clearcoat *= 1.0 - 0.96 * sGold;" + (HO ? " material.clearcoat *= 1.0 - UEK * smoothstep(0.55, 0.95, sNr.y);".replace("UEK", (window.__ueK == null ? 0.5 : window.__ueK).toFixed(2)) : ""))
         .replace("void main() {", "uniform mat3 sNM;\nvec3 normalMatrix2(vec3 v) { return (viewMatrix * vec4(v, 0.0)).xyz; }\nvoid main() {")
         .replace("uniform mat3 sNM;\n", "");
     };
-    m.customProgramCacheKey = function () { return "seki"; };
+    m.customProgramCacheKey = function () { return HO ? "sekiH" : "seki"; };
     m.userData.paint = function () { var KD = (window.TOU_KINDS || []).filter(function (q) { return q.key === key; })[0]; if (KD && (KD.base || !COL[key])) COL[key] = KD.color; uC.value.set(COL[key] || "#3d7be0").convertSRGBToLinear(); kick(); };
     m.userData.paint(); return kagamize(m);
   }
@@ -10386,6 +10579,37 @@ vec3 kagami(vec3 n, vec3 v, float bias) {   // n と v はカメラから見た�
   }
   // 石と石のすき間の影（塔の芯に暗い箱）
   var core = new T.Mesh(new T.BoxGeometry(2.8, 1, 3.8), hazify(new T.MeshStandardMaterial({ color: 0x33200f, roughness: 1 })));
+  /* 版136: 次の石が、光の柱の中で、塔の上に浮かんで待つ */
+  var TSU = null;
+  function wR2() { return heyaG && heyaG.userData.h2 && roomW > 0.9 && !zen && preview < 0; }
+  function tsugi(now, on, n) {
+    var lb = blocks[blocks.length - 1], p = cellPos(n), y = p.y + 1.12;
+    if (!on || !lb || y > 4.75) { if (TSU) TSU.g.visible = false; return; }
+    if (!TSU) {
+      var c = document.createElement("canvas"); c.width = 128; c.height = 256; var x = c.getContext("2d"), im = x.createImageData(128, 256);
+      for (var j = 0; j < 256; j++) for (var i = 0; i < 128; i++) { var u = (i - 63.5) / 63.5, v = j / 255, k = (j * 128 + i) * 4, w = Math.exp(-u * u * 5.5) * (1 - Math.pow(Math.abs(u), 6)), st = 0.82 + 0.18 * Math.sin(u * 23) * Math.sin(u * 9 + 1), a = w * st * Math.min(1, v * 3) * Math.min(1, (1 - v) * 7); im.data[k] = 255; im.data[k + 1] = 214; im.data[k + 2] = 128; im.data[k + 3] = a * 255; }
+      x.putImageData(im, 0, 0);
+      var bt = new T.CanvasTexture(c), add = function (t, o) { return new T.MeshBasicMaterial({ map: t, color: 0xffc860, transparent: true, opacity: o, blending: T.AdditiveBlending, depthWrite: false, fog: false, side: T.DoubleSide }); };
+      TSU = { g: new T.Group(), b: new T.Mesh(new T.PlaneGeometry(2.1, 1), add(bt, 0.9)), h: new T.Mesh(bGeo, add(bTex, 0.75)), s: new T.Mesh(cubeGeo, matFor(lb.type, 1, 1)), t: lb.type };
+      var c2 = document.createElement("canvas"); c2.width = c2.height = 128; var x2 = c2.getContext("2d"), g2 = x2.createRadialGradient(64, 64, 6, 64, 64, 60); g2.addColorStop(0, "rgba(14,8,20,.72)"); g2.addColorStop(0.55, "rgba(14,8,20,.42)"); g2.addColorStop(1, "rgba(14,8,20,0)"); x2.fillStyle = g2; x2.fillRect(0, 0, 128, 128);
+      TSU.k = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ map: new T.CanvasTexture(c2), transparent: true, opacity: 0.8, depthWrite: false, fog: false })); TSU.k.rotation.x = -Math.PI / 2; TSU.k.renderOrder = 4.5; TSU.g.add(TSU.k);
+      TSU.b.renderOrder = 5; TSU.h.renderOrder = 4; TSU.s.castShadow = false; TSU.g.add(TSU.b); TSU.g.add(TSU.h); TSU.g.add(TSU.s); tower.add(TSU.g);
+    }
+    if (TSU.t !== lb.type) { TSU.t = lb.type; TSU.s.material = matFor(lb.type, 1, 1); }
+    var q = Math.sin(now / 1500), top = 5.45, bot = p.y - CUBE / 2 + 0.02; TSU.g.visible = true; TSU.s.visible = !drop;
+    TSU.s.position.set(p.x, y + 0.07 * q, p.z); TSU.s.scale.setScalar(0.9); TSU.s.rotation.y = 0.05 * Math.sin(now / 2300);
+    TSU.b.position.set(p.x, (top + bot) / 2, p.z); TSU.b.scale.set(drop ? 1.35 : 1, top - bot, 1); TSU.b.rotation.y = orbit; TSU.b.material.opacity = (drop ? 1.0 : 0.85) + 0.08 * q;
+    TSU.h.position.set(p.x, bot + 0.012, p.z); TSU.h.scale.setScalar(0.62); TSU.h.material.opacity = 0.62 + 0.12 * q;
+    TSU.k.visible = !drop; TSU.k.position.set(p.x, bot + 0.016, p.z); TSU.k.scale.setScalar(0.92 + 0.05 * q); TSU.k.material.opacity = 0.80 - 0.10 * q;
+  }
+  var OBI = [];   /* 版136: 段と段の間の、細い金の帯 */
+  function obiMake() {
+    var w = 1.512, d = 2.012, r = 0.10, sh = new T.Shape(); sh.moveTo(-w + r, -d); sh.lineTo(w - r, -d); sh.quadraticCurveTo(w, -d, w, -d + r); sh.lineTo(w, d - r); sh.quadraticCurveTo(w, d, w - r, d); sh.lineTo(-w + r, d); sh.quadraticCurveTo(-w, d, -w, d - r); sh.lineTo(-w, -d + r); sh.quadraticCurveTo(-w, -d, -w + r, -d);
+    var hl = new T.Path(); hl.moveTo(-1.36, -1.86); hl.lineTo(-1.36, 1.86); hl.lineTo(1.36, 1.86); hl.lineTo(1.36, -1.86); hl.lineTo(-1.36, -1.86); sh.holes.push(hl);
+    var g = new T.ExtrudeGeometry(sh, { depth: 0.030, bevelEnabled: true, bevelThickness: 0.014, bevelSize: 0.014, bevelSegments: 3, curveSegments: 6 }); g.rotateX(-Math.PI / 2); g.translate(0, -0.047, 0);
+    var m = kagamize(hazify(new T.MeshStandardMaterial({ color: 0xffc558, metalness: 1.0, roughness: 0.20, envMapIntensity: 1.3, emissive: 0x6a3a06, emissiveIntensity: 0.5 })));
+    for (var i = 0; i < 9; i++) { var b = new T.Mesh(g, m); b.visible = false; b.receiveShadow = true; tower.add(b); OBI.push(b); }
+  }
   core.position.set(1, 0.5, 1.5); tower.add(core); if (GEM) { core.material = new T.MeshStandardMaterial({ color: 0xc8963a, metalness: 1.0, roughness: 0.32, envMapIntensity: 1.2 }); core.scale.x = 0.92; core.scale.z = 0.94; }
   // 遠くの塔（近くの 40 階より下）: 積んだ石の色を1枚の絵にして、長い柱に貼る。下ほど霧と遠さで細く消える
   var farCv = [0, 1, 2, 3].map(function () { var c = document.createElement("canvas"); c.width = 16; c.height = 8; return c; });
@@ -10490,7 +10714,7 @@ vec3 kagami(vec3 n, vec3 v, float bias) {   // n と v はカメラから見た�
   tower.add(dust);
 
   // ---- 大きさ・カメラ ----
-  var orbGoal = null, lookV = 0, fx = [], shake = 0, gaze = 0, gazeTo = null, W = 0, H = 0, look = 0, travel = null, drag = null, orbit = 0.62, orbitV = 0, camTop = 0, camY = null, lastNow = 0, roomW = null;
+  var orbGoal = null, lookV = 0, fx = [], shake = 0, gaze = 0, gazeTo = null, W = 0, H = 0, look = 0, travel = null, drag = null, orbit = window.SORA_HEYA2 ? (window.__h2O != null ? window.__h2O : 0.46) : 0.62, orbitV = 0, camTop = 0, camY = null, lastNow = 0, roomW = null;
   try { var po0 = parseFloat(window.localStorage.getItem("tw-poster-o")); if (APP && isFinite(po0) && window.localStorage.getItem("tw-poster")) orbit = po0 % (Math.PI * 2); } catch (e) {}
   // 開いた時の見せ場（12/8 CEO「開くたびにやる気が出る様に」）: 幕が消えると、少し遠くから塔へすっと寄り、床に金の輪が広がる
   var introT = 0, introK = reduced ? 0 : 1, posterAt = 0, posterKey = "", postC = null;
@@ -10621,6 +10845,7 @@ void main() { vec2 u = vU; float b = 0.012 + 0.030 * u.y;
   }
   window.SORA3D_KAGAMI = kagamiTake; window.SORA3D_KAG = KAG;
   function dropAt(g, now) { var t = dropQ[g]; return t == null ? 1 : Math.min(1, (now - t) / 900); }
+  var ftA = 0, ftL = 0, ftU = 0, ftO = 0; FTW = function () { return !!FT && STG && stCur <= 0 && preview < 0 && !(typeof zen !== "undefined" && zen) && gaze < 0.01; };
   function frame(now) {
     if (lastNow && now - lastNow < 200 && !window.__prLock) { prQ.n++; prQ.s += now - lastNow; if (prQ.n >= 90) { var av = prQ.s / prQ.n; if (POST && POST.ok && av > 24 && prMax <= 1.5) { POST.ok = false; renderer.setSize(W, H); } var nx0 = av > 40 ? 1.5 : av > 22 ? Math.max(1.5, prMax - 0.5) : prMax; if (nx0 < prMax) { prMax = nx0; prQ.lock = true; renderer.setPixelRatio(prMax); resize(); } else if (!prQ.lock && av < 17.6 && prMax < prTop && ++prQ.ok >= 3) { prQ.ok = 0; prMax = Math.min(prTop, prMax + 0.5); renderer.setPixelRatio(prMax); resize(); } else if (av >= 17.6) prQ.ok = 0; prQ.n = prQ.s = 0; } }   // 1コマ 22ms を超える時は 0.5 ずつ下げる（滑らかさが先）
     var dt = lastNow ? Math.min(0.05, (now - lastNow) / 1000) : 0.016; lastNow = now;
@@ -10639,6 +10864,10 @@ void main() { vec2 u = vU; float b = 0.012 + 0.030 * u.y;
     // 「地上を見る」: てっぺんの近くから、塔に沿って真下の屋上と街を見下ろす（高いほど、塔が下へ長く伸びて見える）
     if (gazeTo) { var gu = Math.min(1, (now - gazeTo.t0) / 1600); gaze = gazeTo.from + (gazeTo.to - gazeTo.from) * (reduced ? 1 : sstep(gu)); if (gu >= 1) gazeTo = null; }
     if (orbGoal !== null) { if (drag || zen) orbGoal = null; else { var od = ((orbGoal - orbit) % 6.2832 + 9.4248) % 6.2832 - 3.1416; orbit += od * (1 - Math.exp(-dt * 3.2)); orbitV = 0; if (Math.abs(od) < 0.012) orbGoal = null; } }   // 金の箱の側へ回る間は、勝手に回らない
+    else if (!drag && !reduced && heyaG && heyaG.userData.h2 && roomW > 0.5) {   /* 版136: ひとりでに回らず、丸い窓が見える所で、ゆっくりゆれる。指で回した後は8秒待って、ゆっくり戻る */
+      var h2b = window.__h2O != null ? window.__h2O : 0.46 + 0.16 * Math.sin(now / 7000), h2d = ((h2b - orbit) % 6.2832 + 9.4248) % 6.2832 - 3.1416, h2w = lastPtr && now - lastPtr < 8000 ? 0 : 1;
+      orbit += orbitV * dt + Math.max(-0.35, Math.min(0.35, h2d * 0.7)) * dt * h2w;
+    }
     else if (!drag && !reduced) orbit += (0.035 + orbitV) * dt * (1 - 0.7 * gaze); orbitV *= Math.pow(0.05, dt);
     // 高いほど少し引いて見下ろし、塔の下が遠く細く消えて行くのが見える
     var hl = Math.min(6, Math.log(1 + Math.max(0, camY)) / Math.LN2) + 0.9 * Math.max(0, Math.min(3, Math.log(1 + Math.max(0, camY)) / Math.LN2 - 6));   // 64段より上も少しずつ引く（58時間と166時間で塔の見え方が同じにならない・ソル31回目 11）
@@ -10663,12 +10892,14 @@ void main() { vec2 u = vU; float b = 0.012 + 0.030 * u.y;
       if (introK > 0) { if (introT) { var iu = Math.min(1, (now - introT) / 1700); introK = 1 - (1 - Math.pow(1 - iu, 3)); if (iu >= 1) introK = 0; } else if (roomReady && now - roomReady > 1500) introStart(); }   // 幕が無い時も、部屋が出来たら始める
       var Rr = (heyaG ? 8.1 : 9.4 + 0.3 * camY) * (1 + 0.2 * introK), cyr = Math.min(ROOM_H - 0.6, (heyaG ? 2.1 : 2.4) + camY * 0.5 + 0.9 * introK), tyr = heyaG ? 1.55 + camY * 0.46 : 0.9 + camY * 0.52;   // 箱の部屋は目の高さで見る（床ばかりにしない・壁の研究室が見える）   // 部屋では「地上を見る」は無し
       // 部屋の姿勢 → 天井の穴を見上げる姿勢（前半）→ 天井の板を抜けて外の姿勢（後半）
-      var P0 = [cx0 + Math.sin(orbit) * Rr, cyr, cz0 + Math.cos(orbit) * Rr, cx0, tyr, cz0, heyaG ? (STG ? 84 : 76) : 66];   /* 段階の部屋は、塔のまわりの部屋がもっと見える広さ（10/31 CEO「背景が見えづらい」） */   // 箱の部屋は広く見る（塔と部屋の両方が入る）
+      var h2 = heyaG && heyaG.userData.h2; if (h2) { Rr = (window.__h2R || 8.1) * (1 + 0.16 * introK); cyr = Math.min(5.08, (window.__h2Y || 4.75) + camY * 0.10); tyr = (window.__h2T || 2.45) + camY * 0.30; }   /* 版136: 塔を画面いっぱいに。後ろに丸い窓 */
+      var P0 = [cx0 + Math.sin(orbit) * Rr, cyr, cz0 + Math.cos(orbit) * Rr, cx0, tyr, cz0, heyaG ? (h2 ? (window.__h2F || 66) : STG ? 84 : 76) : 66];   /* 段階の部屋は、塔のまわりの部屋がもっと見える広さ（10/31 CEO「背景が見えづらい」） */   // 箱の部屋は広く見る（塔と部屋の両方が入る）
       var Ru = heyaG ? 7.2 : 8.6, Pu = [cx0 + Math.sin(orbit) * Ru, ROOM_H - 4.2, cz0 + Math.cos(orbit) * Ru, cx0, ROOM_H + 1.8, cz0, 74];
       var Po = [pxo, cyo, pzo, lx, ly, lz, fovW], tt = 1 - wR, A, B, kk;
       if (tt < 0.5) { A = P0; B = Pu; kk = sstep(tt / 0.5); } else { A = Pu; B = Po; kk = sstep((tt - 0.5) / 0.5); }
       var Q = A.map(function (v, i) { return v + (B[i] - v) * kk; });
       pxo = Q[0]; cyo = Q[1]; pzo = Q[2]; lx = Q[3]; ly = Q[4]; lz = Q[5]; fovW = Q[6];
+      if (h2) { var h2s = -(window.__h2S != null ? window.__h2S : 0.45) * wR; pxo += Math.cos(orbit) * h2s; pzo -= Math.sin(orbit) * h2s; lx += Math.cos(orbit) * h2s; lz -= Math.sin(orbit) * h2s; }
     }
     camera.position.set(pxo, cyo, pzo);
     if (Math.abs(camera.fov - fovW) > 0.01) { camera.fov = fovW; camera.updateProjectionMatrix(); }
@@ -10782,6 +11013,7 @@ void main() { vec2 u = vU; float b = 0.012 + 0.030 * u.y;
     root.visible = p >= 1.75 && n >= 12;
     if (root.visible) { var rk = Math.min(8, Math.floor(n / 12)) + ":" + Math.min(n, 96); if (rk !== rootKey) { rootKey = rk; drawRoot(); } }
     haze.position.set(1, root.visible ? -RL * 0.55 : -2.5, 1.5); haze.material.opacity = cut === 0 ? sstep((p - 1.6) / 0.3) : 0;
+    if (window.SORA_HOSEKI && !window.__oldGem) { if (!OBI.length) obiMake(); var obT = (drop ? Math.min(n, airMin) : n) > fullF * 12 ? fullF : fullF - 1; for (var oi = 0; oi < OBI.length; oi++) { var oy = obT - oi; OBI[oi].visible = oy >= 1; OBI[oi].position.set(1, oy, 1.5); } meshes && meshes.forEach && meshes.forEach(function (mm, i) { if (mm && mm.userData && mm.userData.cs) mm.userData.cs.visible = i < 12 || i >= fullF * 12; }); }
     core.scale.y = Math.max(0.01, fullF - cut - 0.2); core.position.y = cut + 0.1 + core.scale.y / 2; core.visible = fullF - cut > 0.2;   // 1段も無い時は芯を出さない（屋上の茶色の板）
     var inSpace = p > 1.75, fBot = inSpace ? Math.max(0, cut - 260) : 0, fTop = Math.min(cut, fullF);
     far.visible = fTop - fBot > 0.5;
@@ -10809,6 +11041,7 @@ void main() { vec2 u = vU; float b = 0.012 + 0.030 * u.y;
     todayM.opacity = 0.62 + 0.28 * Math.sin(now / 650);
     if (goldLine) { goldLine.material.opacity = 0.65 + 0.3 * Math.sin(now / 400); }
     var gp = 0.5 + 0.5 * Math.sin(now / 520); ghostM.opacity = 0.03 + 0.05 * gp; ghostE.opacity = 0.3 + 0.35 * gp;   /* 次の置き場は、もやの箱でなく金の線で（10/29 透明に） */
+    if (window.SORA_HOSEKI && !window.__oldGem && window.SORA_HEYA2 && !window.__noTsugi) tsugi(now, wR2(), n);
     var nx = cellPos(n); ghost.position.copy(nx); ghost.visible = !drop && (!document.body.classList.contains("app") || document.body.classList.contains("ui-peek"));   // アプリでは触った時だけ（ふだんは景色だけ）
     // 石の照り返し: 空の景色から、ときどき作り直す
     var envKey = zi + ":" + Math.round(mix * 8);
@@ -10820,7 +11053,7 @@ void main() { vec2 u = vU; float b = 0.012 + 0.030 * u.y;
       if (kinStep) kinStep(now, dt, inR && !!heyaG && tower.visible && !(STG && preview >= 0));
       room.position.copy(camera.position); roomU.camP.value.copy(camera.position); roomU.k.value = 1;
       if (!roomEnv && roomU.tP.value.image && roomU.tP.value.image.width) { try { var rtx = roomU.tP.value.clone(); rtx.needsUpdate = true; rtx.mapping = T.EquirectangularReflectionMapping; roomEnv = pmrem.fromEquirectangular(rtx).texture; } catch (e) { roomEnv = false; } }
-      if (roomReady && heyaG && kagN < 2 && now - roomReady > [120, 2600][kagN]) { kagN++; setTimeout(function () { kagamiTake(); kick(); }, 0); }
+      if (roomReady && heyaG && !ftOn && kagN < 2 && now - roomReady > [120, 2600][kagN]) { kagN++; setTimeout(function () { kagamiTake(); kick(); }, 0); }
       { KAG.on.value = roomK > 0.5 && kagT && heyaG ? 1 : 0;
         var kKey = blocks.length + "," + (blocks.length ? blocks[blocks.length - 1].type : ""); if (KAG.key !== kKey) { KAG.key = kKey; for (var kl = 0; kl < 8; kl++) { var kv = KAG.col.value[kl], kc = 0; kv.set(0, 0, 0); for (var kb = kl * 12; kb < Math.min(blocks.length, kl * 12 + 12); kb++) { var kq = new T.Color(COL[blocks[kb].type] || "#3d7be0").convertSRGBToLinear(); kv.x += kq.r; kv.y += kq.g; kv.z += kq.b; kc++; } if (kc) kv.multiplyScalar(0.55 / kc); } }
         KAG.top.value = tower.visible ? Math.max(0, Math.min(8, blocks.length / 12) + tower.position.y) : 0; if (roomK > 0.5 && roomEnv) scene.environment = roomEnv; else if (envRT) scene.environment = envRT.texture; }
@@ -10829,8 +11062,18 @@ void main() { vec2 u = vU; float b = 0.012 + 0.030 * u.y;
     // 影の地図（1024×4096）は、太陽か積み木が動いた時だけ描き直す（毎コマ描いていて重かった・10/30 CEO「重い」）
     var shK = sun.position.x.toFixed(2) + "," + sun.position.y.toFixed(2) + "," + sun.position.z.toFixed(2) + "," + blocks.length + "," + (drop ? 1 : 0) + "," + (meshes[lastIdx] ? meshes[lastIdx].position.y.toFixed(3) : "");
     if (shK !== shadowKey || drop) { shadowKey = shK; renderer.shadowMap.needsUpdate = true; }
-    var pr0 = POST && POST.ok; if (pr0) POST.begin();
-    renderer.render(scene, camera);
+    if (FT) ftSwap(FTW());
+    if (ftOn) {
+      if (!FT.ready) { return; }   // 部屋の写真がそろうまで、描かない（開く時の幕の下）
+      if (drag) ftU = Math.max(-0.15, Math.min(0.15, ftU + (orbit - ftO) * 0.35)); else if (!lastPtr || now - lastPtr > 5000) ftU *= Math.pow(0.45, dt); ftO = orbit; ftA += (ftU + (reduced ? 0 : 0.022 * Math.sin(now / 5200)) - ftA) * Math.min(1, dt * 9);   // 指で少し回せる。ふだんは、ゆっくりゆれる
+      var fT = blocks.length, fF = Math.floor((drop ? Math.min(fT, airMin) : fT) / 12), sk2 = dispB0 > 0;
+      FT.cam(camera, W, H, ftA + (shake > 0.001 ? (Math.random() - 0.5) * 0.004 * shake : 0), ftL, rZ);
+      FT.bands.forEach(function (b, bi) { b.visible = bi <= fF && (fT > bi * 12 || bi === 0) ; b.position.set(1, bi + 0.002, 1.5); });
+      var dq = null; if (drop && meshes[lastIdx]) { var dm = meshes[lastIdx], dh = dm.position.y - cellPos(lastIdx).y; if (dh > 0.02) dq = { x: dm.position.x, z: dm.position.z, h: dh }; }
+      FT.shade(fT, sk2, dq); FT.tick(now); if (FT.chalk && (now - (FT._cq || 0) > 400 || FT._con)) { FT._cq = now; var ky = window.TW_KYOU ? window.TW_KYOU() : null; FT._con = FT.chalk(ky == null ? 999 : ky, now); } OBI.forEach(function (b) { b.visible = false; }); core.visible = far.visible = false; ghost.visible = false; if (TSU) TSU.g.visible = false;
+    }
+    var pr0 = POST && POST.ok && !ftOn; if (pr0) POST.begin();
+    renderer.render(ftOn ? FT.scene : scene, camera);
     if (pr0) POST.end(0.24); if (hikariM) hikariM.material.uniforms.tm.value = now / 1000;
     if (!roomReady && roomPend <= 0) {   // 部屋の絵が全部そろって1枚描けた＝開いた。ここから、外の絵を後ろで少しずつ読む
       roomReady = performance.now(); window.TW_ROOM_READY = roomReady; hikariMake(); if (GEM) { var gemEnvUp = function () { try { if (!gemCube) { gemCube = { rt: new T.WebGLCubeRenderTarget(128, { encoding: T.sRGBEncoding }) }; gemCube.cam = new T.CubeCamera(0.1, 200, gemCube.rt); scene.add(gemCube.cam); } gemCube.cam.position.set(1, 2.5, 4.5); var tv = tower.visible; tower.visible = false; gemCube.cam.update(renderer, scene); tower.visible = tv; GEM.setEnv(gemCube.rt.texture); kick(); } catch (e) { console.error("gemEnv", e); } }; setTimeout(gemEnvUp, 50); setTimeout(gemEnvUp, 2500); }
@@ -10921,7 +11164,7 @@ void main() { vec2 u = vU; float b = 0.012 + 0.030 * u.y;
     warmQ = [];
     if (app) warmQ.push(warmSize);
     var seen = [];
-    scene.traverse(function (o) { var ms = o.material ? [].concat(o.material) : []; ms.forEach(function (m) { ["map", "normalMap", "roughnessMap", "emissiveMap", "alphaMap"].forEach(function (k) { var tx = m[k]; if (tx && tx.image && seen.indexOf(tx) < 0) { seen.push(tx); warmQ.push(function () { var im = tx.image; return (im && im.decode && !im.complete0) ? im.decode().then(function () { im.complete0 = 1; }, function () {}) : null; }); warmQ.push(function () { renderer.initTexture(tx); }); } }); }); });
+    if (!ftOn) scene.traverse(function (o) { var ms = o.material ? [].concat(o.material) : []; ms.forEach(function (m) { ["map", "normalMap", "roughnessMap", "emissiveMap", "alphaMap"].forEach(function (k) { var tx = m[k]; if (tx && tx.image && seen.indexOf(tx) < 0) { seen.push(tx); warmQ.push(function () { var im = tx.image; return (im && im.decode && !im.complete0) ? im.decode().then(function () { im.complete0 = 1; }, function () {}) : null; }); warmQ.push(function () { renderer.initTexture(tx); }); } }); }); });
     if (app) warmQ.push(function () { if (!visible()) { warmSize(); frame(performance.now()); lastNow = 0; } });
     else warmQ.push(function () { renderer.compile(scene, camera); });
     warmStep();
@@ -10975,14 +11218,16 @@ void main() { vec2 u = vU; float b = 0.012 + 0.030 * u.y;
     blocks = st.blocks.filter(function (b) { return b && !b.planned; });
     lastIdx = typeof st.lastAddedIndex === "number" ? st.lastAddedIndex : -1;
     while (meshes.length > blocks.length) tower.remove(meshes.pop());
+    if (FT) ftSwap(FTW());
     blocks.forEach(function (b, i) {
       var m = meshes[i];
-      if (!m) { m = new T.Mesh(cubeGeo, matFor(b.type, (i * 7 + (i / 12 | 0)) % 3, (i * 5 + (i / 12 | 0) * 3) % 4)); m.castShadow = m.receiveShadow = true; var cs = new T.Mesh(cGeo, cMat); cs.position.y = i < 12 ? -CUBE / 2 + 0.006 : -CUBE / 2 - 0.034; if (i < 12) cs.scale.setScalar(1.12);   /* 段の間の影を 0.86 に縮めると a73 の2場面で負けた。縮めない */
-      if (i < 12) { var so = new T.Mesh(bGeo, softMat); so.position.y = -CUBE / 2 + 0.005; so.scale.setScalar(1.15); so.renderOrder = 0; m.add(so); var bo = new T.Mesh(bGeo, bounceMat(b.type)); bo.position.y = -CUBE / 2 + 0.008; bo.renderOrder = 0; m.add(bo); m.userData.bo = bo; } cs.renderOrder = 1; m.add(cs); if (GEM) { cs.visible = false; m.children.forEach(function (ch) { if (ch !== cs) ch.visible = false; }); } tower.add(m); meshes[i] = m; }
-      else if (m.userData.type !== b.type) { m.material = matFor(b.type, (i * 7 + (i / 12 | 0)) % 3, (i * 5 + (i / 12 | 0) * 3) % 4); if (m.userData.bo) m.userData.bo.material = bounceMat(b.type); }
+      if (!m) { m = new T.Mesh(cubeGeo, mFor(b.type, (i * 7 + (i / 12 | 0)) % 3, (i * 5 + (i / 12 | 0) * 3) % 4, i)); m.castShadow = m.receiveShadow = true; var cs = new T.Mesh(cGeo, cMat); cs.position.y = i < 12 ? -CUBE / 2 + 0.006 : -CUBE / 2 - 0.034; if (i < 12) cs.scale.setScalar(1.12);   /* 段の間の影を 0.86 に縮めると a73 の2場面で負けた。縮めない */
+      if (i < 12) { var so = new T.Mesh(bGeo, softMat); so.position.y = -CUBE / 2 + 0.005; so.scale.setScalar(1.15); so.renderOrder = 0; m.add(so); var bo = new T.Mesh(bGeo, bounceMat(b.type)); bo.position.y = -CUBE / 2 + 0.008; bo.renderOrder = 0; m.add(bo); m.userData.bo = bo; } cs.renderOrder = 1; m.add(cs); m.userData.cs = cs; if (GEM) { cs.visible = false; m.children.forEach(function (ch) { if (ch !== cs) ch.visible = false; }); } tower.add(m); meshes[i] = m; }
+      else if (m.userData.type !== b.type) { m.material = mFor(b.type, (i * 7 + (i / 12 | 0)) % 3, (i * 5 + (i / 12 | 0) * 3) % 4, i); if (m.userData.bo) m.userData.bo.material = bounceMat(b.type); }
       m.userData.type = b.type;
       var tg = m.userData.tg; if (b.today && !tg) { tg = m.userData.tg = new T.Mesh(cubeGeo, todayM); tg.scale.setScalar(1.006); tg.renderOrder = 3; m.add(tg); } if (tg) tg.visible = !!b.today;
     });
+    if (FT) ftDress();
     if (goldLine) { goldLine.parent && goldLine.parent.remove(goldLine); goldLine = null; }
     // 最後に入れた石の白っぽい線は出さない（ソル24回目: 描画残りに見える）
     // 入れた分を、1個ずつ順に落とす（11/4 CEO「ブロックが落ちてこない」: 前は7個より多い時・素早く続けて押した時・沈む時に落ちずに出ていた）
@@ -10992,7 +11237,8 @@ void main() { vec2 u = vU; float b = 0.012 + 0.030 * u.y;
       var s0 = drop && drop.ls != null ? Math.max(now0, drop.ls + gap) : now0;   // 前に入れた分が落ちている間に押したら、その後に続けて落とす
       for (var di = from; di < blocks.length; di++) { var gi = di + dispB0; dropQ[gi] = s0 + (di - from) * gap; delete landQ[gi]; }
       if (!drop) drop = {};
-      drop.g = lastIdx + dispB0; drop.ls = s0 + (cnt - 1) * gap; drop.dusted = false;
+      var tame = FT && ftOn && cnt > 1 ? 130 : 0; dropQ[lastIdx + dispB0] += tame;   // 最後の1個だけ、ひと呼吸おいて落とす（アストラ a91）
+      drop.g = lastIdx + dispB0; drop.ls = s0 + (cnt - 1) * gap + tame; drop.dusted = false;
       if (look !== 0) goTo(0);
     }
     label(); kick();
@@ -11023,7 +11269,7 @@ void main() { vec2 u = vU; float b = 0.012 + 0.030 * u.y;
   }
   function showRoom(si) {
     var g = roomFor(si); if (!g || g === heyaG) return;
-    if (heyaG) heyaG.visible = false; heyaG = g; heyaG.visible = true; applyCeil(heyaG); shadowKey = ""; [300, 2500].forEach(function (ms) { setTimeout(function () { if (heyaG === g) { kagamiTake(); kick(); } }, ms); });
+    if (heyaG) heyaG.visible = false; heyaG = g; heyaG.visible = true; applyCeil(heyaG); shadowKey = ""; [300, 2500].forEach(function (ms) { setTimeout(function () { if (heyaG === g && !ftOn) { kagamiTake(); kick(); } }, ms); });
     var L = ROOM_LIGHT[hasRoom(si) ? STAGES[si].key : "heya"] || ROOM_LIGHT.heya; roomSunC.setHex(L[0]); roomSkyC.setHex(L[1]); roomGndC.setHex(L[2]);   // 塔に当たる光を、その部屋の明かりの色に
     freeRooms();
     kick();
@@ -11102,6 +11348,7 @@ void main() { vec2 u = vU; float b = 0.012 + 0.030 * u.y;
       goldM = kagamize(new T.MeshStandardMaterial({ userData: { kagI: 1.75, kagZ: 0.55 }, color: 0xffb638, metalness: 1.0, roughness: 0.14, normalMap: kn, normalScale: new T.Vector2(0.9, 0.9), map: ka, envMapIntensity: 0.8, emissive: 0xffb840, emissiveMap: ka, emissiveIntensity: 0.055 }));
       fillM = kagamize(new T.MeshStandardMaterial({ userData: { kagI: 1.75, kagZ: 0.55 }, color: 0xffb638, metalness: 1.0, roughness: 0.2, envMapIntensity: 0.8, emissive: 0xffb840, emissiveIntensity: 0.08 }));
     }
+    if (FT) { goldM = fillM = FT.kinM; geo = FT.kinG(S); }
     var glassM = new T.MeshBasicMaterial({ color: 0xfff1cc, transparent: true, opacity: 0.09, depthWrite: false });
     var glassE = new T.LineBasicMaterial({ color: 0xf6d27a, transparent: true, opacity: 0.38 });
     var eGeo = new T.EdgesGeometry(new T.BoxGeometry(S, S, S)), fGeo = new T.BoxGeometry(S * 0.84, 1, S * 0.84);
@@ -11112,10 +11359,11 @@ void main() { vec2 u = vU; float b = 0.012 + 0.030 * u.y;
     var ctT = (function () { var c = document.createElement("canvas"); c.width = c.height = 64; var x = c.getContext("2d"); x.shadowColor = "rgba(255,255,255,1)"; x.shadowBlur = 7; x.fillStyle = "#fff"; x.fillRect(13, 13, 38, 38); return new T.CanvasTexture(c); })();
     var ctGeo = new T.PlaneGeometry(S * 1.16, S * 1.16); ctGeo.rotateX(-Math.PI / 2);
     var ctM = new T.MeshBasicMaterial({ alphaMap: ctT, color: 0x0a0402, transparent: true, opacity: 0.50, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
+    if (FT) { kinG.position.x -= 0.52; shGeo.scale(1.45, 1, 1.45); ctGeo.scale(1.36, 1, 1.36); glassE.visible = false; shM.opacity = 0.9; ctM.opacity = 1; }   // 写真の部屋: 箱の列を左へ寄せて、字に重ならない様に・足元の影を箱の大きさに
     var solids = [], st = { cur: null, tgt: 0, si: -1, k: null };
     var glass = new T.Group(), fKin = !!(window.SORA_KINHAKO && !window.__noKagami && HEYA_KAG), fill = new T.Mesh(fKin ? geo : fGeo, fKin ? goldM : fillM), gsh = new T.Mesh(shGeo, shG);
     glass.add(new T.Mesh(geo, glassM)); glass.add(new T.LineSegments(eGeo, glassE)); glass.add(fill); gsh.position.y = -S / 2 + 0.004; glass.add(gsh); glass.children[0].renderOrder = 3; kinG.add(glass);
-    if (fKin) { glass.children[0].visible = false; gsh.material = shM; gsh.renderOrder = 1; var gct = new T.Mesh(ctGeo, ctM); gct.position.y = -S / 2 + 0.006; gct.scale.setScalar(0.92); gct.renderOrder = 2; glass.add(gct); }   /* 版129: ほかの金の箱と同じ接地の影・薄い板はやめる（箱の横に黒いたて線が出ていた） */
+    if (fKin) { glass.children[0].visible = false; gsh.material = shM; gsh.renderOrder = 1; var gct = new T.Mesh(ctGeo, ctM); gct.position.y = -S / 2 + 0.006; gct.scale.setScalar(0.92); gct.renderOrder = 2; glass.add(gct); if (FT) { gct.visible = false; gsh.material = shM.clone(); gsh.material.opacity = 0.28; } }   /* 版129: ほかの金の箱と同じ接地の影・薄い板はやめる（箱の横に黒いたて線が出ていた） */
     function solid(i) {
       var m = solids[i]; if (m) return m;
       m = solids[i] = new T.Mesh(geo, goldM); m.position.set(pos[i][0], S / 2, pos[i][1]); m.rotation.y = ((i * 37) % 11 - 5) * 0.03; m.castShadow = true;
@@ -11167,7 +11415,7 @@ void main() { vec2 u = vU; float b = 0.012 + 0.030 * u.y;
       if (glass.visible) {
         glass.position.set(pos[c][0], S / 2, pos[c][1]);
         var hgt = Math.max(0.001, f) * S * 0.92; if (fKin) { fill.scale.set(0.90, hgt / S, 0.90); } else fill.scale.y = hgt; fill.position.y = -S / 2 + 0.012 + hgt / 2; fill.visible = f > 0.004;
-        glassM.opacity = !fKin ? 0.09 : st.cur < st.tgt ? 0.07 : 0; glassE.opacity = fKin ? (st.cur < st.tgt ? 0.34 : 0) : 0.6 + 0.35 * Math.sin(now / 520); var near = st.k && (1 - f) * st.k.per * 5 <= 120 ? 1 : 0, br = 0.5 + 0.5 * Math.sin(now / (near ? 330 : 900)); halo.material.opacity = (fKin ? 0.35 : 1) * (reduced ? 0.12 : (near ? 0.2 + 0.32 * br : 0.03 + 0.04 * br) + (st.cur < st.tgt ? 0.12 + (fKin ? 0 : 0.18) : 0)); halo.scale.setScalar(S * (near ? 3.2 + 0.9 * br : 3));
+        glassM.opacity = !fKin ? 0.09 : st.cur < st.tgt ? 0.07 : 0; glassE.opacity = fKin ? (st.cur < st.tgt ? 0.34 : 0) : 0.6 + 0.35 * Math.sin(now / 520); var near = st.k && (1 - f) * st.k.per * 5 <= 120 ? 1 : 0, br = 0.5 + 0.5 * Math.sin(now / (near ? 330 : 900)); halo.material.opacity = (ftOn ? 0.13 : fKin ? 0.35 : 1) * (reduced ? 0.12 : (near ? 0.2 + 0.32 * br : 0.03 + 0.04 * br) + (st.cur < st.tgt ? 0.12 + (fKin ? 0 : 0.18) : 0)); halo.scale.setScalar(S * (near ? 3.2 + 0.9 * br : 3));
       }
       if (!reduced && c > 0) {
         if (now > glT) { glT = now + 2600 + Math.random() * 1800; glI = Math.floor(Math.random() * c); glint.userData.t0 = now; }
@@ -12653,7 +12901,7 @@ document.querySelectorAll('.kigou').forEach(function(k){
 </body>
 </html>
 
-<script>window.TRI_VER="b9984d7943";
+<script>window.TRI_VER="52f2750e27";
 // ===== 積み上げ帳アプリ: 全画面の形・音の合図・留守番係 =====
 (function () {
   var root = document.documentElement;
@@ -13117,6 +13365,7 @@ window.TW_KINPAKU = "a/d559cb5a3019da.webp";
     for (var i = 6; i >= 0; i--) { var w = new Date(t); w.setDate(w.getDate() - i); s.week.push({ d: w, v: (A[kd(w)] || []).slice() }); }
     return s;
   }
+  window.TW_KYOU = function () { var L = window.TW_LOG ? window.TW_LOG() : null; return L ? sum((L.adds || {})[L.today]) : null; };   // 今日 勉強した分数（黒板のチョークが増える・読むだけ）
   function hm(m, small) {
     var h = Math.floor(m / 60), r = m % 60;
     if (small) return h ? h + "時間" + (r ? r + "分" : "") : r + "分";
@@ -13640,7 +13889,7 @@ window.TW_KINPAKU = "a/d559cb5a3019da.webp";
     busy = true; if (window.TW_SK_HIDE) window.TW_SK_HIDE();
     cel.className = "tg-cel " + (o.cls || ""); cel.innerHTML = (o.icon || "") + '<i>' + o.top + '</i><b>' + o.big + '</b>' + (o.sub ? '<span>' + o.sub + '</span>' : "");
     void cel.offsetWidth; cel.classList.add("on");
-    if (o.conf) confetti(Math.round(o.conf * 0.6), o.colors || ["#f2c14e", "#fff1b8", "#ffffff", "#e3a63a", "#ffd98a", "#c9892a"]);   // 12/19 UI v4: 金と白だけ・数は6割（色とりどりで安っぽく見えた）
+    if (o.conf) confetti(Math.round(o.conf * 0.22), o.colors || ["#f2c14e", "#fff1b8", "#ffffff", "#e3a63a", "#ffd98a", "#c9892a"]);   // 12/19 UI v4: 金と白だけ・数は6割（色とりどりで安っぽく見えた）
     if (o.sound) o.sound();
     if (window.TW_PEEK) window.TW_PEEK(5000);
     setTimeout(function () { cel.classList.remove("on"); setTimeout(nextCel, 420); }, o.ms || 2600);
