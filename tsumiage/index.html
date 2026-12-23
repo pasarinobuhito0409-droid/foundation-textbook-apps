@@ -7543,7 +7543,7 @@ window.SORA_KINHAKO = { n: "data:image/webp;base64,UklGRvYNAABXRUJQVlA4IOoNAADQT
           "    vec3 r = normalize(vec3(v.x + (g - 0.3) * 0.05, -v.y, v.z + (f.r - f.b - 0.12) * 0.05));\n" +
           "    vec3 lo = vec3(-0.48, 0.0, -0.48), hi = vec3(2.48, max(kTop, 0.01), 3.48), a = (lo - vW) / r, b = (hi - vW) / r, n = min(a, b), m = max(a, b); float t0 = max(n.x, max(n.y, n.z)), t1 = min(m.x, min(m.y, m.z));\n" +
           "    vec3 rl = vec3(-8.0, 0.0, -7.5), rh = vec3(10.0, 5.6, 10.5), q2 = max((rh - vW) / r, (rl - vW) / r); vec3 pr = vW + r * min(q2.x, min(q2.y, q2.z)) - vec3(1.0, 2.6, 1.5);\n" +
-          "    vec3 e2 = toLin(textureCube(kC, vec3(-pr.x, pr.yz), 1.6).rgb); float le = max(e2.r, max(e2.g, e2.b)); e2 *= 1.0 + 7.0 * le * le;\n" +
+          "    vec3 e2 = toLin(textureCube(kC, vec3(-pr.x, pr.yz), 2.4).rgb); float le = max(e2.r, max(e2.g, e2.b)); e2 *= 1.0 + 2.6 * le * le;\n" +
           "    if (kTop > 0.1) { float hy = (vW + r * max(t0, 0.0)).y; int li = int(clamp(floor(hy), 0.0, 7.0)); vec3 tc = kCol[7]; for (int i = 0; i < 8; i++) if (i == li) tc = kCol[i]; float ln = smoothstep(0.0, 0.07, abs(fract(hy + 0.02) - 0.5) < 0.46 ? 1.0 : 0.0);\n" +
           "      e2 = mix(e2, tc * (0.35 + 0.65 * ln), smoothstep(-0.10, 0.22, t1 - t0) * step(0.0, t1)); }\n" +
           "    c = c * (1.0 - fr * 0.6 * kF) + e2 * fr * kF * (0.55 + 0.9 * g) * ao; }\n" +
@@ -7844,6 +7844,7 @@ window.SORA_KINHAKO = { n: "data:image/webp;base64,UklGRvYNAABXRUJQVlA4IOoNAADQT
   }
   var CUBE = 0.96, cubeGeo = (window.SORA_ISHIGATA && !window.__oldGata) ? blenderStone(window.SORA_ISHIGATA) : roundedBox(CUBE, 0.075, 6);
   cubeGeo.setAttribute("uv2", cubeGeo.attributes.uv);
+  if (!window.__oldSuki) cubeGeo.scale(1.024, 1.024, 1.024);   // 12/23 版125: 石のすき間を細く（黒い帯が太く、石が離れて見えた）
   // 12/20 a56 案A: 宝石の塔（window.__oldIshi で前の四角い石）
   var GEM = (window.makeGemKitC && !window.__oldIshi) ? window.makeGemKitC(T, {}) : null, gemCube = null, gemCubeT = 0;
   if (GEM) { cubeGeo = GEM.emerald(CUBE * (window.__gemW || 1.0), CUBE * (window.__gemH || 0.97), CUBE * (window.__gemW || 1.0), { cham: 0.24, s1: 0.13, s2: 0.11 }); cubeGeo.setAttribute("uv2", cubeGeo.attributes.uv); }
@@ -10244,7 +10245,7 @@ void sFace(vec3 ax, vec3 vd, vec3 px, vec3 py, float pen, out vec3 c, out vec3 g
     if (!sekiTx) { sekiTx = new T.TextureLoader().load(window.SORA_SEKI, function () { kick(); }); sekiTx.wrapS = sekiTx.wrapT = T.RepeatWrapping; sekiTx.anisotropy = Math.min(2, ANISO); }
     if (!veinTex31) { veinTex31 = new T.TextureLoader().load(window.SORA_KINSUJI, function () { kick(); }); veinTex31.anisotropy = ANISO; }
     veinTex31.wrapS = veinTex31.wrapT = T.RepeatWrapping;
-    var m = contactAO(hazify(new T.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.5, metalness: 0.0, clearcoat: 1.0, clearcoatRoughness: 0.03, reflectivity: 0.3, envMapIntensity: 1.0, aoMap: edgeAO, aoMapIntensity: 0.35 })));
+    var m = contactAO(hazify(new T.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.5, metalness: 0.0, clearcoat: 1.0, clearcoatRoughness: 0.03, reflectivity: 0.3, envMapIntensity: 1.0, aoMap: edgeAO, aoMapIntensity: 0.18 })));
     var ob = m.onBeforeCompile, uC = { value: new T.Color("#888") }, rot = (vr & 3) * 1.5708 + 0.13;
     m.onBeforeCompile = function (sh, r) {
       ob.call(m, sh, r);
@@ -10254,7 +10255,7 @@ void sFace(vec3 ax, vec3 vd, vec3 px, vec3 py, float pen, out vec3 c, out vec3 g
         .replace("#include <color_fragment>", `#include <color_fragment>
   {
     // 一番 向いている面と、二番目の面。角の丸みの所は、二つの面の模様をなめらかにつなぐ（12/23 版123: 角の四角い線を消した）
-    vec3 nq = vSP - clamp(vSP, vec3(-0.395), vec3(0.395)); sNr = dot(nq, nq) > 1e-6 ? normalize(nq) : vSN;   // 丸みの向きを場所から計算する（角ばった3枚の面取りを、なめらかな丸みに見せる）
+    vec3 nq = vSP - clamp(vSP, vec3(-0.4045), vec3(0.4045)); sNr = dot(nq, nq) > 1e-6 ? normalize(nq) : vSN;   // 丸みの向きを場所から計算する（角ばった3枚の面取りを、なめらかな丸みに見せる）
     vec3 an = abs(sNr), vd = normalize(vSE), px = dFdx(vSP), py = dFdy(vSP);
     vec3 a1 = an.x > an.y && an.x > an.z ? vec3(1.0, 0.0, 0.0) : an.y > an.z ? vec3(0.0, 1.0, 0.0) : vec3(0.0, 0.0, 1.0);
     vec3 am = an * (1.0 - a1); vec3 a2 = am.x > am.y && am.x > am.z ? vec3(1.0, 0.0, 0.0) : am.y > am.z ? vec3(0.0, 1.0, 0.0) : vec3(0.0, 0.0, 1.0);
@@ -10266,11 +10267,11 @@ void sFace(vec3 ax, vec3 vd, vec3 px, vec3 py, float pen, out vec3 c, out vec3 g
     float hm = clamp(dot(c1, vec3(0.6)), 0.0, 1.0);
     diffuseColor.rgb = mix(c1, mix(vec3(0.74, 0.34, 0.045), vec3(1.0, 0.64, 0.17), 0.35 + 0.65 * hm), sGold);
   }`)
-        .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\n  roughnessFactor = mix(roughnessFactor, 0.24, sGold);")
-        .replace("#include <metalnessmap_fragment>", "#include <metalnessmap_fragment>\n  metalnessFactor = sGold * 0.86;")
+        .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\n  roughnessFactor = mix(roughnessFactor, 0.33, sGold);")
+        .replace("#include <metalnessmap_fragment>", "#include <metalnessmap_fragment>\n  metalnessFactor = sGold * 0.94;")
         .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n  totalEmissiveRadiance += (vec3(1.0, 0.58, 0.14) * 0.12 + vec3(1.0, 0.76, 0.34) * 0.50 * max(sLit, 0.0)) * sGold; diffuseColor.rgb *= 1.0 - 0.45 * max(-sLit, 0.0);")
         .replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\n  normal = normalize(normal + normalMatrix2(sNr - normalize(vSN) - sGrad)); geometryNormal = normalize(geometryNormal + normalMatrix2(sNr - normalize(vSN)));")
-        .replace("#include <lights_physical_fragment>", "#include <lights_physical_fragment>\n  material.clearcoat *= 1.0 - 0.75 * sGold;")
+        .replace("#include <lights_physical_fragment>", "#include <lights_physical_fragment>\n  material.clearcoat *= 1.0 - 0.96 * sGold;")
         .replace("void main() {", "uniform mat3 sNM;\nvec3 normalMatrix2(vec3 v) { return (viewMatrix * vec4(v, 0.0)).xyz; }\nvoid main() {")
         .replace("uniform mat3 sNM;\n", "");
     };
@@ -10315,14 +10316,14 @@ vec3 kagami(vec3 n, vec3 v, float bias) {   // n と v はカメラから見た�
     m.onBeforeCompile = function (sh) {
       ob(sh);
       sh.vertexShader = "varying float vLY;\nvarying float vNY;\n" + sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n  vLY = position.y; vNY = normal.y;");
-      sh.fragmentShader = "varying float vLY;\nvarying float vNY;\n" + sh.fragmentShader.replace("#include <map_fragment>", "#ifdef USE_MAP\n  vec4 texelColor = texture2D(map, vUv); vec4 tAvg = texture2D(map, vUv, 9.0);\n  texelColor = mapTexelToLinear(mix(tAvg, texelColor, 0.6));\n  diffuseColor *= texelColor;\n#endif").replace("#include <fog_fragment>", "gl_FragColor.rgb *= mix(0.74, 1.0, smoothstep(-0.48, -0.445, vLY)) * mix(0.86, 1.0, smoothstep(-0.48, -0.2, vLY));   /* 12/20 a64 ②: 石の下の黒い帯を、接する所だけの細い影に */\n" +
+      sh.fragmentShader = "varying float vLY;\nvarying float vNY;\n" + sh.fragmentShader.replace("#include <map_fragment>", "#ifdef USE_MAP\n  vec4 texelColor = texture2D(map, vUv); vec4 tAvg = texture2D(map, vUv, 9.0);\n  texelColor = mapTexelToLinear(mix(tAvg, texelColor, 0.6));\n  diffuseColor *= texelColor;\n#endif").replace("#include <fog_fragment>", "gl_FragColor.rgb *= mix(0.80, 1.0, smoothstep(-0.49, -0.462, vLY)) * mix(0.92, 1.0, smoothstep(-0.49, -0.2, vLY));   /* 12/20 a64 ②: 石の下の黒い帯を、接する所だけの細い影に */\n" +
         (ROOM_H ? "  float cb = smoothstep(" + (ROOM_H - 0.85).toFixed(2) + ", " + (ROOM_H - 0.4).toFixed(2) + ", vWY) * (1.0 - smoothstep(" + (ROOM_H - 0.05).toFixed(2) + ", " + (ROOM_H + 0.3).toFixed(2) + ", vWY));\n  gl_FragColor.rgb *= 1.0 - 0.6 * cb * (1.0 - 0.8 * step(0.5, vNY));\n" : "") +   // 天井と屋上の板を通る所は、板の影で暗い（食い込まず通っている事が分かる）
         "#include <fog_fragment>");
     };
     return m;
   }
   // 石と石のすき間の影（塔の芯に暗い箱）
-  var core = new T.Mesh(new T.BoxGeometry(2.7, 1, 3.7), hazify(new T.MeshStandardMaterial({ color: 0x15100c, roughness: 1 })));
+  var core = new T.Mesh(new T.BoxGeometry(2.8, 1, 3.8), hazify(new T.MeshStandardMaterial({ color: 0x33200f, roughness: 1 })));
   core.position.set(1, 0.5, 1.5); tower.add(core); if (GEM) { core.material = new T.MeshStandardMaterial({ color: 0xc8963a, metalness: 1.0, roughness: 0.32, envMapIntensity: 1.2 }); core.scale.x = 0.92; core.scale.z = 0.94; }
   // 遠くの塔（近くの 40 階より下）: 積んだ石の色を1枚の絵にして、長い柱に貼る。下ほど霧と遠さで細く消える
   var farCv = [0, 1, 2, 3].map(function () { var c = document.createElement("canvas"); c.width = 16; c.height = 8; return c; });
@@ -10488,9 +10489,9 @@ vec3 kagami(vec3 n, vec3 v, float bias) {   // n と v はカメラから見た�
     for (i = 0; i < 7; i++) quad(c.clone().addScaledVector(X, (i / 6 - 0.5) * WX), Y, WY, i * 1.7 + 0.3, d, L);
     for (i = 0; i < 6; i++) quad(c.clone().addScaledVector(Y, (i / 5 - 0.5) * WY), X, WX, i * 2.3 + 7.1, d, L); });
     var g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new T.Float32BufferAttribute(uv, 2)); g.setAttribute("sd", new T.Float32BufferAttribute(sd, 1)); g.setIndex(idx);
-    var m = new T.ShaderMaterial({ uniforms: { k: { value: 0.40 }, tm: { value: 0 } }, transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending, toneMapped: false,
+    var m = new T.ShaderMaterial({ uniforms: { k: { value: 0.22 }, tm: { value: 0 } }, transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending, toneMapped: false,
       vertexShader: "attribute float sd; varying vec2 vU; varying float vS; varying float vY; varying float vD; void main(){ vU = uv; vS = sd; vec4 w = modelMatrix * vec4(position, 1.0); vY = w.y; vD = distance(w.xyz, cameraPosition); gl_Position = projectionMatrix * viewMatrix * w; }",
-      fragmentShader: "uniform float k; uniform float tm; varying vec2 vU; varying float vS; varying float vY; varying float vD; void main(){ float e = smoothstep(0.0, 0.16, vU.x) * smoothstep(1.0, 0.84, vU.x); float st = 0.55 + 0.30 * sin(vU.x * 21.0 + vS * 3.1 + tm * 0.11) + 0.22 * sin(vU.x * 47.0 - vS * 5.3 - tm * 0.17); float f = (0.12 + 0.88 * smoothstep(0.02, 0.30, vU.y)) * pow(1.0 - vU.y, 1.1) * smoothstep(0.0, 0.5, vY) * smoothstep(7.0, 12.0, vD); gl_FragColor = vec4(vec3(1.0, 0.66, 0.34) * k * e * max(st, 0.0) * f, 1.0); }" });
+      fragmentShader: "uniform float k; uniform float tm; varying vec2 vU; varying float vS; varying float vY; varying float vD; void main(){ float ew = 0.14 + 0.34 * vU.y; float e = smoothstep(0.0, ew, vU.x) * smoothstep(1.0, 1.0 - ew, vU.x); float st = 0.55 + 0.30 * sin(vU.x * 21.0 + vS * 3.1 + tm * 0.11) + 0.22 * sin(vU.x * 47.0 - vS * 5.3 - tm * 0.17); st = mix(st, 0.62, 0.15 + 0.75 * vU.y); float f = (0.12 + 0.88 * smoothstep(0.02, 0.30, vU.y)) * pow(1.0 - vU.y, 1.1) * smoothstep(0.0, 0.5, vY) * smoothstep(7.0, 12.0, vD); gl_FragColor = vec4(vec3(1.0, 0.66, 0.34) * k * e * max(st, 0.0) * f, 1.0); }" });
     hikariM = new T.Mesh(g, m); hikariM.frustumCulled = false; hikariM.renderOrder = 5; heyaG.updateMatrixWorld(true); hikariM.applyMatrix4(heyaG.matrixWorld.clone().invert()); heyaG.add(hikariM); window.SORA3D_HIKARI = m;
   }
   function resize() {
@@ -12570,7 +12571,7 @@ document.querySelectorAll('.kigou').forEach(function(k){
 </body>
 </html>
 
-<script>window.TRI_VER="51a1e393f6";
+<script>window.TRI_VER="d8e51b0b1d";
 // ===== 積み上げ帳アプリ: 全画面の形・音の合図・留守番係 =====
 (function () {
   var root = document.documentElement;
