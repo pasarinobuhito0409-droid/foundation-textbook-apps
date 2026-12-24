@@ -1498,6 +1498,11 @@ body.app.tw-zen .sora-meter .sm-now,body.app.tw-hud-big .sora-meter .sm-now{poin
 .tk-c div{min-width:0;background:rgba(14,18,26,.76);color:#fff;border-radius:10px;padding:5px 2px 6px;text-align:center;line-height:1.25}
 .tk-c b{display:block;font-size:13px;font-weight:800;overflow-wrap:anywhere}.tk-c i{font-style:normal;margin-right:3px;font-size:11px}.tk-c span{display:block;font-size:12px;font-weight:700}.tk-c u{text-decoration:none;white-space:nowrap}
 
+/* 版144 石に さわると、その日の 記録が出る */
+.ishi{position:absolute;z-index:6;width:max-content;max-width:300px;white-space:nowrap;box-sizing:border-box;padding:9px 12px 10px 34px;border-radius:12px;background:rgba(14,18,26,.93);color:#fff;pointer-events:none;opacity:0;transform:translateY(8px);transition:opacity .18s,transform .22s;box-shadow:0 0 0 1px rgba(255,214,130,.55),0 8px 22px rgba(0,0,0,.45);line-height:1.35}
+body.ishi-on .tg-shiki{opacity:0!important;transition:opacity .15s}
+.ishi.on{opacity:1;transform:none}.ishi i{position:absolute;left:12px;top:15px;width:14px;height:14px;border-radius:3px;box-shadow:0 0 0 1.5px rgba(255,255,255,.75)}.ishi b{display:block;font-size:16px;color:#ffe3a0}.ishi span{display:block;font-size:19px;font-weight:800}.ishi u{display:block;text-decoration:none;font-size:13px;color:#dfe5f0}
+
 </style>
 </head>
 <body class="app">
@@ -11639,7 +11644,7 @@ void main() { vec2 u = vU; float b = 0.012 + 0.030 * u.y;
       for (var j = 0; j <= Math.min(c, KIN_N - 1) && !hit; j++) { var p = scrOf(j); if (p.z < 1 && Math.hypot(p.x - x, p.y - y) < 30) hit = true; }
       if (!hit) return;
       var k = kinOf(fullN), lm = k.left * 5, lt = lm >= 60 ? Math.floor(lm / 60) + "時間" + (lm % 60 ? (lm % 60) + "分" : "") : lm + "分";
-      window.TW_TOAST("金の箱 <b>" + k.n + "</b>個<br>次の1個まで あと" + lt, 2600);
+      window.TW_TOAST("金の箱 <b>" + k.n + "</b>個<br>次の1個まで あと" + lt, 2600); return true;
     };
   })();
   function take(st) {
@@ -11714,7 +11719,24 @@ void main() { vec2 u = vU; float b = 0.012 + 0.030 * u.y;
     var tn = performance.now(), dtm = Math.max(8, tn - drag.lt); lookV = lookV * 0.5 + 0.5 * ((e.clientY - drag.ly) * 0.03) / (dtm / 1000); drag.ly = e.clientY; drag.lt = tn;
     var no = drag.o - (e.clientX - drag.x) * 0.008; orbitV = (no - orbit) * 6; orbit = no;
   });
-  function up(e) { if (drag && kinTap && e && e.type === "pointerup" && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 8 && performance.now() - drag.t < 450) { var cr = cv.getBoundingClientRect(); kinTap(e.clientX - cr.left, e.clientY - cr.top); } if (drag && performance.now() - drag.lt > 90) lookV = 0; drag = null; }
+  // 石に さわると、その石を 積んだ日・種類・その日の時間が出て、同じ日の石が光る（版144）
+  var isG = null, isM = null, isE = null, isT = 0, isRc = new T.Raycaster(), isV = new T.Vector2();
+  function ishiTap(x, y) {
+    if (!W || drop || zen || preview >= 0 || !tower.visible) { if (isE) { isE.classList.remove("on"); document.body.classList.remove("ishi-on"); }; return false; }
+    isV.set(x / W * 2 - 1, 1 - y / H * 2); isRc.setFromCamera(isV, camera); var h = isRc.intersectObjects(meshes, false)[0]; if (isG) { while (isG.children.length) isG.remove(isG.children[0]); } if (isE) { isE.classList.remove("on"); document.body.classList.remove("ishi-on"); }; isT = 0;
+    var i = h ? meshes.indexOf(h.object) : -1, b = blocks[i]; if (!b || !b.date) { kick(); return false; }
+    if (!isG) { isG = new T.Group(); tower.add(isG); isM = new T.MeshBasicMaterial({ color: 0xffc861, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false }); isE = document.createElement("div"); isE.className = "ishi"; isE.setAttribute("aria-live", "polite"); (cv.parentNode || document.body).appendChild(isE); }
+    blocks.forEach(function (q, j) { if (q.date === b.date && q.type === b.type) { var o = new T.Mesh(cubeGeo, isM); o.position.copy(meshes[j].position); o.scale.setScalar(1.012); o.renderOrder = 4; isG.add(o); } });
+    var K = window.TOU_KINDS || [], ki = K.map(function (q) { return q.key; }).indexOf(b.type), mi = (b.day || [])[ki] || 0, D = new Date(b.date), tm = function (m) { var a = Math.floor(m / 60), c = m % 60; return (a ? a + "時間" : "") + (c || !a ? c + "分" : ""); };
+    var n0 = 0; if (lastFull) lastFull.blocks.some(function (q) { if (q && !q.planned) { if (q.date === b.date) return true; n0++; } return false; });
+    isE.innerHTML = "<i></i><b></b><span></span><u></u>"; isE.children[0].style.background = kindCol(b.type); isE.children[1].textContent = b.today ? "今日" : (D.getMonth() + 1) + "月" + D.getDate() + "日"; isE.children[2].textContent = (b.kind || "") + " " + tm(mi); isE.children[3].textContent = n0 ? "その前までに " + tm(n0 * 5) : "はじめの 日";
+    var p = new T.Vector3(0, CUBE / 2, 0).applyMatrix4(h.object.matrixWorld).project(camera), sx = (p.x * 0.5 + 0.5) * W, sy = (-p.y * 0.5 + 0.5) * H, bw = isE.offsetWidth || 220, bh = isE.offsetHeight || 84; meshes.forEach(function (m) { var q = new T.Vector3(0, CUBE / 2, -CUBE / 2).applyMatrix4(m.matrixWorld).project(camera); if (Math.abs(q.x) < 1) sy = Math.min(sy, (-q.y * 0.5 + 0.5) * H); }); isE.style.left = Math.max(8, Math.min(W - bw - 8, sx - bw / 2)) + "px"; isE.style.top = Math.max(150, sy - bh - 14) + "px"; isE.classList.add("on"); document.body.classList.add("ishi-on");
+    if (FT && ftOn && FT.pulse) FT.pulse(h.object.getWorldPosition(new T.Vector3()), performance.now());
+    if (window.TW_TONE) { window.TW_TONE(523, 0, 0.5, 0.05, "sine", 523); window.TW_TONE(784, 0.09, 0.6, 0.04, "sine", 784); }
+    var t0 = isT = performance.now(), a = 0, tp = t0; (function ani() { if (isT !== t0) return; var tq = performance.now(); a += Math.min(0.1, (tq - tp) / 1000); tp = tq; isM.opacity = a < 4.2 ? Math.min(1, a / 0.18) * (0.20 + 0.10 * Math.sin(a * 5.2)) * Math.min(1, (4.2 - a) / 0.6) : 0; kick(); if (a < 4.2) requestAnimationFrame(ani); else { isE.classList.remove("on"); document.body.classList.remove("ishi-on"); while (isG.children.length) isG.remove(isG.children[0]); isT = 0; } })();
+    return true;
+  }
+  function up(e) { if (drag && kinTap && e && e.type === "pointerup" && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 8 && performance.now() - drag.t < 450) { var cr = cv.getBoundingClientRect(); if (!kinTap(e.clientX - cr.left, e.clientY - cr.top)) ishiTap(e.clientX - cr.left, e.clientY - cr.top); } if (drag && performance.now() - drag.lt > 90) lookV = 0; drag = null; }
   cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
   cv.style.touchAction = "none";
   window.addEventListener("resize", resize);
@@ -13111,7 +13133,7 @@ document.querySelectorAll('.kigou').forEach(function(k){
 </body>
 </html>
 
-<script>window.TRI_VER="b151358c71";
+<script>window.TRI_VER="bb70bbccde";
 // ===== 積み上げ帳アプリ: 全画面の形・音の合図・留守番係 =====
 (function () {
   var root = document.documentElement;
