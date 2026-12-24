@@ -1562,6 +1562,15 @@ body.app.tw-ak .tg-hud,body.app.tw-ak .tg-kz,body.app.tw-ak .tg-tabs,body.app.tw
 body.app.tw-ak .app-min,body.app.tw-ak #modosu,body.app.tw-ak .plus.plus4{opacity:.38!important;transition:opacity .5s}
 .tl-ak{margin-top:8px}
 
+/* 版151: 石を 手に 取る */
+body.app.te-on.te-on.te-on .sora-meter,body.app.te-on.te-on.te-on .sora-card,body.app.te-on.te-on.te-on .sora-zen-btn,body.app.te-on.te-on.te-on .app-min,body.app.te-on.te-on.te-on #modosu,body.app.te-on.te-on.te-on .tg-hud{opacity:0!important;pointer-events:none!important;transition:opacity .28s!important}
+.ishi.te{pointer-events:auto;text-align:center;min-width:240px;max-width:330px;padding:10px 54px 12px;background:rgba(12,14,20,.62);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transform:translate(-50%,14px);transition:opacity .15s,transform .2s;box-shadow:0 0 0 1px rgba(255,214,130,.42),0 14px 34px rgba(0,0,0,.45)}
+.ishi.te.on{transform:translate(-50%,0);transition:opacity .32s .30s,transform .42s .30s cubic-bezier(.2,.8,.3,1)}.ishi.te em{display:block;margin:5px -40px 0;padding-top:5px;border-top:1px solid rgba(255,220,150,.22);font-style:normal;font-size:12.5px;color:#cfd6e2}
+.ishi.te i{position:static;display:inline-block;margin:0 7px 0 0;vertical-align:-2px}.ishi.te b{display:inline-block;font-size:15px}.ishi.te span{font-size:24px;line-height:1.35}.ishi.te u{font-size:13px;color:#e8e2d2}
+.te-n{position:absolute;top:50%;width:48px;height:48px;margin-top:-24px;padding:0;border:0;border-radius:50%;background:none;-webkit-tap-highlight-color:transparent}
+.te-n::before{content:"";position:absolute;left:50%;top:50%;width:13px;height:13px;margin:-7px 0 0 -4px;border-left:3px solid #ffdc8c;border-bottom:3px solid #ffdc8c;border-radius:1px;transform:rotate(45deg)}
+.te-t::before{margin-left:-10px;transform:rotate(-135deg)}.te-m{left:4px}.te-t{right:4px}.te-n:active{background:rgba(255,220,140,.18)}
+
 </style>
 </head>
 <body class="app">
@@ -7382,7 +7391,7 @@ window.FOTO3D = function (T, renderer, F, kick, onReady) {
     "uniform vec4 pu[4]; uniform vec2 dk; uniform vec4 akR;",
     "vec3 wn(vec2 p, vec2 c, float R, float s){ vec2 d = (p - c) / R; float l = " + (F.ma ? "max(abs(d.x), abs(d.y) * 1.5)" : "length(d)") + "; if (l > 1.0) return vec3(0.0); vec2 u = vec2(" + (F.ma ? "0.5527 - s * d.x * 0.2140, 1.0 - ((322.0 - d.y * 212.0)" : "0.5879 - s * d.x * 0.2246, 1.0 - ((333.0 - d.y * 230.0)") + " * bv.x / 1536.0 + bv.y)); return pow(texture2D(Bg, u).rgb, vec3(1.8)) * smoothstep(1.0, 0.90, l); }",   // 丸い窓の夕日を、そのまま石に映す
     "vec3 heya(vec3 P, vec3 r){ vec3 c = vec3(0.0);",
-    " if (r.z < 0.0) { float t = (wz - P.z) / r.z; vec3 q = (iv * vec4(P + r * t, 1.0)).xyz; if (q.z < 0.0) { vec2 u = vec2(q.x / -q.z * " + (f * 1.5).toFixed(5) + ", q.y / -q.z * " + f.toFixed(5) + " + " + (-P9).toFixed(5) + ") * 0.5 + 0.5; float m = smoothstep(1.35, 1.0, max(abs(u.x - 0.5), abs(u.y - 0.5)) * 2.0); float v = 1.0 - clamp(u.y, 0.0, 1.0); c += pow(texture2D(Bg, vec2(clamp(u.x, 0.0, 1.0), 1.0 - (v * bv.x + bv.y))).rgb, vec3(2.2)) * m * 1.5 * dk.y;" + (F.ma ? " if (akR.x > 0.002) { vec2 a = vec2(u.x * 1024.0, v * 1536.0 + " + L.toFixed(1) + "); float t = 2.0 * fract((a.x - 318.0) / 128.5) - 1.0, y1 = (a.y - 682.0 - 36.0 * (1.0 - t * t)) / 13.0; float o = smoothstep(300.0, 330.0, a.x) * smoothstep(850.0, 820.0, a.x), q = 0.25 + 1.5 * pow(0.5 + 0.5 * cos(6.2832 * a.x / akR.z), 4.0); c += vec3(1.0, 0.66, 0.34) * o * q * akR.x * exp(-y1 * y1) * 2.6; }" : "") + " } }",
+    " if (r.z < 0.0) { float t = (wz - P.z) / r.z; vec3 q = (iv * vec4(P + r * t, 1.0)).xyz; if (q.z < 0.0) { vec2 u = vec2(q.x / -q.z * " + (f * 1.5).toFixed(5) + ", q.y / -q.z * " + f.toFixed(5) + " + " + (-P9).toFixed(5) + ") * 0.5 + 0.5; float m = smoothstep(1.35, 1.0, max(abs(u.x - 0.5), abs(u.y - 0.5)) * 2.0); float v = 1.0 - clamp(u.y, 0.0, 1.0); c += pow(texture2D(Bg, vec2(clamp(u.x, 0.0, 1.0), 1.0 - (v * bv.x + bv.y))).rgb, vec3(2.2)) * m * (P.y > 0.0 && r.y > 0.0 ? 1.12 : 1.5) * dk.y;" + (F.ma ? " if (akR.x > 0.002) { vec2 a = vec2(u.x * 1024.0, v * 1536.0 + " + L.toFixed(1) + "); float t = 2.0 * fract((a.x - 318.0) / 128.5) - 1.0, y1 = (a.y - 682.0 - 36.0 * (1.0 - t * t)) / 13.0; float o = smoothstep(300.0, 330.0, a.x) * smoothstep(850.0, 820.0, a.x), q = 0.25 + 1.5 * pow(0.5 + 0.5 * cos(6.2832 * a.x / akR.z), 4.0); c += vec3(1.0, 0.66, 0.34) * o * q * akR.x * exp(-y1 * y1) * 2.6; }" : "") + " } }",
     " if (r.z > 0.0) { float t = (15.0 - P.z) / r.z; vec3 q = P + r * t; vec2 gq = (q.xy - wq) / vec2(2.6, 1.7); c += " + v3(JL.g) + " * 0.45 * exp(-dot(gq, gq)) + " + (1.7 * JL.w).toFixed(3) + " * wn(q.xy, wq, 0.76, 1.0); c += " + v3(JL.up) + " * smoothstep(-3.0, 6.0, q.y); }",
     " if (r.x < 0.0) { float t = (-13.0 - P.x) / r.x; vec3 q = P + r * t; c += " + (4.0 * JL.w).toFixed(3) + " * wn(q.zy, vec2(7.0, 4.4), 1.5, -1.0); }",
     " return c; }"].join("\n");
@@ -7395,8 +7404,9 @@ window.FOTO3D = function (T, renderer, F, kick, onReady) {
         .replace("#include <map_fragment>", "#include <map_fragment>\n" + (tint ? "if (tK.x > 0.0) { float gd = texture2D(metalnessMap, vUv).b; float lm = dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15)) / tK.y; vec3 tc = tC * clamp(0.18 + 0.82 * pow(lm, 0.75), 0.0, 3.2); tc = mix(tc, vec3(1.0), clamp((lm - 3.0) * 0.12, 0.0, 0.5)); diffuseColor.rgb = mix(diffuseColor.rgb, tc, tK.x * (1.0 - gd)); }" : ""))
         .replace("gl_FragColor = vec4( outgoingLight, diffuseColor.a );", [
           "vec3 fe = hh - abs(vL); float fk = min(max(fe.x, fe.y), min(max(fe.y, fe.z), max(fe.x, fe.z))); float fao = mix(0.30, 1.0, smoothstep(0.0, 0.075, fk)); fao *= mix(0.80, 1.0, smoothstep(0.0, 1.6, vO.y)); outgoingLight *= fao * dk.x;",
-          "{ vec3 V = normalize((cameraPosition - ho) * hs + vec3(0.0, 0.0, 1.4265) - vO), N = inverseTransformDirection(normalize(mix(geometryNormal, normal, " + nm.toFixed(3) + ")), viewMatrix); float nv = clamp(dot(N, V), 0.0, 1.0); outgoingLight += heya(vO, reflect(-V, N)) * (0.045 + 0.955 * pow(1.0 - nv, 5.0)) * " + kk.toFixed(3) + " * mix(0.5, 1.0, fao); }",
+          "{ vec3 V = normalize((cameraPosition - ho) * hs + vec3(0.0, 0.0, 1.4265) - vO), N = inverseTransformDirection(normalize(mix(geometryNormal, normal, " + nm.toFixed(3) + ")), viewMatrix); float nv = clamp(dot(N, V), 0.0, 1.0); float fr = (0.045 + 0.955 * pow(1.0 - nv, 5.0)) * " + kk.toFixed(3) + " * mix(0.5, 1.0, fao); vec3 rf = heya(vO, reflect(-V, N)); outgoingLight = outgoingLight * (1.0 - min(0.8, fr * " + (tint ? "0.9" : "0.0") + ")) + rf * fr" + (tint ? "" : " * vec3(1.10, 0.72, 0.28)") + "; }",
           tint ? "{ float gm = texture2D(metalnessMap, vUv).b; vec3 lit = vec3(0.0); for (int i = 0; i < 4; i++) { float ag = pu[i].w; if (ag < 2.6) { float dd = distance(vO, pu[i].xyz), wv = (dd - ag * 2.3) / 0.42; float e = exp(-wv * wv) * exp(-ag * 0.55) + 0.55 * exp(-ag * 1.9) * exp(-dd * 1.1); lit = max(lit, e * (gm * vec3(3.4, 1.95, 0.55) + diffuseColor.rgb * (1.0 - gm) * vec3(1.05, 0.90, 0.78))); } } outgoingLight += lit; }" : "",
+          "{ float pk = max(outgoingLight.r, max(outgoingLight.g, outgoingLight.b)); if (pk > 0.46) { float q = 0.46 + 0.42 * (1.0 - exp(-(pk - 0.46) / 0.42)); outgoingLight = mix(outgoingLight * (q / pk), min(outgoingLight, vec3(q)), " + (tint ? "0.26" : "0.05") + "); } }",
           "gl_FragColor = vec4( outgoingLight, diffuseColor.a );"].join("\n"));
     };
     m.customProgramCacheKey = function () { return "ft" + JK + kk + "," + nm + "," + (tint ? 1 : 0); };
@@ -7429,9 +7439,67 @@ window.FOTO3D = function (T, renderer, F, kick, onReady) {
   window.SORA_FT = out;
   out.mat = function (key, color, i) {
     var v = vOf(key, color, i), id = key + v, m = mats[id];
-    if (!m) { m = mats[id] = wrap(new T.MeshPhysicalMaterial({ metalness: 1, roughness: 1, clearcoat: 1, clearcoatRoughness: 0.12, normalScale: new T.Vector2(0.9, 0.9), envMapIntensity: 1 }), half, 1, 0.07, true); m.userData.v = v; }
+    if (!m) { m = mats[id] = wrap(new T.MeshPhysicalMaterial({ metalness: 1, roughness: 1, clearcoat: 0.45, clearcoatRoughness: 0.10, normalScale: new T.Vector2(1.0, 1.0), envMapIntensity: 1 }), half, 1, 0.07, true); m.userData.v = v; }
     if (m.userData.color !== color) { m.userData.color = color; var b = base(key, color), s = setOf(b.b + v); m.map = s.c; m.metalnessMap = m.roughnessMap = s.m; m.normalMap = s.n; m.userData.ft.tK.value.set(b.tint, (F.lum || {})[b.b + v] || LUM[b.b]); m.userData.ft.tC.value.set(color).convertSRGBToLinear().multiplyScalar(0.62); m.needsUpdate = true; }
     return m;
+  };
+  // 版151 手に 取った石: 角で 模様が つながり、窓や 灯りが くっきり 映る（塔に 有る時と 手の中で、同じ石の 絵を 使う）
+  var TEM = [], TEn = 0, TET = { value: null }, TEI = null;
+  function teEnv() {   // 映り込みに 使う、小さく ぼかした 部屋の 写真
+    var im = bg.image; if (!im || !im.width || TEI === im) return; TEI = im; var q = im.width / 1024, k = document.createElement("canvas"), j = document.createElement("canvas"); j.width = 512; j.height = 768; k.width = 256; k.height = 384; j.getContext("2d").drawImage(im, 0, L * q, 1024 * q, 1536 * q, 0, 0, 512, 768); k.getContext("2d").drawImage(j, 0, 0, 256, 384);
+    if (TET.value) TET.value.dispose(); var t = new T.CanvasTexture(k); t.minFilter = T.LinearMipmapLinearFilter; t.magFilter = T.LinearFilter; t.generateMipmaps = true; TET.value = t;
+  }
+  out.teKizamu = function (M, a) {   // a: [年, 月.日, 何を どれだけ]。赤 = 字・緑 = 字の まわりの 影
+    var U = M.userData.te, k = U.kv || (U.kv = document.createElement("canvas")), x, m1 = '"Shippori Mincho","Times New Roman","Hiragino Mincho ProN","Yu Mincho",serif', g1 = '"M PLUS 1","Hiragino Sans","Yu Gothic",sans-serif'; k.width = k.height = 1024; x = k.getContext("2d"); x.fillStyle = "#000"; x.fillRect(0, 0, 1024, 1024); x.fillStyle = "#fff"; x.textAlign = "center"; x.textBaseline = "alphabetic"; x.globalCompositeOperation = "lighter"; x.shadowOffsetX = 4000;
+    [["#0f0", 44], ["#0f0", 26], ["#f00", 5]].forEach(function (c) { x.shadowColor = c[0]; x.shadowBlur = c[1]; [[a[0], 700, 92, m1, 590, 560], [a[1], 700, 268, m1, 806, 800], [a[2], 800, 92, g1, 926, 800]].forEach(function (q) { if (!q[0]) return; var z = q[2], f = function () { x.font = q[1] + " " + z + "px " + q[3]; }; f(); var w = x.measureText(q[0]).width; if (w > q[5]) { z = Math.floor(z * q[5] / w); f(); } x.fillText(q[0], 512 - 4000, q[4]); }); });
+    if (U.tk.value) U.tk.value.dispose(); var t = new T.CanvasTexture(k); t.minFilter = T.LinearMipmapLinearFilter; t.anisotropy = 4; U.tk.value = t;
+  };
+  out.teMat = function (m0, i) {
+    teEnv(); TEn = 1 - TEn; var M = TEM[TEn];
+    if (!M) {
+      M = TEM[TEn] = wrap(new T.MeshPhysicalMaterial({ metalness: 1, roughness: 1, clearcoat: 0.45, clearcoatRoughness: 0.10, normalScale: new T.Vector2(1.0, 1.0), envMapIntensity: 1 }), half, 1, 0.07, true);
+      var U = M.userData.te = { hk: { value: 0 }, tk: { value: null }, rf: { value: [0, 1, 2, 3, 4, 5].map(function () { return new T.Vector2(); }) } }, b0 = M.onBeforeCompile;
+      M.onBeforeCompile = function (s) {
+        b0(s); s.uniforms.hk = U.hk; s.uniforms.rf = U.rf; s.uniforms.teT = TET; s.uniforms.teK = U.tk;
+        s.vertexShader = s.vertexShader.replace("varying vec3 vL;", "varying vec3 vL; varying vec3 vNo;").replace("vL = position;", "vL = position; vNo = normal;");
+        s.fragmentShader = s.fragmentShader.replace("void main() {", [
+          "varying vec3 vNo; uniform float hk; uniform vec2 rf[6]; uniform mat3 normalMatrix; uniform sampler2D teT; vec3 tW; vec2 qA; vec2 qB; vec2 qC; uniform sampler2D teK;",
+          "vec4 t3(sampler2D s) { return texture2D(s, qA) * tW.x + texture2D(s, qB) * tW.y + texture2D(s, qC) * tW.z; }",
+          // 見る人の 後ろの 部屋: 同じ 部屋の 写真を 裏返して 使う。窓と 灯りは、写真より ずっと まぶしい
+          "vec3 teB(vec3 r) { vec2 u = vec2(0.5 - atan(r.x, r.z + 0.0001) * 0.302, 0.47 + asin(clamp(r.y, -1.0, 1.0)) * 0.36); vec3 c = pow(texture2D(teT, clamp(u, 0.01, 0.99)).rgb, vec3(2.2)); float l = max(c.r, max(c.g, c.b)); c *= 1.25 + 7.0 * smoothstep(0.22, 0.80, l); c = mix(c, vec3(0.060, 0.036, 0.028), smoothstep(0.02, -0.34, r.y));",
+          // 見る人の 左上に、格子の 窓が 1つ。石を 回すと、窓の 光が 面を すべる
+          " float z = dot(r, vec3(-0.5343, 0.4399, 0.7217)); vec2 w = vec2(dot(r, vec3(0.8037, 0.0, 0.5950)), dot(r, vec3(0.2618, 0.8980, -0.3536))) / max(0.05, z), aa = min(vec2(0.5), fwidth(w)) + 0.012; w = abs(w); vec2 k = smoothstep(vec2(0.30, 0.40) + aa, vec2(0.30, 0.40) - aa, w) * (1.0 - smoothstep(0.016 + aa, 0.016 - aa, vec2(w.x, abs(w.y - 0.13))) * 0.9); return (c + vec3(1.0, 0.93, 0.82) * 5.5 * (z > 0.0 ? k.x * k.y : 0.0)) * dk.y; }",
+          "vec3 teE(vec3 P, vec3 r) { vec3 e = mix(min(heya(P, r) * 0.8, vec3(1.1)), teB(r), smoothstep(-0.25, 0.10, r.z)); float a = smoothstep(0.74, 0.96, dot(r, vec3(-0.850, -0.330, -0.410))) * smoothstep(-0.50, -0.35, r.y), b = smoothstep(0.76, 0.97, dot(r, vec3(0.990, -0.100, 0.100))) * smoothstep(-0.27, -0.13, r.y); return e + (vec3(1.0, 0.86, 0.66) * 2.6 * a + vec3(0.88, 0.94, 1.0) * 2.0 * b) * dk.y; }",
+          "void main() {",
+          " { vec3 n0 = normalize(vNo); tW = pow(abs(n0), vec3(7.0)); tW /= (tW.x + tW.y + tW.z); vec3 q = vL / (hh * 2.0) + 0.5;",
+          "  qA = 0.02 + 0.96 * abs(vec2(n0.x > 0.0 ? 1.0 - q.z : q.z, q.y) - (n0.x > 0.0 ? rf[0] : rf[1]));",
+          "  qB = 0.02 + 0.96 * abs(vec2(q.x, n0.y > 0.0 ? 1.0 - q.z : q.z) - (n0.y > 0.0 ? rf[2] : rf[3]));",
+          "  qC = 0.02 + 0.96 * abs(vec2(n0.z > 0.0 ? q.x : 1.0 - q.x, q.y) - (n0.z > 0.0 ? rf[4] : rf[5])); }",
+          " vec4 teMm = t3(metalnessMap); float kM = 0.0, kH = 0.0; vec2 kG = vec2(0.0);",
+          // 手前の 面に、その日の 日付が 金で ほって ある（手に 近づくと 浮かぶ）
+          " { vec3 n0 = normalize(vNo); if (n0.z > 0.0 && hk > 0.4) { vec2 k = vL.xy / (hh.xy * 2.0) + 0.5; float w = smoothstep(0.55, 0.98, tW.z) * smoothstep(0.55, 1.0, hk); vec2 kt = texture2D(teK, k).rg; kM = smoothstep(0.36, 0.60, kt.r) * w; kH = smoothstep(0.04, 0.46, kt.g) * w * (1.0 - kM); kG = vec2(texture2D(teK, k + vec2(0.004, 0.0)).r - texture2D(teK, k - vec2(0.004, 0.0)).r, texture2D(teK, k + vec2(0.0, 0.004)).r - texture2D(teK, k - vec2(0.0, 0.004)).r) * w; } }",
+          " teMm.b = max(teMm.b * (1.0 - 0.92 * kH), kM); teMm.g = mix(teMm.g, 0.24, kM);"].join("\n"))
+          .replace("#include <map_fragment>", "diffuseColor *= mapTexelToLinear(t3(map)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.93, 0.62, 0.22), kM); diffuseColor.rgb = mix(diffuseColor.rgb, mapTexelToLinear(texture2D(map, qC, 5.0)).rgb * 0.42, kH);")
+          .split("texture2D(metalnessMap, vUv)").join("teMm")
+          .replace("#include <roughnessmap_fragment>", "float roughnessFactor = roughness * teMm.g;").replace("#include <metalnessmap_fragment>", "float metalnessFactor = metalness * teMm.b;")
+          .replace("#include <normal_fragment_maps>", [
+            "{ vec3 n0 = normalize(vNo); vec2 a = texture2D(normalMap, qA).xy * 2.0 - 1.0, b = texture2D(normalMap, qB).xy * 2.0 - 1.0, c = texture2D(normalMap, qC).xy * 2.0 - 1.0;",
+            " a *= 1.0 - 2.0 * (n0.x > 0.0 ? rf[0] : rf[1]); b *= 1.0 - 2.0 * (n0.y > 0.0 ? rf[2] : rf[3]); c *= 1.0 - 2.0 * (n0.z > 0.0 ? rf[4] : rf[5]);",
+            " vec3 d = tW.x * vec3(0.0, a.y, n0.x > 0.0 ? -a.x : a.x) + tW.y * vec3(b.x, 0.0, n0.y > 0.0 ? -b.y : b.y) + tW.z * vec3(n0.z > 0.0 ? c.x : -c.x, c.y, 0.0) + vec3(kG * 1.5, 0.0);",
+            " normal = normalize(normalMatrix * normalize(n0 + d * normalScale.x)); }"].join("\n"))
+          .replace("float fr = (0.045 + 0.955 * pow(1.0 - nv, 5.0))", "float fr = (1.0 - hk) * (0.045 + mix(0.955, 0.30, smoothstep(0.0, 0.20, hk)) * pow(1.0 - nv, 5.0))")
+          .replace("outgoingLight *= fao * dk.x;", "fao = mix(fao, 1.0, hk) * (1.0 - 0.55 * min(1.0, length(kG) * 1.4) * (1.0 - kM * 0.4)); outgoingLight *= fao * dk.x;")
+          .replace("{ float pk = max(outgoingLight.r", [
+            "if (hk > 0.0) { vec3 V = normalize((cameraPosition - ho) * hs + vec3(0.0, 0.0, 1.4265) - vO), N = inverseTransformDirection(normalize(mix(geometryNormal, normal, 0.16)), viewMatrix); float nv = clamp(dot(N, V), 0.0, 1.0), fr = 0.075 + 0.60 * pow(1.0 - nv, 5.0);",
+            " vec3 e = teE(vO, reflect(-V, N)); outgoingLight *= mix(1.0, 0.66 + 0.62 * max(0.0, dot(N, vec3(-0.402, 0.804, 0.438))), hk);",
+            " outgoingLight = mix(outgoingLight, outgoingLight * (1.0 - fr) + e * fr + teMm.b * e * vec3(0.95, 0.60, 0.20) * 0.55, hk); }",
+            "{ float pk = max(outgoingLight.r"].join("\n"));
+      };
+      M.customProgramCacheKey = function () { return "ftTe" + JK; };
+    }
+    var u = M.userData, f0 = m0.userData.ft, r = (i * 7 + (i / 12 | 0) * 3) % 4, nw = !M.map; M.map = m0.map; M.metalnessMap = M.roughnessMap = m0.metalnessMap; M.normalMap = m0.normalMap; u.ft.tK.value.copy(f0.tK.value); u.ft.tC.value.copy(f0.tC.value); u.te.hk.value = 0;
+    for (var k = 0; k < 6; k++) { var t = (r + k * 3) % 4; u.te.rf.value[k].set(t === 1 || t === 3 ? 1 : 0, t >= 2 ? 1 : 0); }
+    if (nw) M.needsUpdate = true; return M;
   };
   out.geo = function (i) { return geos[(i * 7 + (i / 12 | 0) * 3) % 4]; };
   var brass = wrap(new T.MeshPhysicalMaterial({ color: 0x86662e, metalness: 1, roughness: 0.36, envMapIntensity: 1.5 }), [9, 9, 9], 0.45, 0, false), bandX = rbox(2.975, 0.022, 0.07, 0.010, 6, 0), bandZ = rbox(0.07, 0.022, 3.975, 0.010, 6, 0);
@@ -11367,6 +11435,7 @@ void main() { vec2 u = vU; float b = 0.012 + 0.030 * u.y;
   function frame(now) {
     if (lastNow && now - lastNow < 200 && !window.__prLock && !ay) { prQ.n++; prQ.s += now - lastNow; if (prQ.n >= 90) { var av = prQ.s / prQ.n; if (POST && POST.ok && av > 24 && prMax <= 1.5) { POST.ok = false; renderer.setSize(W, H); } var nx0 = av > 40 ? 1.5 : av > 22 ? Math.max(1.5, prMax - 0.5) : prMax; if (nx0 < prMax) { prMax = nx0; prQ.lock = true; renderer.setPixelRatio(prMax); resize(); } else if (!prQ.lock && av < 17.6 && prMax < prTop && ++prQ.ok >= 3) { prQ.ok = 0; prMax = Math.min(prTop, prMax + 0.5); renderer.setPixelRatio(prMax); resize(); } else if (av >= 17.6) prQ.ok = 0; prQ.n = prQ.s = 0; } }   // 1コマ 22ms を超える時は 0.5 ずつ下げる（滑らかさが先）
     var dt = lastNow ? Math.min(0.05, (now - lastNow) / 1000) : 0.016; lastNow = now;
+    if (te && !te.live && teMotsu(now, dt)) return;   // 版151: 石を 手に 持っている 間は、石だけを 描く
     if (GEM) GEM.update(dt, now / 1000);
     if (ay) ayStep(now, dt);
     var n = blocks.length, floors = Math.floor(n / 12), part = n % 12, topLv = floors + (part ? 1 : 0);
@@ -11604,10 +11673,10 @@ void main() { vec2 u = vU; float b = 0.012 + 0.030 * u.y;
       FT.shade(fT, sk2, dq); FT.tick(now); if (FT.chalk && (now - (FT._cq || 0) > 400 || FT._con)) { FT._cq = now; var ky = window.TW_KYOU ? window.TW_KYOU() : null; FT._con = FT.chalk(ky == null ? 999 : ky, now); } if (FT.sodatsu && (now - (FT._sq || 0) > (ay ? 30 : 250) || FT._son) && !(drop && !ay)) { FT._sq = now; FT._son = FT.sodatsu((ay ? ay.n || 0 : fullN) / 12, now, !!ay); } akStep(now); OBI.forEach(function (b) { b.visible = false; }); core.visible = far.visible = false; ghost.visible = false; if (TSU) TSU.g.visible = false;
     }
     var pr0 = POST && POST.ok && !ftOn; if (pr0) POST.begin();
-    renderer.render(ftOn ? FT.scene : scene, camera);
+    if (te) teMae(); renderer.render(ftOn ? FT.scene : scene, camera); if (te) teAto(now, dt);
     if (pr0) POST.end(0.24); if (hikariM) hikariM.material.uniforms.tm.value = now / 1000;
     if (!roomReady && roomPend <= 0) {   // 部屋の絵が全部そろって1枚描けた＝開いた。ここから、外の絵を後ろで少しずつ読む
-      roomReady = performance.now(); window.TW_ROOM_READY = roomReady; hikariMake(); if (GEM) { var gemEnvUp = function () { try { if (!gemCube) { gemCube = { rt: new T.WebGLCubeRenderTarget(128, { encoding: T.sRGBEncoding }) }; gemCube.cam = new T.CubeCamera(0.1, 200, gemCube.rt); scene.add(gemCube.cam); } gemCube.cam.position.set(1, 2.5, 4.5); var tv = tower.visible; tower.visible = false; gemCube.cam.update(renderer, scene); tower.visible = tv; GEM.setEnv(gemCube.rt.texture); kick(); } catch (e) { console.error("gemEnv", e); } }; setTimeout(gemEnvUp, 50); setTimeout(gemEnvUp, 2500); }
+      roomReady = performance.now(); window.TW_ROOM_READY = roomReady; hikariMake(); setTimeout(teAtatame, 4500); if (GEM) { var gemEnvUp = function () { try { if (!gemCube) { gemCube = { rt: new T.WebGLCubeRenderTarget(128, { encoding: T.sRGBEncoding }) }; gemCube.cam = new T.CubeCamera(0.1, 200, gemCube.rt); scene.add(gemCube.cam); } gemCube.cam.position.set(1, 2.5, 4.5); var tv = tower.visible; tower.visible = false; gemCube.cam.update(renderer, scene); tower.visible = tv; GEM.setEnv(gemCube.rt.texture); kick(); } catch (e) { console.error("gemEnv", e); } }; setTimeout(gemEnvUp, 50); setTimeout(gemEnvUp, 2500); }
       try { window.dispatchEvent(new Event("tw-room-ready")); } catch (e) {}
       outerT = setTimeout(trickleOuter, 3000);
       posterAt = roomReady + 2600;
@@ -11714,6 +11783,7 @@ void main() { vec2 u = vU; float b = 0.012 + 0.030 * u.y;
   function loop() {
     raf = 0; if (!visible()) return;
     var now = performance.now();
+    if (te && (zen || (window.TAKASA && window.TAKASA.on))) teOwari();
     if (window.TAKASA && window.TAKASA.on) { kick(); return; }   // 町と高さを比べている間は、後ろの部屋を描かない
     if (zen) { zenFrame(now); lastDraw = now; kick(); return; }   // 全部の高さを見ている間は、その絵だけを描く
     // 指・移動・落ちる時は毎コマ。景色を見ているだけの時は 30コマ/秒にして電池と熱を減らす（10/29 CEO「重い」）
@@ -11965,6 +12035,7 @@ void main() { vec2 u = vU; float b = 0.012 + 0.030 * u.y;
     };
   })();
   function take(st) {
+    if (te) teOwari();
     if (ay) ayClose();   // 映像の間に記録が変わったら、今の塔へ戻してから入れる
     if (!STG || !st || !st.blocks) return takeShown(st);
     lastFull = st;
@@ -12030,8 +12101,9 @@ void main() { vec2 u = vU; float b = 0.012 + 0.030 * u.y;
   if (window.touState) take(window.touState);
 
   // 指: 上下で塔を上り下り、左右で塔のまわりを回る
-  cv.addEventListener("pointerdown", function (e) { if (akE) akOwari(performance.now()); travel = null; lookV = 0; if (e.isPrimary !== false && akDown(e)) { drag = null; if (cv.setPointerCapture) cv.setPointerCapture(e.pointerId); kick(); return; } drag = { x: e.clientX, y: e.clientY, l: look, o: orbit, t: performance.now(), ly: e.clientY, lt: performance.now() }; if (cv.setPointerCapture) cv.setPointerCapture(e.pointerId); kick(); });
+  cv.addEventListener("pointerdown", function (e) { if (te) { drag = null; if (e.isPrimary !== false && te.st !== "out") { te.dr = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: performance.now(), lt: performance.now() }; te.vx = te.vy = 0; if (cv.setPointerCapture) cv.setPointerCapture(e.pointerId); } kick(); return; } if (akE) akOwari(performance.now()); travel = null; lookV = 0; if (e.isPrimary !== false && akDown(e)) { drag = null; if (cv.setPointerCapture) cv.setPointerCapture(e.pointerId); kick(); return; } drag = { x: e.clientX, y: e.clientY, l: look, o: orbit, t: performance.now(), ly: e.clientY, lt: performance.now() }; if (cv.setPointerCapture) cv.setPointerCapture(e.pointerId); kick(); });
   cv.addEventListener("pointermove", function (e) {
+    if (te) { var tr = te.dr; if (tr && e.isPrimary !== false) { var tw = performance.now(), tx = (e.clientX - tr.x) * 0.0115, ty = (e.clientY - tr.y) * 0.0115, tb = Math.max(8, tw - tr.lt) / 1000; teMawasu(tx, ty); te.vx = te.vx * 0.4 + 0.6 * tx / tb; te.vy = te.vy * 0.4 + 0.6 * ty / tb; tr.x = e.clientX; tr.y = e.clientY; tr.lt = tw; } return; }
     if (akS && !rPin) { akMove(e); return; } if (!drag || (zen && zen.pinch) || rPin) return;   // つまむ間は回さない
     look = Math.max(-camTop - 0.5, Math.min(0, drag.l + (e.clientY - drag.y) * 0.03));
     var tn = performance.now(), dtm = Math.max(8, tn - drag.lt); lookV = lookV * 0.5 + 0.5 * ((e.clientY - drag.ly) * 0.03) / (dtm / 1000); drag.ly = e.clientY; drag.lt = tn;
@@ -12039,21 +12111,135 @@ void main() { vec2 u = vU; float b = 0.012 + 0.030 * u.y;
   });
   // 石に さわると、その石を 積んだ日・種類・その日の時間が出て、同じ日の石が光る（版144）
   var isG = null, isM = null, isE = null, isT = 0, isRc = new T.Raycaster(), isV = new T.Vector2();
+  function teKumi(i) {   // 見えている 石を、日と 種類で まとめる（古い順）
+    var g = [], a = {}, c = -1; blocks.forEach(function (b, j) { if (!b || !b.date || !meshes[j]) return; var k = +new Date(b.date) + "|" + b.type; if (!a[k]) g.push(a[k] = []); a[k].push(j); }); g.forEach(function (q, j) { if (q.indexOf(i) >= 0) c = j; }); return { g: g, c: c };
+  }
+  function ishiFuda(i) {   // 札の 中身: 日・種類・その日の 時間
+    var b = blocks[i], K = window.TOU_KINDS || [], ki = K.map(function (q) { return q.key; }).indexOf(b.type), mi = (b.day || [])[ki] || 0, D = new Date(b.date), tm = function (m) { var a = Math.floor(m / 60), c = m % 60; return (a ? a + "時間" : "") + (c || !a ? c + "分" : ""); };
+    var n0 = 0; if (lastFull) lastFull.blocks.some(function (q) { if (q && !q.planned) { if (q.date === b.date) return true; n0++; } return false; });
+    isE.innerHTML = "<i></i><b></b><span></span><u></u>"; isE.children[0].style.background = kindCol(b.type); isE.children[1].textContent = b.today ? "今日" : (D.getMonth() + 1) + "月" + D.getDate() + "日"; isE.children[2].textContent = (b.kind || "") + " " + tm(mi); isE.children[3].textContent = n0 ? "その前までに " + tm(n0 * 5) : "はじめの 日";
+    if (ftOn && !reduced) { var q = teKumi(i), n = Math.round(mi / 5); isE.children[1].textContent += "・石 " + n + "こ"; isE.insertAdjacentHTML("beforeend", '<button type="button" class="te-n te-m" aria-label="前の 日の 石"' + (q.c > 0 ? "" : " hidden") + '></button><button type="button" class="te-n te-t" aria-label="次の 日の 石"' + (q.c < q.g.length - 1 ? "" : " hidden") + "></button>"); var c = 9; try { c = +localStorage.getItem("tw-te") || 0; if (c < 3) localStorage.setItem("tw-te", c + 1); } catch (e) {} if (c < 3) isE.insertAdjacentHTML("beforeend", "<em>指で 回せます・外を 押すと もどります</em>"); }
+  }
+  document.addEventListener("click", function (e) { var t = e.target.closest && e.target.closest(".te-n"); if (t && te) { e.preventDefault(); teTonari(t.classList.contains("te-t") ? 1 : -1); } }, false);
   function ishiTap(x, y) {
     if (!W || drop || ay || zen || preview >= 0 || !tower.visible) { if (isE) { isE.classList.remove("on"); document.body.classList.remove("ishi-on"); }; return false; }
     isV.set(x / W * 2 - 1, 1 - y / H * 2); isRc.setFromCamera(isV, camera); var h = isRc.intersectObjects(meshes, false)[0]; if (isG) { while (isG.children.length) isG.remove(isG.children[0]); } if (isE) { isE.classList.remove("on"); document.body.classList.remove("ishi-on"); }; isT = 0;
     var i = h ? meshes.indexOf(h.object) : -1, b = blocks[i]; if (!b || !b.date) { kick(); return false; }
     if (!isG) { isG = new T.Group(); tower.add(isG); isM = new T.MeshBasicMaterial({ color: 0xffc861, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false }); isE = document.createElement("div"); isE.className = "ishi"; isE.setAttribute("aria-live", "polite"); (cv.parentNode || document.body).appendChild(isE); }
     blocks.forEach(function (q, j) { if (q.date === b.date && q.type === b.type) { var o = new T.Mesh(cubeGeo, isM); o.position.copy(meshes[j].position); o.scale.setScalar(1.012); o.renderOrder = 4; isG.add(o); } });
-    var K = window.TOU_KINDS || [], ki = K.map(function (q) { return q.key; }).indexOf(b.type), mi = (b.day || [])[ki] || 0, D = new Date(b.date), tm = function (m) { var a = Math.floor(m / 60), c = m % 60; return (a ? a + "時間" : "") + (c || !a ? c + "分" : ""); };
-    var n0 = 0; if (lastFull) lastFull.blocks.some(function (q) { if (q && !q.planned) { if (q.date === b.date) return true; n0++; } return false; });
-    isE.innerHTML = "<i></i><b></b><span></span><u></u>"; isE.children[0].style.background = kindCol(b.type); isE.children[1].textContent = b.today ? "今日" : (D.getMonth() + 1) + "月" + D.getDate() + "日"; isE.children[2].textContent = (b.kind || "") + " " + tm(mi); isE.children[3].textContent = n0 ? "その前までに " + tm(n0 * 5) : "はじめの 日";
+    if (ftOn && !reduced) { var fn = h.face ? h.face.normal.clone().round() : new T.Vector3(0, 0, 1); ishiFuda(i); if (teDasu(i, fn)) { teFuda(true); return true; } } else ishiFuda(i);
     var p = new T.Vector3(0, CUBE / 2, 0).applyMatrix4(h.object.matrixWorld).project(camera), sx = (p.x * 0.5 + 0.5) * W, sy = (-p.y * 0.5 + 0.5) * H, bw = isE.offsetWidth || 220, bh = isE.offsetHeight || 84; meshes.forEach(function (m) { var q = new T.Vector3(0, CUBE / 2, -CUBE / 2).applyMatrix4(m.matrixWorld).project(camera); if (Math.abs(q.x) < 1) sy = Math.min(sy, (-q.y * 0.5 + 0.5) * H); }); isE.style.left = Math.max(8, Math.min(W - bw - 8, sx - bw / 2)) + "px"; isE.style.top = Math.max(150, sy - bh - 14) + "px"; isE.classList.add("on"); document.body.classList.add("ishi-on");
     if (FT && ftOn && FT.pulse) FT.pulse(h.object.getWorldPosition(new T.Vector3()), performance.now());
     if (window.TW_TONE) { window.TW_TONE(523, 0, 0.5, 0.05, "sine", 523); window.TW_TONE(784, 0.09, 0.6, 0.04, "sine", 784); }
     var t0 = isT = performance.now(), a = 0, tp = t0; (function ani() { if (isT !== t0) return; var tq = performance.now(); a += Math.min(0.1, (tq - tp) / 1000); tp = tq; isM.opacity = a < 4.2 ? Math.min(1, a / 0.18) * (0.20 + 0.10 * Math.sin(a * 5.2)) * Math.min(1, (4.2 - a) / 0.6) : 0; kick(); if (a < 4.2) requestAnimationFrame(ani); else { isE.classList.remove("on"); document.body.classList.remove("ishi-on"); while (isG.children.length) isG.remove(isG.children[0]); isT = 0; } })();
     return true;
   }
+  // ===== 版151 石を 手に 取る: さわった石が 塔から 抜け出て、手の中で 回せる。うしろは レンズの様に ぼける =====
+  var te = null, teP = null, TE_SV = new T.Vector3(), TE_X = new T.Vector3(1, 0, 0), TE_Y = new T.Vector3(0, 1, 0), TE_R = 0.019;
+  function teGa() {   // うしろを ぼかす計算（はじめて 手に取った時に 1回だけ 作る）
+    if (teP) return teP;
+    var vs = "varying vec2 vU; void main(){ vU = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }", tg = { minFilter: T.LinearFilter, magFilter: T.LinearFilter, format: T.RGBAFormat, depthBuffer: false, stencilBuffer: false };
+    var sc = new T.Scene(), q = new T.Mesh(new T.PlaneGeometry(2, 2), null); q.frustumCulled = false; sc.add(q);
+    var M = function (u, fs) { return new T.ShaderMaterial({ uniforms: u, vertexShader: vs, fragmentShader: "varying vec2 vU; uniform sampler2D t;\n" + fs, depthTest: false, depthWrite: false }); };
+    teP = { w: 0, h: 0, sc: sc, q: q, oc: new T.OrthographicCamera(-1, 1, 1, -1, 0, 1), a: new T.WebGLRenderTarget(4, 4, tg), b: new T.WebGLRenderTarget(4, 4, tg),
+      m1: M({ t: { value: null }, p: { value: new T.Vector2() } }, "uniform vec2 p; void main(){ gl_FragColor = vec4((texture2D(t, vU + p * vec2(-1.0, -1.0)).rgb + texture2D(t, vU + p * vec2(1.0, -1.0)).rgb + texture2D(t, vU + p * vec2(-1.0, 1.0)).rgb + texture2D(t, vU + p).rgb) * 0.25, 1.0); }"),
+      // 丸い しぼりの形に 点を ならべて集める。まぶしい所ほど 強く残るので、窓や電球が 丸い光の玉になる（本物の レンズと同じ）
+      m2: M({ t: { value: null }, r: { value: new T.Vector2() } }, "uniform vec2 r; void main(){ vec3 s = vec3(0.0); for (int i = 0; i < 56; i++) { float f = float(i) + 0.5, a = f * 2.3999632, q = sqrt(f / 56.0); vec3 c = pow(texture2D(t, vU + vec2(cos(a), sin(a)) * q * r).rgb, vec3(2.2)); s += c / (1.05 - max(c.r, max(c.g, c.b))); } s /= 56.0; s *= 1.05 / (1.0 + max(s.r, max(s.g, s.b))); gl_FragColor = vec4(pow(s, vec3(1.0 / 2.2)), 1.0); }"),
+      m3: M({ t: { value: null }, r: { value: new T.Vector2() } }, "uniform vec2 r; void main(){ vec3 s = texture2D(t, vU).rgb * 2.0; for (int i = 0; i < 8; i++) { float a = float(i) * 0.7853982 + 0.3; s += texture2D(t, vU + vec2(cos(a), sin(a)) * r).rgb; } gl_FragColor = vec4(s / 10.0, 1.0); }"),
+      m4: M({ t: { value: null }, b: { value: null }, k: { value: 0 }, d: { value: 0 }, c: { value: new T.Vector3(0.5, 0.6, 1.8) } }, "uniform sampler2D b; uniform float k; uniform float d; uniform vec3 c; void main(){ vec3 o = mix(texture2D(t, vU).rgb, texture2D(b, vU).rgb, k); float l = length((vU - c.xy) * vec2(1.0, c.z)); o *= 1.0 - d * (0.16 + 0.46 * smoothstep(0.12, 0.95, l)); gl_FragColor = vec4(o, 1.0); }") };
+    return teP;
+  }
+  function teUtsusu() {   // いま 描いた 部屋を、1枚の 写真に する
+    var P = teGa(), s = renderer.getDrawingBufferSize(new T.Vector2()), w = Math.floor(s.x), h = Math.floor(s.y);
+    if (P.w !== w || P.h !== h) { P.w = w; P.h = h; if (P.tx) P.tx.dispose(); P.tx = new T.DataTexture(null, w, h, T.RGBFormat); P.tx.minFilter = P.tx.magFilter = T.LinearFilter; P.tx.generateMipmaps = false; var w4 = Math.max(8, Math.round(w / 4)), h4 = Math.max(8, Math.round(h / 4)); P.a.setSize(w4, h4); P.b.setSize(w4, h4); }
+    if (P.ok) return renderer.copyFramebufferToTexture(new T.Vector2(0, 0), P.tx); var gl = renderer.getContext(); for (var q = 0; q < 9 && gl.getError(); q++); renderer.copyFramebufferToTexture(new T.Vector2(0, 0), P.tx); P.ok = 1; P.ng = gl.getError() ? 1 : 0;
+  }
+  function teBokasu(k) {   // k: 0 = くっきり・1 = いちばん ぼける
+    var P = teP, R = H * TE_R * k, ac = renderer.autoClear, tm = renderer.toneMapping; renderer.autoClear = true; renderer.toneMapping = T.NoToneMapping;
+    var pass = function (m, to) { P.q.material = m; renderer.setRenderTarget(to); renderer.render(P.sc, P.oc); };
+    P.m1.uniforms.t.value = P.tx; P.m1.uniforms.p.value.set(1 / P.w, 1 / P.h); pass(P.m1, P.a);
+    P.m2.uniforms.t.value = P.a.texture; P.m2.uniforms.r.value.set(R / W, R / H); pass(P.m2, P.b);
+    P.m3.uniforms.t.value = P.b.texture; P.m3.uniforms.r.value.set(R * 0.17 / W, R * 0.17 / H); pass(P.m3, P.a);
+    renderer.setRenderTarget(null); renderer.autoClear = ac; renderer.toneMapping = tm;
+  }
+  function teUshiro(k) {   // ぼけた うしろを、画面に 置く（奥行きの 印は 残す）
+    var P = teP, ac = renderer.autoClear, tm = renderer.toneMapping, u = P.m4.uniforms; renderer.autoClear = false; renderer.toneMapping = T.NoToneMapping;
+    u.t.value = P.tx; u.b.value = P.a.texture; u.k.value = Math.max(0, Math.min(1, (H * TE_R * k * renderer.getPixelRatio() - 1) / 7)); u.d.value = k; u.c.value.set(0.5, 1 - te.cy, H / W); P.q.material = P.m4; renderer.render(P.sc, P.oc);
+    renderer.autoClear = ac; renderer.toneMapping = tm;
+  }
+  function teIshi() {   // 石だけを、部屋の 後から 描く（部屋の 奥行きの 印を 使うので、となりの石に ちゃんと隠れる）
+    var ac = renderer.autoClear, ms = camera.layers.mask; renderer.autoClear = false; camera.layers.set(5); renderer.render(FT.scene, camera); camera.layers.mask = ms; renderer.autoClear = ac;
+  }
+  function teSize() { return Math.min(W * 0.46, H * 0.225); }
+  function teTe(o) {   // 手の 中の 場所（画面の 真ん中の 少し上）
+    var e = camera.projectionMatrix.elements, D = 0.985 * e[0] * W / 2 / teSize(), f = camera.getWorldDirection(new T.Vector3());
+    TE_SV.set(0, 1 - te.cy * 2, 0.5).unproject(camera).sub(camera.position); return o.copy(camera.position).addScaledVector(TE_SV, D / TE_SV.dot(f));
+  }
+  function teSm(x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }
+  function teKo(i, nm) {   // 塔の i番目の 石の 写しを、同じ 場所に 作る（本物は 隠す）
+    var m = meshes[i], c = new T.Mesh(m.geometry, FT.teMat(m.material, i + dispB0)), p = m.getWorldPosition(new T.Vector3()); c.layers.set(5); c.frustumCulled = false; FT.scene.add(c);
+    var b = blocks[i] || {}, d = b.date ? new Date(b.date) : new Date(), K = (window.TOU_KINDS || []).map(function (q) { return q.key; }).indexOf(b.type), mi = (b.day || [])[K] || 0; FT.teKizamu(c.material, [d.getFullYear() + "", (d.getMonth() + 1) + "." + d.getDate(), mi ? (b.kind || "") + " " + (mi >= 60 ? Math.floor(mi / 60) + "時間" : "") + (mi % 60 ? mi % 60 + "分" : "") : ""]);
+    return { i: i, m: c, n: nm, p0: p, u: 0, r: new T.Quaternion().setFromAxisAngle(TE_X, 0.40).multiply(new T.Quaternion().setFromAxisAngle(TE_Y, -0.66)) };
+  }
+  function teOto(k) {
+    var N = window.TW_NOISE, O = window.TW_TONE;
+    if (k === "nuku" && N) { N(0, 0.22, 0.09, 700); N(0.11, 0.18, 0.05, 2400); }
+    if (k === "motsu" && O) { O(523, 0, 0.6, 0.05, "sine", 523); O(784, 0.08, 0.8, 0.045, "sine", 784); O(1047, 0.17, 1.0, 0.03, "sine", 1047); }
+    if (k === "oku") { if (N) N(0, 0.06, 0.20, 1200); if (O) O(196, 0, 0.09, 0.12, "triangle", 120); }
+    if (k === "sawaru" && O) { O(784, 0, 0.5, 0.04, "sine", 784); O(1175, 0.07, 0.7, 0.03, "sine", 1175); }
+  }
+  function teDasu(i, nm) {   // 抜き出す。nm: 抜ける 向き
+    if (!FT || !ftOn || reduced || !meshes[i]) return false;
+    teGa(); teHikari();
+    te = { s: teKo(i, nm), o: null, st: "in", k: 0, live: true, W: W, H: H, ro: FT.now, cy: H < 720 ? 0.345 : 0.35, vx: 0, vy: 0, t: performance.now() };
+    document.body.classList.add("te-on"); teOto("nuku"); kick(); return true;
+  }
+  var teWm = 0;
+  function teAtatame() {
+    if (teWm || !FT || !ftOn || reduced) return; if (te || drop || ay || zen || !meshes[0] || performance.now() - lastPtr < 1500) return setTimeout(teAtatame, 1200); teWm = 1;
+    try { teGa(); teHikari(); var P = teP, w = new T.WebGLRenderTarget(8, 8); w.texture.encoding = T.sRGBEncoding; P.tx = P.tx || null; var a = teKo(0, TE_Y), b = teKo(0, TE_Y), ms = camera.layers.mask; renderer.setRenderTarget(w); camera.layers.set(5); renderer.render(FT.scene, camera); camera.layers.mask = ms; [P.m1, P.m2, P.m3, P.m4].forEach(function (m) { P.q.material = m; renderer.render(P.sc, P.oc); }); renderer.setRenderTarget(null); FT.scene.remove(a.m); FT.scene.remove(b.m); w.dispose(); kick(); } catch (e) { console.error("te", e); }
+  }
+  function teHikari() { if (!FT._teL) { FT._teL = 1; FT.scene.traverse(function (o) { if (o.isLight) o.layers.enable(5); }); } }
+  function teModosu() { if (!te || te.st === "out") return; te.st = "out"; te.live = true; te.dr = null; document.body.classList.remove("te-on"); teFuda(false); kick(); }
+  function teOwari() {
+    if (!te) return; [te.s, te.o].forEach(function (s) { if (!s) return; FT.scene.remove(s.m); if (meshes[s.i]) meshes[s.i].visible = true; }); te = null; document.body.classList.remove("te-on"); teFuda(false); kick();
+  }
+  function teFuda(on) { if (!isE) return; if (!on) { if (isE.classList.contains("te")) { isE.classList.remove("on"); document.body.classList.remove("ishi-on"); } return; } var t = te.cy * H + teSize() * 0.86 + 12; isE.style.left = "50%"; isE.style.top = Math.round(t) + "px"; isE.className = "ishi te on"; document.body.classList.add("ishi-on"); }
+  function teOk() { return te && ftOn && !drop && !ay && !zen && preview < 0 && tower.visible && meshes[te.s.i] && te.W === W && te.H === H && te.ro === FT.now; }
+  function teMichi(s, u, now) {   // 塔の 穴から 手まで: はじめは まっすぐ抜けて、それから 手へ
+    var v = 1 - u, a = s.p0, h = teTe(new T.Vector3()), bx = a.x + s.n.x * 1.75, by = a.y + s.n.y * 1.75, bz = a.z + s.n.z * 1.75, cx = h.x + (bx - h.x) * 0.30, cy = h.y + (by - h.y) * 0.30 + 0.35, cz = h.z + (bz - h.z) * 0.30;
+    var A = v * v * v, B = 3 * v * v * u, C = 3 * v * u * u, D = u * u * u; s.m.position.set(A * a.x + B * bx + C * cx + D * h.x, A * a.y + B * by + C * cy + D * h.y, A * a.z + B * bz + C * cz + D * h.z);
+    s.m.quaternion.set(0, 0, 0, 1).slerp(camera.quaternion.clone().multiply(s.r), teSm((u - 0.22) / 0.78)); s.m.material.userData.te.hk.value = teSm((u - 0.04) / 0.42);
+  }
+  function teMawasu(dx, dy) { te.s.r.premultiply(new T.Quaternion().setFromAxisAngle(TE_Y, dx)).premultiply(new T.Quaternion().setFromAxisAngle(TE_X, dy)).normalize(); }
+  function teUgoku(now, dt) {   // 石の 場所と 向き
+    var o = te, s = o.s; s.u = Math.max(0, Math.min(1, s.u + dt / (o.st === "out" ? -0.72 : 0.92)));
+    if (!o.dr) { var f = Math.pow(0.12, dt); o.vx *= f; o.vy *= f; if (Math.abs(o.vx) + Math.abs(o.vy) > 0.001) teMawasu(o.vx * dt, o.vy * dt); if (o.st !== "out" && now - o.t > 1600) s.r.multiply(new T.Quaternion().setFromAxisAngle(TE_Y, 0.22 * dt * Math.min(1, (now - o.t - 1600) / 900))); }
+    teMichi(s, o.st === "out" ? teSm(s.u) : 1 - Math.pow(1 - teSm(Math.pow(s.u, 0.86)), 1.25), now); if (o.t0) s.m.position.y += Math.sin((now - o.t0) / 1250) * 0.022 * Math.min(1, s.u * 4 - 3 > 0 ? s.u * 4 - 3 : 0);
+    if (o.o) { var q = o.o; q.u = Math.max(0, q.u - dt / 0.62); teMichi(q, teSm(q.u), now); if (q.u <= 0) { FT.scene.remove(q.m); o.o = null; teOto("oku"); } }
+    var k = o.st === "out" ? teSm((s.u - 0.18) / 0.62) : teSm((s.u - 0.24) / 0.70); o.k = o.st === "in" ? Math.max(o.k, k) : k;
+  }
+  function teMae() { if (!teOk()) return teOwari(); meshes[te.s.i].visible = false; if (te.o && meshes[te.o.i]) meshes[te.o.i].visible = false; }   // 塔には 穴が あく
+  function teAto(now, dt) {   // 部屋を 描いた すぐ後に 呼ぶ（動いている 間）
+    teUgoku(now, dt); if (te.k > 0.002 && !teP.ng) { teUtsusu(); if (!teP.ng) { teBokasu(te.k); teUshiro(te.k); } } teIshi();
+    if (te.st === "in" && te.s.u >= 1 && !te.o) { te.st = "hold"; te.live = !!teP.ng; te.t0 = te.t0 || now; FT.pulse(te.s.m.position, now); teOto("motsu"); }
+    else if (te.st === "out" && te.s.u <= 0) { var p = te.s.p0.clone(); teOwari(); FT.pulse(p, now); teOto("oku"); }
+  }
+  function teMotsu(now, dt) {   // 手に 持っている 間: うしろは 1枚の 写真のまま。石だけを 描く（電池を 使わない）
+    if (!teOk()) { teOwari(); return false; }
+    FT.tick(now); teUgoku(now, dt); renderer.setRenderTarget(null); renderer.clear(); teUshiro(1); renderer.clearDepth(); teIshi(); return true;
+  }
+  function teSawaru(x, y) { return Math.hypot(x - W / 2, y - te.cy * H) < teSize() * 0.86; }
+  function teTonari(d) {   // となりの 日へ: 今の石は 塔へ帰り、次の石が 手へ来る
+    if (!te || te.st === "out" || te.o) return; var K = teKumi(te.s.i), n = K.g[K.c + d]; if (!n) return;
+    var best = null; n.forEach(function (i) { var h = teMieru(i); if (h && (!best || h.s > best.s)) best = h; }); if (!best) best = { i: n[n.length - 1], n: new T.Vector3(0, 0, 1) };
+    te.o = te.s; te.o.r = te.s.r.clone(); te.s = teKo(best.i, best.n); te.st = "in"; te.live = true; te.dr = null; te.vx = te.vy = 0; te.t = performance.now(); ishiFuda(best.i); teFuda(true); teOto("nuku"); kick();
+  }
+  function teMieru(i) {   // その石の、今 見えている 面（正面・右・左・上）
+    var r = null, c = meshes[i].getWorldPosition(new T.Vector3()); [[0, 0, 1], [1, 0, 0], [-1, 0, 0], [0, 1, 0]].forEach(function (q) {
+      var n = new T.Vector3(q[0], q[1], q[2]), p = c.clone().addScaledVector(n, 0.45), v = camera.position.clone().sub(p).normalize(), s = v.dot(n); if (s < 0.12) return; isRc.set(p.clone().addScaledVector(v, 0.12), v); if (isRc.intersectObjects(meshes, false).some(function (h) { return h.object.visible && h.object !== meshes[i]; })) return; if (!r || s > r.s) r = { i: i, n: n, s: s }; }); return r;
+  }
+  window.SORA3D_TE = function () { return te; }; window.SORA3D_TE_NEXT = teTonari;
   // 窓ぎわのレモンの木・ノートの山に さわると、今と次が出る（版149）
   function kiTap(x, y) { if (!W || !FT || !ftOn || !FT.kiHit || drop || ay || zen || preview >= 0) return false; isV.set(x / W * 2 - 1, 1 - y / H * 2); isRc.setFromCamera(isV, camera); var k = FT.kiHit(isRc); if (k) kiShow(k); return !!k; }
   function kiShow(k) {
@@ -12192,7 +12378,7 @@ void main() { vec2 u = vU; float b = 0.012 + 0.030 * u.y;
   }
   window.TW_AYUMI_OK = function () { if (!STG || !lastFull || !ftOn) return false; var d = {}, m = 0, n = 0; lastFull.blocks.forEach(function (b) { if (!b || b.planned) return; n++; if (!d[+b.date || b.date]) { d[+b.date || b.date] = 1; m++; } }); return m >= 2 && n >= 12; };   // 2日ぶん・1時間より少ない時は、声をかけない
   window.TW_AYUMI = ayOpen; window.SORA3D_AY = function () { return ay; };
-  function up(e) { if (akS) { akS = null; drag = null; return; } if (drag && kinTap && e && e.type === "pointerup" && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 8 && performance.now() - drag.t < 450) { var cr = cv.getBoundingClientRect(); if (!kinTap(e.clientX - cr.left, e.clientY - cr.top) && !ishiTap(e.clientX - cr.left, e.clientY - cr.top)) kiTap(e.clientX - cr.left, e.clientY - cr.top); } if (drag && performance.now() - drag.lt > 90) lookV = 0; drag = null; }
+  function up(e) { if (te) { var tr = te.dr; te.dr = null; drag = null; if (tr) { te.t = performance.now(); if (te.t - tr.lt > 90) te.vx = te.vy = 0; if (e && e.type === "pointerup" && Math.hypot(e.clientX - tr.x0, e.clientY - tr.y0) < 8 && te.t - tr.t < 450) { var tc = cv.getBoundingClientRect(); if (teSawaru(e.clientX - tc.left, e.clientY - tc.top)) { FT.pulse(te.s.m.position, te.t); teOto("sawaru"); } else teModosu(); } } return; } if (akS) { akS = null; drag = null; return; } if (drag && kinTap && e && e.type === "pointerup" && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 8 && performance.now() - drag.t < 450) { var cr = cv.getBoundingClientRect(); if (!kinTap(e.clientX - cr.left, e.clientY - cr.top) && !ishiTap(e.clientX - cr.left, e.clientY - cr.top)) kiTap(e.clientX - cr.left, e.clientY - cr.top); } if (drag && performance.now() - drag.lt > 90) lookV = 0; drag = null; }
   cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
   cv.style.touchAction = "none";
   window.addEventListener("resize", resize);
@@ -13589,7 +13775,7 @@ document.querySelectorAll('.kigou').forEach(function(k){
 </body>
 </html>
 
-<script>window.TRI_VER="fb1bae5ba1";
+<script>window.TRI_VER="3c648f5d39";
 // ===== 積み上げ帳アプリ: 全画面の形・音の合図・留守番係 =====
 (function () {
   var root = document.documentElement;
