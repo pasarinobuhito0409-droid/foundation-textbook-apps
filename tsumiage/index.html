@@ -1493,6 +1493,10 @@ body.app .sora-meter .sm-now{pointer-events:auto;cursor:pointer;border:9px solid
 body.app .sora-meter .sm-now::after{content:" ›";font-weight:800}
 body.app .sora-meter .sm-now:active{filter:brightness(1.15)}
 body.app.tw-zen .sora-meter .sm-now,body.app.tw-hud-big .sora-meter .sm-now{pointer-events:none}
+/* 版143 種類ごと = 町の空き地に、種類の数だけ塔が並ぶ */
+.tk-c{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 100px);display:grid;gap:5px;padding:0 8px;pointer-events:none}.tk-c[hidden]{display:none!important}
+.tk-c div{min-width:0;background:rgba(14,18,26,.76);color:#fff;border-radius:10px;padding:5px 2px 6px;text-align:center;line-height:1.25}
+.tk-c b{display:block;font-size:13px;font-weight:800;overflow-wrap:anywhere}.tk-c i{font-style:normal;margin-right:3px;font-size:11px}.tk-c span{display:block;font-size:12px;font-weight:700}.tk-c u{text-decoration:none;white-space:nowrap}
 
 </style>
 </head>
@@ -7409,12 +7413,41 @@ window.TAKASA_E={"Z": {"Z1": {"g": 2270, "p": 22, "x": 552, "max": 95, "n": "100
   function txt(m) { return m >= 60 ? Math.floor(m / 60) + "時間" + (m % 60 ? m % 60 + "分" : "") : m + "分"; }
   function make() {
     el = document.createElement("div"); el.className = "tk"; el.hidden = true;
-    el.innerHTML = '<canvas></canvas><div class="tk-h"><i>1時間 ＝ 1メートル</i><b></b><span></span></div><div class="tk-k"></div><div class="tk-b"><button type="button" class="tk-x">部屋へ戻る</button><button type="button" class="tk-s">種類ごと</button></div>';
+    el.innerHTML = '<canvas></canvas><div class="tk-h"><i>1時間 ＝ 1メートル</i><b></b><span></span></div><div class="tk-c" hidden></div><div class="tk-k"></div><div class="tk-b"><button type="button" class="tk-x">部屋へ戻る</button><button type="button" class="tk-s">種類ごと</button></div>';
     document.body.appendChild(el); cv = el.querySelector("canvas"); cx = cv.getContext("2d");
     el.querySelector(".tk-x").onclick = function (e) { e.stopPropagation(); close(); };
-    el.querySelector(".tk-s").onclick = function (e) { e.stopPropagation(); var f = on && on.split; close(); f && f(); };
+    el.querySelector(".tk-s").onclick = function (e) { e.stopPropagation(); if (on) wake(on.sp ? null : per0()); };
     var y0 = null; cv.addEventListener("pointerdown", function (e) { y0 = [e.clientY, on.py]; if (on.t < on.T) { on.t = on.T; } }); window.addEventListener("pointermove", function (e) { if (y0 && on) { on.py = y0[1] + (e.clientY - y0[0]); } }); window.addEventListener("pointerup", function () { y0 = null; });
     window.addEventListener("resize", function () { if (on) size(); });
+  }
+  // 版143 種類ごと: 同じ町の空き地に、種類の数だけ塔を並べる。今週・今月・今年・全部で分けて見る（前の、太陽の中の小さな塔はやめた）
+  var PER = [["w", "今週"], ["m", "今月"], ["y", "今年"], ["all", "全部"]];
+  function per0() { try { var v = localStorage.getItem("tw-zper"); return PER.some(function (q) { return q[0] === v; }) ? v : "all"; } catch (e) { return "all"; } }
+  function perFrom(p) { var d = new Date(); d.setHours(0, 0, 0, 0); if (p === "w") d.setDate(d.getDate() - (d.getDay() + 6) % 7); else if (p === "m") d.setDate(1); else if (p === "y") d.setMonth(0, 1); else return null; return d; }
+  function wake(p) {
+    var ks = el.querySelector(".tk-k"), ch = el.querySelector(".tk-c"), sb = el.querySelector(".tk-s"); on.py = 0;
+    if (!p) { on.sp = null; ch.hidden = true; sb.textContent = "種類ごと"; hitotsu(false); return; }
+    try { localStorage.setItem("tw-zper", p); } catch (e) {}
+    var ps = perFrom(p), g = {}, od = (window.TOU_KINDS || []).map(function (q) { return q.key; }), tot = 0;
+    on.b.forEach(function (b) { if (ps && !(b.date && new Date(b.date) >= ps)) return; (g[b.type] = g[b.type] || []).push(b); tot++; if (od.indexOf(b.type) < 0) od.push(b.type); });
+    var c = od.filter(function (k) { return g[k]; }).map(function (k) { var K = (window.TOU_KINDS || []).filter(function (q) { return q.key === k; })[0] || {}; return { k: k, b: g[k], m: g[k].length / 12, n: K.name || k, mark: K.mark || "■", c: (on.col && on.col(k)) || "#888" }; });
+    var mx = c.reduce(function (a, q) { return Math.max(a, q.m); }, 0), zk = KEY.filter(function (k) { return spSc(Z[k], mx) >= Math.max(.43, W / 1024); })[0] || KEY[KEY.length - 1], top = c.slice().sort(function (a, b) { return b.m - a.m; })[0];
+    on.sp = { p: p, c: c, mx: mx }; on.k = zk; on.t = 0; on.first = false; img(zk, E[zk]); sb.textContent = "1本で 見る";
+    el.querySelector(".tk-h i").textContent = PER.filter(function (q) { return q[0] === p; })[0][1].replace("全部", "今まで") + " 積んだ 時間"; el.querySelector(".tk-h b").textContent = txt(tot * 5);
+    el.querySelector(".tk-h span").textContent = top ? "いちばん 高いのは " + top.n : "これから 1つめを 積みます";
+    ks.textContent = ""; PER.forEach(function (q) { var b = document.createElement("button"); b.type = "button"; b.textContent = q[1]; b.classList.toggle("on", q[0] === p); b.onclick = function (e) { e.stopPropagation(); wake(q[0]); }; ks.appendChild(b); });
+    ch.hidden = !c.length; ch.textContent = ""; ch.style.gridTemplateColumns = "repeat(" + Math.max(1, c.length) + ",minmax(0,1fr))"; c.forEach(function (q) { var d = document.createElement("div"), m = document.createElement("i"), n = document.createElement("b"), t = document.createElement("span"); m.textContent = q.mark; m.style.color = q.c; n.textContent = q.n; n.insertBefore(m, n.firstChild); txt(q.b.length * 5).replace(/時間(?=.)/, "時間\n").split("\n").forEach(function (w, i) { if (i) t.appendChild(document.createElement("wbr")); var u = document.createElement("u"); u.textContent = w; t.appendChild(u); }); d.appendChild(n); d.appendChild(t); ch.appendChild(d); });
+  }
+  function spSc(z, mx) { return Math.min(.86, (H - 186) / (2560 - z.g + mx * z.p + 20)); }
+  function drawSp() {
+    var z = Z[on.k], im = IM[on.k], S = on.sp, n = S.c.length; cx.setTransform(D, 0, 0, D, 0, 0); cx.fillStyle = "#c9d6e2"; cx.fillRect(0, 0, W, H); if (!im || !im.naturalWidth) return;
+    var fit = Math.max(W / 1024, H / 2560), sc = Math.max(fit, spSc(z, S.mx)), tw = Math.min(66, 400 / Math.max(1, n)), gap = tw * .42, all = n * tw + (n - 1) * gap, c0 = z.x - 6, half = W * .5 / sc, mx = Math.max(half, Math.min(1024 - half, c0));
+    on.ox = W / 2 - mx * sc; var y0 = H - 2560 * sc; on.py = Math.max(0, Math.min(-y0, on.py)); on.oy = y0 + on.py;
+    cx.setTransform(sc * D, 0, 0, sc * D, on.ox * D, on.oy * D); cx.imageSmoothingQuality = "high"; cx.drawImage(im, 0, 0, 1024, 2560);
+    var tops = S.c.map(function (q, i) { var x = c0 - all / 2 + tw / 2 + i * (tw + gap), u = ez((on.t - .25 - i * .22) / 1.0), up = q.m * u; if (up > .02) tower({ g: z.g, p: z.p, x: x, w: tw / (4.45 * z.p), haze: (z.haze || 0) * .6, air: z.air }, up, sc, q.b); return [x, z.g - Math.max(0, up) * z.p, u]; });
+    cx.setTransform(D, 0, 0, D, 0, 0); var ch = el.querySelector(".tk-c"), cb = ch.offsetTop + ch.offsetHeight;
+    tops.forEach(function (q, i) { var x = on.ox + q[0] * sc, y = on.oy + q[1] * sc, d = ch.children[i]; if (!d || q[2] < .02) return; var hx = d.offsetLeft + ch.offsetLeft + d.offsetWidth / 2, ty = y - 9; if (ty > cb + 6) { cx.globalAlpha = q[2]; cx.lineWidth = 3.4; cx.strokeStyle = "rgba(14,18,26,.35)"; cx.beginPath(); cx.moveTo(hx, cb); cx.lineTo(hx, cb + 6); cx.lineTo(x, Math.min(ty, cb + 26)); cx.lineTo(x, ty); cx.stroke(); cx.lineWidth = 1.6; cx.strokeStyle = "#fff"; cx.stroke(); cx.globalAlpha = 1; } });
+    var bai = [[10, "家 10m"]]; if (on.k === "Z1") bai.forEach(function (q) { var y = on.oy + (z.g - q[0] * z.p) * sc, x = on.ox + 300 * sc; if (x > 50) fuda(x - 78, y - 16, q[1], "", ez((on.t - 1.2) / .6)); });
   }
   function size() { W = innerWidth; H = innerHeight; D = Math.min(2.5, devicePixelRatio || 1); cv.width = W * D; cv.height = H * D; }
   // 石: 種類ごとの色の、本物の石の絵
@@ -7429,8 +7462,8 @@ window.TAKASA_E={"Z": {"Z1": {"g": 2270, "p": 22, "x": 552, "max": 95, "n": "100
     if (q) img("s" + hv, q, paint); paint(); return o;
   }
   // 塔: 角から見た2つの面。左の面＝4個、正面＝3個
-  function tower(z, up, sc) {
-    var B = on.b, n = B.length, P = z.p, fl = Math.min(Math.ceil(n / 12), Math.ceil(up)), k = Math.max(1, z.w || 1), wl = 1.7 * P * k, wf = 2.75 * P * k, x0 = z.x - (wl + wf) / 2, x1 = x0 + wl, dy = 0.26 * P * k, px = P * sc * D, step = Math.max(1, Math.ceil(2.2 / px)), hz = z.haze || 0;
+  function tower(z, up, sc, B1) {
+    var B = B1 || on.b, n = B.length, P = z.p, fl = Math.min(Math.ceil(n / 12), Math.ceil(up)), k = z.w || 1, wl = 1.7 * P * k, wf = 2.75 * P * k, x0 = z.x - (wl + wf) / 2, x1 = x0 + wl, dy = 0.26 * P * k, px = P * sc * D, step = Math.max(1, Math.ceil(2.2 / px)), hz = z.haze || 0;
     // 地面の影
     var g = cx.createRadialGradient(z.x - wl * 1.2, z.g, 0, z.x - wl * 1.2, z.g, (wl + wf) * 1.7); g.addColorStop(0, "rgba(10,14,20,.42)"); g.addColorStop(1, "rgba(10,14,20,0)"); cx.save(); cx.translate(0, z.g); cx.scale(1, .16); cx.translate(0, -z.g); cx.fillStyle = g; cx.fillRect(z.x - wl * 6, z.g - 200, wl * 12, 400); cx.restore(); cx.save(); cx.filter = "blur(" + Math.max(1, 5 * sc * D) + "px)"; cx.fillStyle = "rgba(8,10,14,.62)"; cx.beginPath(); cx.moveTo(x0 - 10, z.g - dy - 3); cx.lineTo(x1, z.g + 7); cx.lineTo(x1 + wf + 5, z.g + 5); cx.lineTo(x1 + wf, z.g - dy - 6); cx.closePath(); cx.fill(); cx.restore();
     for (var f = 0; f < fl; f += step) {
@@ -7453,6 +7486,7 @@ window.TAKASA_E={"Z": {"Z1": {"g": 2270, "p": 22, "x": 552, "max": 95, "n": "100
     cx.fillStyle = big ? "#14203c" : "#fff"; cx.textBaseline = "middle"; cx.fillText(a, x + 9, y + (b ? 13 : h / 2 + 1)); if (b) cx.fillText(b, x + 9, y + 29); cx.restore(); return w;
   }
   function draw() {
+    if (on.sp) return drawSp();
     var z = Z[on.k], im = IM[on.k], t = on.t, M = on.m; cx.setTransform(D, 0, 0, D, 0, 0); cx.fillStyle = "#c9d6e2"; cx.fillRect(0, 0, W, H); if (!im || !im.naturalWidth) return;
     var fit = Math.max(W / 1024, H / 2560), near = fit * Math.min(2.6, Math.max(1, 15 / (z.p * fit))), up, sc, cy, a1 = on.first ? 1.1 : 0, a2 = a1 + (on.first ? Math.min(3.6, 1.6 + M / 60) : 0);
     // 1: 地面の所で見る → 2: 塔といっしょに上る → 3: 引いて、町と比べる
@@ -7473,11 +7507,14 @@ window.TAKASA_E={"Z": {"Z1": {"g": 2270, "p": 22, "x": 552, "max": 95, "n": "100
     [].forEach.call(el.querySelectorAll(".tk-k button"), function (b) { b.classList.toggle("on", b.dataset.k === k); });
   }
   function open(o) {   // o: { min: 分, b: 石の並び, col: 色, split: 種類ごとを開く, next: [名前, 時間] }
-    if (!el) make(); on = { m: o.min / 60, b: o.b, col: o.col, split: o.split, l: 0, py: 0 }; size(); var M = on.m, nx = KURABE.filter(function (q) { return q[0] > M; })[0];
+    if (!el) make(); el.querySelector(".tk-c").hidden = true; el.querySelector(".tk-s").textContent = "種類ごと"; on = { m: o.min / 60, b: o.b, col: o.col, split: o.split, l: 0, py: 0 }; size(); hitotsu(true);
+    setTimeout(function () { KEY.forEach(function (q) { img(q, E[q]); }); }, 6000);
+  }
+  function hitotsu(first) {
+    var o = { min: Math.round(on.m * 60) }, M = on.m, nx = KURABE.filter(function (q) { return q[0] > M; })[0];
     el.querySelector(".tk-h span").textContent = (nx ? "あと " + txt(Math.ceil(nx[0] * 60 - o.min)) + "で " + nx[1] + "（" + nx[0].toLocaleString() + "m）" : "空の 飛行機より 高い");
     var ks = el.querySelector(".tk-k"); ks.textContent = ""; if (KEY.length > 1) KEY.forEach(function (k) { var b = document.createElement("button"); b.type = "button"; b.dataset.k = k; b.textContent = Z[k].n; b.onclick = function (e) { e.stopPropagation(); scene(k, false); }; ks.appendChild(b); });
-    var k = KEY.filter(function (k) { return M <= Z[k].max * .95; })[0] || KEY[KEY.length - 1]; el.hidden = false; document.body.classList.add("tk-on"); scene(k, !(window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches)); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
-    setTimeout(function () { KEY.forEach(function (q) { img(q, E[q]); }); }, 6000);
+    var k = KEY.filter(function (k) { return M <= Z[k].max * .95; })[0] || KEY[KEY.length - 1]; el.hidden = false; document.body.classList.add("tk-on"); scene(k, first && !(window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches)); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
   }
   function close() { on = null; cancelAnimationFrame(raf); el.hidden = true; document.body.classList.remove("tk-on"); cv.width = cv.height = 1; }
   window.TAKASA = { open: open, close: close, get on() { return on; }, draw: draw };
@@ -7634,13 +7671,18 @@ window.SORA_SUJI2 = "a/dc347c26a611a8.webp";
   }
   // 部屋の絵: 読み終わりを数え、全部そろって1枚描けた時を「開いた」とする。貼る前に絵をほどいておく（貼る時に画面が止まらない様に）
   var roomPend = 0, roomReady = 0;
+  // 版143: 写真の部屋から始まる時は、前の部屋（全部の高さ・種類ごと）の絵を、開いた後に1枚ずつ読む（開くのを速く）
+  var FTF = !!(window.SORA_FOTO && window.FOTO3D && document.body.classList.contains("app") && IMG.heya && !window.__oldFoto && !window.__gem && !window.__oldLoad);
+  function rp2(d) { if (!FTF) rpend(d); }
+  function ato(f) { if (FTF) later(f); else f(); }
+  function mtex(src) { if (!FTF) return new T.TextureLoader().load(src, function () { kick(); }); var t = new T.Texture(); later(function () { loader.load(src, function (x) { t.image = x.image; t.format = x.format; t.needsUpdate = true; kick(); }); }); return t; }
   function rpend(d) { roomPend += d; if (roomPend <= 0) kick(); }
   function rtex(src, done, nocount) {
-    var t = new T.Texture(), im = new Image(), ok = false, cnt = nocount ? 0 : 1; t.encoding = T.sRGBEncoding; rpend(cnt);
+    var t = new T.Texture(), im = new Image(), ok = false, cnt = nocount || FTF ? 0 : 1; t.encoding = T.sRGBEncoding; rpend(cnt);
     function fin() { if (ok) return; ok = true; t.image = im; t.format = /\.jpe?g$/i.test(src) ? T.RGBFormat : T.RGBAFormat; t.needsUpdate = true; if (done) done(t); rpend(-cnt); kick(); }
     im.onload = function () { if (im.decode) { im.decode().then(fin, fin); setTimeout(fin, 1500); } else fin(); };
     im.onerror = function () { if (!ok) { ok = true; rpend(-cnt); } };
-    im.src = src; return t;
+    ato(function () { im.src = src; }); return t;
   }
   function tex(src, rep) {
     if (!src) return null;
@@ -7798,7 +7840,7 @@ window.SORA_SUJI2 = "a/dc347c26a611a8.webp";
       var tx = rtex(H2.w); tx.anisotropy = 16;
       var W = HT * 1.5, u0 = 0.197, sw = W * u0, X0 = 1.5, L = [[X0, 1, 0]], n = Math.ceil((HF - W / 2 + X0) / sw), i;
       for (i = 0; i < n; i++) { L.push([X0 - (W / 2 + sw * (i + 0.5)), i % 2 ? 1 : -1, 1]); if (X0 + W / 2 + sw * i < HF) L.push([X0 + W / 2 + sw * (i + 0.5), i % 2 ? -1 : 1, 1]); }
-      var di = new Image(); rpend(1); di.onerror = function () { rpend(-1); };
+      var di = new Image(); rp2(1); di.onerror = function () { rp2(-1); };
       di.onload = function () {
         var cv = document.createElement("canvas"); cv.width = di.width; cv.height = di.height; var cx = cv.getContext("2d", { willReadFrequently: true }); cx.drawImage(di, 0, 0); var px = cx.getImageData(0, 0, di.width, di.height).data;
         L.forEach(function (q) {
@@ -7810,8 +7852,8 @@ window.SORA_SUJI2 = "a/dc347c26a611a8.webp";
           }
           g.setAttribute("color", new T.BufferAttribute(c, 3)); g.computeBoundingSphere();
           var m = new T.Mesh(g, new T.MeshBasicMaterial({ map: tx, vertexColors: true, toneMapped: false, color: 0xffffff })); m.position.set(q[0], HT / 2, -ZN); G.add(m);
-        }); rpend(-1); kick();
-      }; di.src = H2.d;
+        }); rp2(-1); kick();
+      }; ato(function () { di.src = H2.d; });
     }
     function makeHeya(HC) {
       var heyaG = new T.Group(); heyaG.position.set(1, 0, 1.5); scene.add(heyaG);
@@ -7836,7 +7878,7 @@ window.SORA_SUJI2 = "a/dc347c26a611a8.webp";
         var px = c * Math.cos(ang) - HF * Math.sin(ang), pz = -c * Math.sin(ang) - HF * Math.cos(ang);   // 壁の向きに回した「左右 c・奥 -HF」の所
         m.position.set(px, HT / 2, pz); heyaG.add(m);
         var vc = new Float32Array(g.attributes.position.count * 3).fill(1); g.setAttribute("color", new T.BufferAttribute(vc, 3));
-        var di = new Image(); rpend(1); di.onerror = function () { rpend(-1); }; di.onload = function () {   // 奥行きの地図で、手前の家具を前へ押し出す
+        var di = new Image(); rp2(1); di.onerror = function () { rp2(-1); }; di.onload = function () {   // 奥行きの地図で、手前の家具を前へ押し出す
           var cv = document.createElement("canvas"); cv.width = di.width; cv.height = di.height; var cx = cv.getContext("2d", { willReadFrequently: true }); cx.drawImage(di, 0, 0);   // 読むための板は CPU に置く（GPU から読み戻すと1枚に1秒近くかかった）
           var px2 = cx.getImageData(0, 0, di.width, di.height).data, pos = g.attributes.position, u2 = g.attributes.uv;
           // 家具が壁に貼り付いて見えない様に（ソル29回目 3）: 手前へ出た物のうしろの壁に落ち影、上を向く面は明るく・下と横を向く面は暗く
@@ -7866,8 +7908,8 @@ window.SORA_SUJI2 = "a/dc347c26a611a8.webp";
             var v = (1 + 0.1 * d0) * (1 - Math.min(0.55, sh * 2.4)) * (1 - Math.min(0.55, cav * 3.2)) * (1 + Math.max(-0.42, Math.min(0.22, gy * 1.8 - Math.abs(gx) * 1.6)));
             col.setXYZ(j, v, v * 0.985, v * 0.97);
           }
-          pos.needsUpdate = true; col.needsUpdate = true; g.computeBoundingSphere(); rpend(-1); kick();
-        }; di.src = w.dep;
+          pos.needsUpdate = true; col.needsUpdate = true; g.computeBoundingSphere(); rp2(-1); kick();
+        }; ato(function () { di.src = w.dep; });
       });
       // 床: ルナの板の模様（くっきり）× 前の景色の床の光
       var fT = rtex(window.SORA_KIBORI && window.SORA_KIBORI.y && !HC.hashira ? window.SORA_KIBORI.y : HC.yuka); fT.wrapS = fT.wrapT = T.RepeatWrapping; fT.anisotropy = 16;
@@ -10301,13 +10343,13 @@ function upgradeStoneVein(T, mat, opts) {
       }
       if (ISHI[imgKey]) {
         var im = stoneImg[imgKey];
-        if (!im) { im = stoneImg[imgKey] = new Image(); if (!roomReady) { rpend(1); var once = function () { if (once.d) return; once.d = 1; rpend(-1); }; im.addEventListener("load", once); im.addEventListener("error", once); } im.src = ISHI[imgKey]; }
+        if (!im) { im = stoneImg[imgKey] = new Image(); if (!roomReady && !FTF) { rpend(1); var once = function () { if (once.d) return; once.d = 1; rpend(-1); }; im.addEventListener("load", once); im.addEventListener("error", once); } (function (im) { ato(function () { im.src = ISHI[imgKey]; }); })(im); }
         if (im.complete && im.naturalWidth) apply(im); else im.addEventListener("load", function () { apply(im); });
       }
     }
     if (!window.__oldStone) upgradeStone(T, m, { polish: window.__pol || 1.0, scratches: 0.75 });
     if (!window.__oldStone && !window.__oldEdge) upgradeStoneEdge(T, m, { edge: window.__sEdge || 1.0, weight: window.__sW || 1.0, contact: window.__sC || 1.0 });
-    if (!window.__oldStone && !("__oldVein" in window) && window.SORA_KINSUJI) { if (!veinTex31) { veinTex31 = new T.TextureLoader().load(window.SORA_KINSUJI, function () { kick(); }); veinTex31.anisotropy = ANISO; } if (window.SORA_HADA && !("__oldSkin" in window)) { if (!hadaTex35) { hadaTex35 = new T.TextureLoader().load(window.SORA_HADA, function () { kick(); }); hadaTex35.encoding = T.LinearEncoding; hadaTex35.anisotropy = ANISO; } upgradeStoneSkin(T, m, { tex: hadaTex35, k: window.__hK == null ? 1 : window.__hK, vi: vi }); } (window.__vein35 ? upgradeStoneVein : window.__oldVein50 ? upgradeStoneVeinA33 : upgradeStoneVeinA50)(T, m, { tex: veinTex31, ch: vi, vr: vr, k: window.__vK == null ? 1 : window.__vK }); }
+    if (!window.__oldStone && !("__oldVein" in window) && window.SORA_KINSUJI) { if (!veinTex31) { veinTex31 = mtex(window.SORA_KINSUJI); veinTex31.anisotropy = ANISO; } if (window.SORA_HADA && !("__oldSkin" in window)) { if (!hadaTex35) { hadaTex35 = mtex(window.SORA_HADA); hadaTex35.encoding = T.LinearEncoding; hadaTex35.anisotropy = ANISO; } upgradeStoneSkin(T, m, { tex: hadaTex35, k: window.__hK == null ? 1 : window.__hK, vi: vi }); } (window.__vein35 ? upgradeStoneVein : window.__oldVein50 ? upgradeStoneVeinA33 : upgradeStoneVeinA50)(T, m, { tex: veinTex31, ch: vi, vr: vr, k: window.__vK == null ? 1 : window.__vK }); }
     kagamize(m); paint(); m.userData.paint = paint;
     mats[id] = m; return m;
   }
@@ -10315,7 +10357,7 @@ function upgradeStoneVein(T, mat, opts) {
   var goldEdge = new T.LineBasicMaterial({ color: 0xf0c66c, transparent: true, opacity: 0.95 });
   var edgeGeo = new T.EdgesGeometry(new T.BoxGeometry(CUBE + 0.01, CUBE + 0.01, CUBE + 0.01));
   var FT = null, ftOn = false, FTW = function () { return false; };   // 写真の部屋（parts/FOTO3D.js・12/24）
-  if (window.SORA_FOTO && window.FOTO3D && APP && ROOM_H && !window.__oldFoto && !window.__gem) try { rpend(1); FT = window.FOTO3D(T, renderer, window.SORA_FOTO, function () { kick(); }, function () { rpend(-1); kick(); }); } catch (e) { FT = null; rpend(-1); console.error("foto", e); }
+  if (window.SORA_FOTO && window.FOTO3D && APP && ROOM_H && !window.__oldFoto && !window.__gem) try { rpend(1); FT = window.FOTO3D(T, renderer, window.SORA_FOTO, function () { kick(); }, function () { rpend(-1); kick(); }); } catch (e) { FT = null; rpend(-1); wakeOuter(); console.error("foto", e); }
   function mFor(key, vi, vr, i) { return ftOn ? FT.mat(key, kindCol(key), i + dispB0) : matFor(key, vi, vr); }
   function kindCol(key) { var K = (window.TOU_KINDS || []).filter(function (q) { return q.key === key; })[0]; return K ? K.color : (COL[key] || "#3d7be0"); }
   function ftDress() {   // 石の着せ替え: 写真の部屋では本物の石の写真・ほかの部屋では前の石
@@ -10661,11 +10703,11 @@ void sFace(vec3 ax, vec3 vd, vec3 px, vec3 py, float pen, out vec3 c, out vec3 g
 }
 `;
   function sekiMat(key, vi, vr) {
-    if (!sekiTx) { sekiTx = new T.TextureLoader().load(window.SORA_SEKI, function () { kick(); }); sekiTx.wrapS = sekiTx.wrapT = T.RepeatWrapping; sekiTx.anisotropy = Math.min(2, ANISO); }
-    if (!veinTex31) { veinTex31 = new T.TextureLoader().load(window.SORA_KINSUJI, function () { kick(); }); veinTex31.anisotropy = ANISO; }
+    if (!sekiTx) { sekiTx = mtex(window.SORA_SEKI); sekiTx.wrapS = sekiTx.wrapT = T.RepeatWrapping; sekiTx.anisotropy = Math.min(2, ANISO); }
+    if (!veinTex31) { veinTex31 = mtex(window.SORA_KINSUJI); veinTex31.anisotropy = ANISO; }
     veinTex31.wrapS = veinTex31.wrapT = T.RepeatWrapping;
-    var HO = !!window.SORA_HOSEKI && !window.__oldGem; if (HO && !hoTx) { hoTx = new T.TextureLoader().load(window.SORA_HOSEKI, function () { kick(); }); hoTx.wrapS = hoTx.wrapT = T.RepeatWrapping; hoTx.anisotropy = Math.min(4, ANISO); }
-    var S2 = !!window.SORA_SUJI2 && !window.__oldSuji; if (S2 && !suji2Tx) { suji2Tx = new T.TextureLoader().load(window.SORA_SUJI2, function () { kick(); }); suji2Tx.wrapS = suji2Tx.wrapT = T.RepeatWrapping; suji2Tx.anisotropy = Math.min(4, ANISO); }
+    var HO = !!window.SORA_HOSEKI && !window.__oldGem; if (HO && !hoTx) { hoTx = mtex(window.SORA_HOSEKI); hoTx.wrapS = hoTx.wrapT = T.RepeatWrapping; hoTx.anisotropy = Math.min(4, ANISO); }
+    var S2 = !!window.SORA_SUJI2 && !window.__oldSuji; if (S2 && !suji2Tx) { suji2Tx = mtex(window.SORA_SUJI2); suji2Tx.wrapS = suji2Tx.wrapT = T.RepeatWrapping; suji2Tx.anisotropy = Math.min(4, ANISO); }
     var m = contactAO(hazify(new T.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.5, metalness: 0.0, clearcoat: 1.0, clearcoatRoughness: 0.03, reflectivity: 0.3, envMapIntensity: 1.0, aoMap: edgeAO, aoMapIntensity: 0.18 })));
     var ob = m.onBeforeCompile, uC = { value: new T.Color("#888") }, rot = (vr & 3) * 1.5708 + 0.13;
     m.onBeforeCompile = function (sh, r) {
@@ -11228,7 +11270,7 @@ void main() { vec2 u = vU; float b = 0.012 + 0.030 * u.y;
     // 影の地図（1024×4096）は、太陽か積み木が動いた時だけ描き直す（毎コマ描いていて重かった・10/30 CEO「重い」）
     var shK = sun.position.x.toFixed(2) + "," + sun.position.y.toFixed(2) + "," + sun.position.z.toFixed(2) + "," + blocks.length + "," + (drop ? 1 : 0) + "," + (meshes[lastIdx] ? meshes[lastIdx].position.y.toFixed(3) : "");
     if (shK !== shadowKey || drop) { shadowKey = shK; renderer.shadowMap.needsUpdate = true; }
-    if (FT) ftSwap(FTW());
+    if (FT) { ftSwap(FTW()); if (FTF && !ftOn && !outerOn) wakeOuter(); }
     if (ftOn) {
       if (!FT.ready) { return; } FT.heya(ftR());   // 部屋の写真がそろうまで、描かない（開く時の幕の下）
       if (drag) ftU = Math.max(-0.15, Math.min(0.15, ftU + (orbit - ftO) * 0.35)); else if (!lastPtr || now - lastPtr > 5000) ftU *= Math.pow(0.45, dt); ftO = orbit; ftA += (ftU + (reduced ? 0 : 0.022 * Math.sin(now / 5200)) - ftA) * Math.min(1, dt * 9);   // 指で少し回せる。ふだんは、ゆっくりゆれる
@@ -13069,7 +13111,7 @@ document.querySelectorAll('.kigou').forEach(function(k){
 </body>
 </html>
 
-<script>window.TRI_VER="f38ec491cb";
+<script>window.TRI_VER="b151358c71";
 // ===== 積み上げ帳アプリ: 全画面の形・音の合図・留守番係 =====
 (function () {
   var root = document.documentElement;
