@@ -915,7 +915,7 @@ body.app #b-yume .tabs{display:none!important}
   background:linear-gradient(180deg,rgba(18,11,13,.78),rgba(12,8,10,.70));border:1px solid rgba(242,207,124,.45);box-shadow:0 10px 28px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.18);
   backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);color:#fff;font-family:"M PLUS 1",var(--body);cursor:pointer;transition:transform .25s ease}
 .tg-hud.tg-up{animation:tgUp .7s ease}
-@keyframes tgUp{0%{transform:scale(1)}30%{transform:scale(1.035);box-shadow:0 10px 34px rgba(255,190,80,.45),inset 0 1px 0 rgba(255,255,255,.2)}100%{transform:scale(1)}}
+@keyframes tgUp{0%{scale:1}30%{scale:1.05;box-shadow:0 10px 34px rgba(255,190,80,.45),inset 0 1px 0 rgba(255,255,255,.2)}100%{scale:1}}   /* 版147: transform を使うと、真ん中寄せが消えて、押すたびに札が右へはみ出していた */
 .tg-top{display:flex;align-items:center;gap:12px}
 .tg-ring{flex:0 0 72px;width:72px;height:72px}
 .tg-ring svg{width:100%;height:100%;display:block;overflow:visible}
@@ -959,7 +959,7 @@ body.app .sora-card{right:auto;max-width:calc(100% - 160px)!important}
 body.app .sora-meter{top:calc(env(safe-area-inset-top) + 340px)!important}
 .app-toast{top:calc(env(safe-area-inset-top) + 258px)!important}
 /* 浮かぶ「＋5分」 */
-.tg-pop{position:fixed;z-index:23;transform:translate(-50%,-100%);pointer-events:none;font:800 26px "M PLUS 1",sans-serif;color:#fff;--pc:#f2c14e;
+.tg-pop{position:fixed;z-index:23;white-space:nowrap;width:max-content;transform:translate(-50%,-100%);pointer-events:none;font:800 26px "M PLUS 1",sans-serif;color:#fff;--pc:#f2c14e;
   text-shadow:0 0 10px var(--pc),0 2px 4px rgba(0,0,0,.7);animation:tgPop 1.4s cubic-bezier(.2,.8,.2,1) forwards}
 .tg-pop small{font-size:15px;margin-left:1px}
 @keyframes tgPop{0%{opacity:0;transform:translate(-50%,-60%) scale(.6)}15%{opacity:1;transform:translate(-50%,-110%) scale(1.15)}30%{transform:translate(-50%,-125%) scale(1)}100%{opacity:0;transform:translate(-50%,-260%) scale(.95)}}
@@ -10647,14 +10647,27 @@ function upgradeStoneVein(T, mat, opts) {
     return {group,land,update,dispose};
   }
   
-  var landFx = makeLandFx(T, { r: (function () { var s = 11; return function () { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; })() }); tower.add(landFx.group);
+  // 版147: 石が乗った時の、うすい土ぼこり（写真の部屋の時だけ）。石のふちから外へ、少し広がって消える
+  function makeHokori(T) {
+    var N = 160, pos = new Float32Array(N * 3), prm = new Float32Array(N * 2), P = [], g = new T.BufferGeometry(), at = 0;
+    for (var i = 0; i < N; i++) P.push({ t: 9, l: 1 });
+    g.setAttribute("position", new T.BufferAttribute(pos, 3).setUsage(T.DynamicDrawUsage)); g.setAttribute("prm", new T.BufferAttribute(prm, 2).setUsage(T.DynamicDrawUsage));
+    var m = new T.ShaderMaterial({ uniforms: { sc: { value: 600 }, col: { value: new T.Color(0.80, 0.76, 0.70) } }, transparent: true, depthWrite: false, fog: false, toneMapped: false,
+      vertexShader: "attribute vec2 prm; varying float a; uniform float sc; void main(){ a = prm.y; vec4 p = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * p; gl_PointSize = a > 0.0 ? prm.x * sc / gl_Position.w : 0.0; }",
+      fragmentShader: "precision mediump float; varying float a; uniform vec3 col; void main(){ vec2 d = gl_PointCoord * 2.0 - 1.0; float r = dot(d, d); if (r > 1.0) discard; gl_FragColor = vec4(col, a * (1.0 - r) * (1.0 - r)); }" });
+    var pts = new T.Points(g, m); pts.frustumCulled = false; pts.renderOrder = 5; pts.visible = false;
+    return { pts: pts, puff: function (x, y, z, big) { var n = big ? 34 : 16; for (var k = 0; k < n; k++) { var q = P[at++ % N], sd = k % 4, w = Math.random() - 0.5, ex = sd < 2 ? (sd ? 0.5 : -0.5) : w, ez = sd < 2 ? w : (sd === 2 ? 0.5 : -0.5); q.x = x + ex; q.y = y + 0.03 + Math.random() * 0.05; q.z = z + ez; var sp = (big ? 2.1 : 1.4) * (0.4 + Math.random()); q.vx = (sd < 2 ? ex * 2 : w * 0.8) * sp; q.vz = (sd < 2 ? w * 0.8 : ez * 2) * sp; q.vy = 0.16 + Math.random() * 0.62; q.s = 0.17 + Math.random() * 0.22; q.a = (big ? 0.46 : 0.34) + Math.random() * 0.24; q.l = 0.7 + Math.random() * 0.8; q.t = 0; } },
+      update: function (dt, H, py) { m.uniforms.sc.value = H * py * 0.5; var on = false; for (var i = 0; i < N; i++) { var q = P[i]; if (q.t >= q.l) { prm[i * 2 + 1] = 0; continue; } on = true; q.t += dt; var u = Math.min(1, q.t / q.l), f = Math.exp(-dt * 3.2); q.vx *= f; q.vz *= f; q.vy *= f; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt; pos[i * 3] = q.x; pos[i * 3 + 1] = q.y; pos[i * 3 + 2] = q.z; prm[i * 2] = q.s * (1 + 2.6 * Math.sqrt(u)); prm[i * 2 + 1] = q.a * Math.min(1, u * 9) * (1 - u) * (1 - u); } pts.visible = on; if (on) { g.attributes.position.needsUpdate = true; g.attributes.prm.needsUpdate = true; } } };
+  }
+  var hokori = makeHokori(T);
+  var landFx = makeLandFx(T, { r: (function () { var s = 11; return function () { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; })() }); tower.add(landFx.group); tower.add(hokori.pts);
   var hitV = new T.Vector3();
   function scr(i) { var c = cellPos(i); hitV.set(c.x, c.y + CUBE / 2, c.z).applyMatrix4(tower.matrixWorld).project(camera); return { x: (hitV.x * 0.5 + 0.5) * W, y: (-hitV.y * 0.5 + 0.5) * H }; }
   function landed(i, now) {
     var c = cellPos(i), floorDone = (i + 1) % 12 === 0, last = drop && i + dispB0 === drop.g;
     if (window.__oldLand) ring(c.x, c.y - CUBE / 2 + 0.02, c.z, 0.9, floorDone ? 2.6 : 2.0, 650, null, 0.9);
     else { var lcS = COL[(blocks[i] || {}).type] || "#f2c14e", lcN = parseInt(String(lcS).replace("#", "").slice(0, 6), 16); landFx.land(c.x, c.y - CUBE / 2, c.z, isFinite(lcN) ? lcN : 0xf2c14e, floorDone); }
-    shake = Math.max(shake, floorDone ? 1 : 0.55); if (ftOn) { FT.pulse(c, now); if (floorDone) FT.pulse({ x: 1, y: c.y, z: 1.5 }, now + 260); if (floorDone && FT.hanabi) FT.hanabi(now + 500); }
+    shake = Math.max(shake, floorDone ? 1 : last ? 0.8 : 0.45); if (ftOn) { if (FT.ji === "b" || FT.ji === "c") hokori.pts.material.uniforms.col.value.setRGB(0.56, 0.47, 0.36); hokori.puff(c.x, c.y - CUBE / 2, c.z, last || floorDone); FT.pulse(c, now); if (floorDone) FT.pulse({ x: 1, y: c.y, z: 1.5 }, now + 260); if (floorDone && FT.hanabi) FT.hanabi(now + 500); }
     if (floorDone && window.__oldLand) { pillar(Math.floor(i / 12)); ring(1, c.y - CUBE / 2 + 0.03, 1.5, 3, 9, 1400, 0xffe2a0, 1); }
     try { window.dispatchEvent(new CustomEvent("sora-land", { detail: { i: i, n: blocks.length, type: (blocks[i] || {}).type, floor: floorDone ? Math.floor((i + dispB0) / 12) + 1 : 0, last: !!last, at: scr(i) } })); } catch (e) {}
     if (last) try { window.dispatchEvent(new CustomEvent("sora-drop", { detail: { n: blocks.length } })); } catch (e) {}
@@ -11087,7 +11100,17 @@ void main() { vec2 u = vU; float b = 0.012 + 0.030 * u.y;
     } catch (e) { console.error("kagami", e); }
   }
   window.SORA3D_KAGAMI = kagamiTake; window.SORA3D_KAG = KAG;
-  function dropAt(g, now) { var t = dropQ[g]; return t == null ? 1 : Math.min(1, (now - t) / 900); }
+  function dropAt(g, now) { var t = dropQ[g]; return t == null ? 1 : Math.min(1, (now - t) / (ftOn ? 1000 : 900)); }
+  // 版147: 写真の部屋では、押したボタンから石が飛んで、弧を描いて塔に乗る（前は天井の上から落ちていて、題の字の上を通っていた）
+  var TB = { x: 0.5, y: 0.93, q: {}, ok: false, eye: new T.Vector3(), pi: new T.Matrix4(), mw: new T.Matrix4(), v: new T.Vector3() };
+  document.addEventListener("click", function (e) { var b = e.target && e.target.closest ? e.target.closest(".plus.plus4 button") : null; if (!b) return; var r = b.getBoundingClientRect(), h = renderer.domElement.getBoundingClientRect(); if (!h.width || !h.height) return; TB.x = (r.left + r.width / 2 - h.left) / h.width; TB.y = Math.min(0.97, (r.top + r.height * 0.3 - h.top) / h.height); }, true);
+  function tobi(g, base) {   // 飛び始めの場所: ボタンの奥、塔までの 0.58 倍の近さ（手前なので大きく見える）
+    var q = TB.q[g]; if (q) return q;
+    var p = TB.v.set(TB.x * 2 - 1, 1 - TB.y * 2, 0.5).applyMatrix4(TB.pi).applyMatrix4(TB.mw).sub(TB.eye).normalize(), d = Math.hypot(base.x - TB.eye.x, base.y + tower.position.y - TB.eye.y, base.z - TB.eye.z) * 0.58;
+    q = TB.q[g] = { x: TB.eye.x + p.x * d, y: Math.max(0.6, TB.eye.y + p.y * d) - tower.position.y, z: TB.eye.z + p.z * d, r: ((g * 7) % 5 - 2) * 0.16, s: ((g * 11) % 7 - 3) * 0.10, a: 1.55 + ((g * 5) % 4) * 0.16 };
+    try { window.dispatchEvent(new CustomEvent("sora-tobu", { detail: { g: g } })); } catch (e) {}
+    return q;
+  }
   var ftA = 0, ftL = 0, ftU = 0, ftO = 0; var ftR = function () { return preview >= 0 ? preview : Math.max(0, stCur); }; FTW = function () { return !!FT && STG && FT.has(ftR()) && !(typeof zen !== "undefined" && zen) && gaze < 0.01; };
   function frame(now) {
     if (lastNow && now - lastNow < 200 && !window.__prLock && !ay) { prQ.n++; prQ.s += now - lastNow; if (prQ.n >= 90) { var av = prQ.s / prQ.n; if (POST && POST.ok && av > 24 && prMax <= 1.5) { POST.ok = false; renderer.setSize(W, H); } var nx0 = av > 40 ? 1.5 : av > 22 ? Math.max(1.5, prMax - 0.5) : prMax; if (nx0 < prMax) { prMax = nx0; prQ.lock = true; renderer.setPixelRatio(prMax); resize(); } else if (!prQ.lock && av < 17.6 && prMax < prTop && ++prQ.ok >= 3) { prQ.ok = 0; prMax = Math.min(prTop, prMax + 0.5); renderer.setPixelRatio(prMax); resize(); } else if (av >= 17.6) prQ.ok = 0; prQ.n = prQ.s = 0; } }   // 1コマ 22ms を超える時は 0.5 ずつ下げる（滑らかさが先）
@@ -11243,13 +11266,24 @@ void main() { vec2 u = vU; float b = 0.012 + 0.030 * u.y;
       var base = cellPos(i); m.position.copy(base);
       var dT = drop ? dropAt(i + dispB0, now) : 1; if (dT < 0.7 && i < airMin) airMin = i;
       if (dT < 1) {
+        if (ftOn && TB.ok) {
+          if (dT > 0 && dT < 0.7) {
+            var tq = tobi(i + dispB0, base), tu = dT / 0.7, th = 1 - Math.pow(1 - tu, 2.3), ty = Math.max(base.y + tq.a, tq.y + 0.5), tr = Math.pow(1 - Math.min(1, tu / 0.86), 1.6), tv = tu < 0.5 ? 1 - Math.pow(1 - tu / 0.5, 2) : 0;
+            m.position.set(tq.x + (base.x - tq.x) * th + tq.s * Math.sin(tu * Math.PI) * 2, tu < 0.5 ? tq.y + (ty - tq.y) * tv : ty - (ty - base.y) * Math.pow((tu - 0.5) / 0.5, 2), tq.z + (base.z - tq.z) * th);
+            m.rotation.set(-Math.PI * tr, tq.r * 4 * tr, tq.r * 2 * tr); m.scale.setScalar(Math.min(1, 0.35 + tu * 4.4));
+          } else if (dT >= 0.7) {   // 石なので、つぶれない。ごく小さくはねて、かたんと止まる
+            var ts = (dT - 0.7) / 0.3, tk = (1 - ts) * (1 - ts); m.position.y = base.y + Math.abs(Math.sin(ts * Math.PI * 2)) * 0.055 * tk; m.rotation.set(Math.sin(ts * Math.PI * 3) * 0.022 * tk, 0, Math.cos(ts * Math.PI * 3) * 0.022 * tk * (i % 2 ? 1 : -1)); m.scale.setScalar(1);
+          }
+          if (dT >= 0.7 && !landQ[i + dispB0]) { landQ[i + dispB0] = 1; delete TB.q[i + dispB0]; landed(i, now); }
+          m.visible = dT > 0; return;
+        }
         var e = dT <= 0 ? 0 : dT < 0.7 ? Math.pow(dT / 0.7, 2) : 1 + Math.sin((dT - 0.7) / 0.3 * Math.PI) * 0.06 * (1 - dT);
         m.position.y = base.y + (1 - Math.min(1, e)) * 7 + (e > 1 ? (e - 1) : 0);
         m.rotation.y = (1 - Math.min(1, e)) * 0.6;
         var su = dT > 0.7 ? (dT - 0.7) / 0.3 : 0, sq = Math.sin(su * Math.PI) * (1 - su) * 0.22;   // 着地でつぶれて、ぷるんと戻る
         m.scale.set(1 + sq * 0.5, 1 - sq, 1 + sq * 0.5); m.position.y -= sq * CUBE / 2;
         if (dT >= 0.7 && !landQ[i + dispB0]) { landQ[i + dispB0] = 1; landed(i, now); }
-      } else { m.rotation.y = 0; if (m.scale.x !== 1) m.scale.set(1, 1, 1); }
+      } else { if (m.rotation.x || m.rotation.z) m.rotation.set(0, 0, 0); m.rotation.y = 0; if (m.scale.x !== 1) m.scale.set(1, 1, 1); }
       m.visible = base.y < camY + 40 && base.y > camY - (p > 1.75 ? 14 : 40);
       if (ay) { var ab = ay.q[i + dispB0], au = ab == null || i + dispB0 < ay.n - 14 ? 1 : (now - ab) / ay.ft; if (au < 1) { m.visible = au > 0; m.position.y = base.y + (1 - au * au) * (0.5 + ay.ft / 200); } }   // 空中に有るのは、いつも14個まで（塔がすき間だらけに見えない）
     });
@@ -11279,10 +11313,10 @@ void main() { vec2 u = vU; float b = 0.012 + 0.030 * u.y;
       var dd = (now - drop.dt0) / 1000;
       for (var k2 = 0; k2 < dustN; k2++) { dustP[k2 * 3] += dustV[k2][0] * dt; dustP[k2 * 3 + 1] += (dustV[k2][1] - dd * 1.5) * dt; dustP[k2 * 3 + 2] += dustV[k2][2] * dt; }
       dustG.attributes.position.needsUpdate = true; dust.material.opacity = Math.max(0, 1 - dd / 1.4);
-      if (dd > 1.6) { drop = null; dropQ = {}; landQ = {}; }
+      if (dd > 1.6) { drop = null; dropQ = {}; landQ = {}; TB.q = {}; }
     }
     for (var fi = fx.length - 1; fi >= 0; fi--) { if (fx[fi](now) === false) fx.splice(fi, 1); }
-    landFx.update(Math.min(0.05, dt || 0));
+    landFx.update(Math.min(0.05, dt || 0)); if (ftOn) hokori.update(Math.min(0.05, dt || 0), renderer.domElement.height, camera.projectionMatrix.elements[5]); else if (hokori.pts.visible) hokori.pts.visible = false;
     todayM.opacity = 0.62 + 0.28 * Math.sin(now / 650);
     if (goldLine) { goldLine.material.opacity = 0.65 + 0.3 * Math.sin(now / 400); }
     var gp = 0.5 + 0.5 * Math.sin(now / 520); ghostM.opacity = 0.03 + 0.05 * gp; ghostE.opacity = 0.3 + 0.35 * gp;   /* 次の置き場は、もやの箱でなく金の線で（10/29 透明に） */
@@ -11314,7 +11348,7 @@ void main() { vec2 u = vU; float b = 0.012 + 0.030 * u.y;
       var fT = tower.visible ? blocks.length : 0; if (ay) { var aL = fT; while (aL > 0 && aL + dispB0 > ay.n - 14 && now - (ay.q[aL - 1 + dispB0] || -1e9) < ay.ft) aL--; fT = aL; } var fF = Math.floor((drop ? Math.min(fT, airMin) : fT) / 12), sk2 = tower.visible && dispB0 > 0;
       FT.cam(camera, W, H, ftA + (shake > 0.001 ? (Math.random() - 0.5) * 0.004 * shake : 0), ftL, rZ);
       FT.bands.forEach(function (b, bi) { b.visible = bi <= fF && (fT > bi * 12 || bi === 0) ; b.position.set(1, bi + 0.002, 1.5); });
-      var dq = null; if (drop && meshes[lastIdx]) { var dm = meshes[lastIdx], dh = dm.position.y - cellPos(lastIdx).y; if (dh > 0.02) dq = { x: dm.position.x, z: dm.position.z, h: dh }; }
+      TB.eye.copy(camera.position); TB.pi.copy(camera.projectionMatrixInverse); TB.mw.copy(camera.matrixWorld); TB.ok = true; var dq = null, dqi = airMin < 1e9 ? airMin : lastIdx; if (drop && meshes[dqi] && meshes[dqi].visible) { var dm = meshes[dqi], dh = dm.position.y + tower.position.y - CUBE / 2; if (dm.position.y - cellPos(dqi).y > 0.02) dq = { x: dm.position.x, z: dm.position.z, h: dh }; }
       FT.shade(fT, sk2, dq); FT.tick(now); if (FT.chalk && (now - (FT._cq || 0) > 400 || FT._con)) { FT._cq = now; var ky = window.TW_KYOU ? window.TW_KYOU() : null; FT._con = FT.chalk(ky == null ? 999 : ky, now); } OBI.forEach(function (b) { b.visible = false; }); core.visible = far.visible = false; ghost.visible = false; if (TSU) TSU.g.visible = false;
     }
     var pr0 = POST && POST.ok && !ftOn; if (pr0) POST.begin();
@@ -13241,7 +13275,7 @@ document.querySelectorAll('.kigou').forEach(function(k){
 </body>
 </html>
 
-<script>window.TRI_VER="70440e9ec9";
+<script>window.TRI_VER="112ada8564";
 // ===== 積み上げ帳アプリ: 全画面の形・音の合図・留守番係 =====
 (function () {
   var root = document.documentElement;
@@ -13495,13 +13529,26 @@ document.querySelectorAll('.kigou').forEach(function(k){
   }
   document.addEventListener("touchstart", unlock, { passive: true, once: true });
   document.addEventListener("pointerdown", unlock, { once: true });
+  // 部屋のひびき（版147）: どの音も、木の部屋で鳴った様に、小さく短くひびく
+  var wet = null;
+  function hibiki(g) {
+    g.connect(ac.destination);
+    try {
+      if (!wet) {
+        var sr = ac.sampleRate, n = Math.floor(sr * 0.75), ib = ac.createBuffer(2, n, sr);
+        for (var c = 0; c < 2; c++) { var d = ib.getChannelData(c), lp = 0; for (var i = 0; i < n; i++) { var k = 0.55 - 0.35 * i / n; lp += k * ((Math.random() * 2 - 1) - lp); d[i] = lp * Math.pow(1 - i / n, 3.4) * (i < sr * 0.006 ? 0 : 1); } [0.011, 0.017, 0.023, 0.031].forEach(function (t, j) { d[Math.floor(sr * (t + c * 0.0013))] += [0.8, -0.6, 0.45, -0.3][j]; }); }
+        var cv = ac.createConvolver(), wg = ac.createGain(); cv.buffer = ib; wg.gain.value = 0.32; wet = ac.createGain(); wet.connect(cv); cv.connect(wg); wg.connect(ac.destination);
+      }
+      g.connect(wet);
+    } catch (e) {}
+  }
   function tone(f, at, dur, vol, type, f2) {
     if (!on || !ac) return;
     var t = ac.currentTime + at, o = ac.createOscillator(), g = ac.createGain();
     o.type = type || "sine"; o.frequency.setValueAtTime(f, t);
     if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + dur + 0.05);
+    o.connect(g); hibiki(g); o.start(t); o.stop(t + dur + 0.05);
   }
   function noise(at, dur, vol, hp) {
     if (!on || !ac) return;
@@ -13509,8 +13556,17 @@ document.querySelectorAll('.kigou').forEach(function(k){
     for (var i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3);
     var s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
     s.buffer = b; f.type = "highpass"; f.frequency.value = hp || 1800; g.gain.value = vol;
-    s.connect(f); f.connect(g); g.connect(ac.destination); s.start(ac.currentTime + at);
+    s.connect(f); f.connect(g); hibiki(g); s.start(ac.currentTime + at);
   }
+  // 石が飛ぶ時の、小さな風の音（低い所から高い所へ。版147）
+  window.TW_KAZE = function () {
+    if (!on || !ac) return;
+    var dur = 0.34, n = Math.floor(ac.sampleRate * dur), b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0), t = ac.currentTime;
+    for (var i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * i / n);
+    var s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+    s.buffer = b; f.type = "bandpass"; f.Q.value = 1.1; f.frequency.setValueAtTime(420, t); f.frequency.exponentialRampToValueAtTime(1500, t + dur * 0.55); f.frequency.exponentialRampToValueAtTime(700, t + dur); g.gain.value = 0.10;
+    s.connect(f); f.connect(g); hibiki(g); s.start(t);
+  };
   // 塔のゲーム（game.js）が使う音と札
   window.TW_TONE = tone; window.TW_NOISE = noise; window.TW_TOAST = showToast; window.TW_UNLOCK = unlock;
   window.TW_SOUND_ON = function () { return on; };
@@ -14232,6 +14288,7 @@ window.TW_KINPAKU = "a/d559cb5a3019da.webp";
     var o = queue.shift(); if (!o) { busy = false; if (window.TW_SK_BACK) window.TW_SK_BACK(); return; }
     busy = true; if (window.TW_SK_HIDE) window.TW_SK_HIDE();
     cel.className = "tg-cel " + (o.cls || ""); cel.innerHTML = (o.icon || "") + '<i>' + o.top + '</i><b>' + o.big + '</b>' + (o.sub ? '<span>' + o.sub + '</span>' : "");
+    cel.style.top = window.TW_FOTO && !/ mk/.test(o.cls || "") ? "65%" : "";   // 写真の部屋では下寄り: 窓の花火と、塔の一番上の石が見える
     void cel.offsetWidth; cel.classList.add("on");
     if (o.conf) confetti(Math.round(o.conf * 0.22), o.colors || ["#f2c14e", "#fff1b8", "#ffffff", "#e3a63a", "#ffd98a", "#c9892a"]);   // 12/19 UI v4: 金と白だけ・数は6割（色とりどりで安っぽく見えた）
     if (o.sound) o.sound();
@@ -14252,8 +14309,10 @@ window.TW_KINPAKU = "a/d559cb5a3019da.webp";
   // ---- 音 ----
   function T(f, at, dur, vol, type, f2) { if (window.TW_TONE) window.TW_TONE(f, at, dur, vol, type, f2); }
   function N(at, dur, vol, hp) { if (window.TW_NOISE) window.TW_NOISE(at, dur, vol, hp); }
-  function sLand(k) { if (window.TW_UNLOCK) window.TW_UNLOCK(); N(0, 0.05, 0.3, 2400); T(170 + k * 12, 0, 0.16, 0.12, "sine", 85); T(1320 + k * 90, 0, 0.08, 0.05, "triangle", 990); }
-  function sCoin(k) { T(1318.5 * Math.pow(1.06, k), 0.02, 0.12, 0.05, "square"); T(1975.5 * Math.pow(1.06, k), 0.1, 0.35, 0.05, "square"); }
+  // 版147: 石が石に当たる音（どすん＋こつん）と、1つごとに上がる 木琴の様な音（前は電子の「ピコン」だった）
+  function sLand(k, last) { if (window.TW_UNLOCK) window.TW_UNLOCK(); var v = last ? 1 : 0.72, p = 1 + ((k * 37) % 11 - 5) * 0.012; T(104 * p, 0, last ? 0.26 : 0.17, 0.30 * v, "sine", 44); T(236 * p, 0, last ? 0.12 : 0.085, 0.17 * v, "triangle", 122); T(640 * p, 0, 0.055, 0.13 * v, "sine", 590); T(1190 * p, 0, 0.038, 0.085 * v, "sine"); T(2410 * p, 0, 0.022, 0.05 * v, "sine"); N(0, 0.014, 0.26 * v, 2600); N(0.004, 0.10, 0.045 * v, 1200); }
+  var OTO = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.51, 1567.98, 1760];
+  function sCoin(k) { var f = OTO[k < 10 ? k : 5 + (k - 10) % 5]; T(f, 0.015, 0.55, 0.075, "sine"); T(f * 3.93, 0.015, 0.09, 0.022, "sine"); T(f * 2, 0.015, 0.22, 0.018, "triangle"); }
   function sFloor() { [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach(function (f, i) { T(f, i * 0.09, 1.3 - i * 0.12, 0.08, "triangle"); }); [1046.5, 1318.5, 1568].forEach(function (f) { T(f, 0.5, 1.8, 0.05, "sine"); }); N(0.45, 0.9, 0.07, 5000); }
   function sMedal() { [783.99, 987.77, 1174.66, 1567.98].forEach(function (f, i) { T(f, i * 0.12, 0.9, 0.08, "square"); }); [1567.98, 1975.53, 2349.32].forEach(function (f) { T(f, 0.55, 1.6, 0.04, "sine"); }); }
   // 箱のふた（木）→ メダルが収まる（金属）→ 上のメダルほど、和音が高く長い
@@ -14298,12 +14357,16 @@ window.TW_KINPAKU = "a/d559cb5a3019da.webp";
     last = s;
   }, false);
   var flushT = 0;
-  function flush() { clearTimeout(flushT); countTo(last ? last.today : 0); var p = pend; pend = []; p.forEach(celebrate); }
+  var pendF = [], flushF = 0;   // 階の札は、最後の石が着くまで待つ（版147: 積まれる所を札でかくさない）
+  function flush() { clearTimeout(flushT); countTo(last ? last.today : 0); clearTimeout(flushF); flushF = setTimeout(function () { var p = pendF.concat(pend); pendF = []; pend = []; p.forEach(celebrate); }, document.getElementById("t-sora") && window.TW_FOTO ? 760 : 0); }
+  var tobuT = 0;
+  window.addEventListener("sora-tobu", function () { var n = performance.now(); if (n - tobuT < 110) return; tobuT = n; if (window.TW_KAZE) window.TW_KAZE(); }, false);
   window.addEventListener("sora-land", function (e) {
     var d = e.detail || {};
-    sLand(landK); sCoin(landK); landK = d.last ? 0 : landK + 1;
+    sLand(landK, d.last); sCoin(landK); landK = d.last ? 0 : landK + 1;
     pop(d.at, d.type);
-    if (d.floor) celebrate({ cls: "floor", top: "階が完成", big: d.floor + "階", sub: "合計 " + hm(d.floor * 60, true) + "・Lv." + (d.floor + 1) + " へ", conf: 160, sound: sFloor, ms: 2800 });
+    if (!d.last && last && shown != null && shown + 5 <= last.today) { shown += 5; paintTime(shown); }   // 石が1つ着くたびに、今日の分が 5分ずつ増える
+    if (d.floor) pendF.push({ cls: "floor", top: "階が完成", big: d.floor + "階", sub: "合計 " + hm(d.floor * 60, true) + "<br>Lv." + (d.floor + 1) + " へ", conf: 160, sound: sFloor, ms: 2800 });
   }, false);
 
   // ===== 人生の段階（10/31 CEO「目標と連動して、積めばステージが変わる」・札で「本物の時期にそろえる」）=====
@@ -14479,6 +14542,7 @@ window.TW_KINPAKU = "a/d559cb5a3019da.webp";
   setTimeout(function () {
     var n = 0; try { if (window.localStorage.getItem("tw-ay")) return; n = +(window.localStorage.getItem("tw-ay-n") || 0); } catch (e) { return; }
     if (n >= 3) return; var b = document.createElement("button"); b.type = "button"; b.className = "ay-s"; b.hidden = true; b.innerHTML = "<i></i>はじめから 今日まで"; document.body.appendChild(b);
+    window.addEventListener("sora-tobu", function () { if (!b.hidden) { b.hidden = true; clearInterval(iv); } }, false);   // 石が飛ぶ時は、場所をあける
     b.onclick = function (e) { e.stopPropagation(); up = 99; b.hidden = true; clearInterval(iv); if (window.TW_UNLOCK) window.TW_UNLOCK(); if (window.TW_AYUMI) window.TW_AYUMI(); };
     var k = 0, up = 0, iv = setInterval(function () {
       if (!b.hidden) { if (++up > 17 || document.body.classList.contains("tw-ay")) { b.hidden = true; clearInterval(iv); } return; }   // 出ているのは 合わせて12秒
