@@ -1479,29 +1479,57 @@ body.hako .tg-cel.all4 b{font-size:36px}
 /* 版141: 見学の札を小さく・うすく（部屋の絵が よく見える様に） */
 body.app .sora-pv{padding:8px 12px 9px;gap:0;background:rgba(14,16,22,.66);border-color:rgba(255,255,255,.26);border-radius:14px;bottom:calc(env(safe-area-inset-bottom) + 142px)!important}
 body.app .sora-pv i{font-size:10px;letter-spacing:.14em}body.app .sora-pv b{font-size:18px}body.app .sora-pv span{font-size:11px}body.app .sora-pv button{margin-top:5px;font-size:12.5px;padding:7px 12px}
-/* 版142: 全部の高さ = ふつうの町と比べる */
+/* 版142: 全部の高さ = ふつうの町と比べる（版145: 種類の札も同じ名前 tk- を使うので、必ず .tk の中だけに効かせる） */
 .tk{position:fixed;inset:0;z-index:60;background:#c9d6e2;font-family:"M PLUS 1",var(--body);touch-action:none;user-select:none;-webkit-user-select:none}
-.tk[hidden]{display:none!important}.tk canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.tk-h{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 12px) 14px 26px;display:grid;justify-items:center;gap:0;color:#fff;text-align:center;background:linear-gradient(180deg,rgba(14,20,32,.72),rgba(14,20,32,.46) 62%,rgba(14,20,32,0));pointer-events:none}
-.tk-h i{font-style:normal;font-size:13px;font-weight:700}.tk-h b{font-size:32px;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums}.tk-h span{font-size:14px;font-weight:700}
-.tk-k{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 78px);display:flex;justify-content:center;gap:6px;padding:0 10px}
-.tk-k button{flex:1 1 0;max-width:74px;min-height:40px;border:0;border-radius:12px;background:rgba(14,18,26,.62);color:#fff;font:700 13px "M PLUS 1",var(--body)}.tk-k button.on{background:#fff;color:#14203c}
-.tk-b{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 18px);display:flex;justify-content:center;gap:10px;padding:0 12px}
-.tk-b button{flex:1 1 0;max-width:180px;min-height:48px;border-radius:14px;border:0;font:800 16px "M PLUS 1",var(--body);background:rgba(14,18,26,.72);color:#fff}.tk-b .tk-x{background:#fff;color:#14203c}
+.tk[hidden],.tk [hidden]{display:none!important}.tk canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tk .tk-h{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 12px) 14px 26px;display:grid;justify-items:center;gap:0;color:#fff;text-align:center;background:linear-gradient(180deg,rgba(14,20,32,.72),rgba(14,20,32,.46) 62%,rgba(14,20,32,0));pointer-events:none}
+.tk .tk-h i{font-style:normal;font-size:13px;font-weight:700}.tk .tk-h b{font-size:32px;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums}.tk .tk-h span{font-size:14px;font-weight:700}
+.tk .tk-k{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 78px);display:flex;justify-content:center;gap:6px;padding:0 10px}
+.tk .tk-k button{flex:1 1 0;max-width:74px;min-height:40px;border:0;border-radius:12px;background:rgba(14,18,26,.62);color:#fff;font:700 13px "M PLUS 1",var(--body)}.tk .tk-k button.on{background:#fff;color:#14203c}
+.tk .tk-b{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 18px);display:flex;justify-content:center;gap:10px;padding:0 12px}
+.tk .tk-b button{flex:1 1 0;max-width:180px;min-height:48px;border-radius:14px;border:0;font:800 16px "M PLUS 1",var(--body);background:rgba(14,18,26,.72);color:#fff}.tk .tk-b .tk-x{background:#fff;color:#14203c}
 /* 版142 「合計」の札を押すと、町と高さを比べる絵へ */
 body.app .sora-meter .sm-now{pointer-events:auto;cursor:pointer;border:9px solid transparent;background-clip:padding-box;box-shadow:none;filter:drop-shadow(0 2px 4px rgba(0,0,0,.45));right:-9px!important;bottom:-46px!important;padding:4px 9px!important;border-radius:20px;touch-action:manipulation}
 body.app .sora-meter .sm-now::after{content:" ›";font-weight:800}
 body.app .sora-meter .sm-now:active{filter:brightness(1.15)}
 body.app.tw-zen .sora-meter .sm-now,body.app.tw-hud-big .sora-meter .sm-now{pointer-events:none}
 /* 版143 種類ごと = 町の空き地に、種類の数だけ塔が並ぶ */
-.tk-c{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 100px);display:grid;gap:5px;padding:0 8px;pointer-events:none}.tk-c[hidden]{display:none!important}
-.tk-c div{min-width:0;background:rgba(14,18,26,.76);color:#fff;border-radius:10px;padding:5px 2px 6px;text-align:center;line-height:1.25}
-.tk-c b{display:block;font-size:13px;font-weight:800;overflow-wrap:anywhere}.tk-c i{font-style:normal;margin-right:3px;font-size:11px}.tk-c span{display:block;font-size:12px;font-weight:700}.tk-c u{text-decoration:none;white-space:nowrap}
+.tk .tk-c{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 100px);display:grid;gap:5px;padding:0 8px;pointer-events:none}.tk .tk-c[hidden]{display:none!important}
+.tk .tk-c div{min-width:0;background:rgba(14,18,26,.76);color:#fff;border-radius:10px;padding:5px 2px 6px;text-align:center;line-height:1.25}
+.tk .tk-c b{display:block;font-size:13px;font-weight:800;overflow-wrap:anywhere}.tk .tk-c i{font-style:normal;margin-right:3px;font-size:11px}.tk .tk-c span{display:block;font-size:12px;font-weight:700}.tk .tk-c u{text-decoration:none;white-space:nowrap}
 
 /* 版144 石に さわると、その日の 記録が出る */
 .ishi{position:absolute;z-index:6;width:max-content;max-width:300px;white-space:nowrap;box-sizing:border-box;padding:9px 12px 10px 34px;border-radius:12px;background:rgba(14,18,26,.93);color:#fff;pointer-events:none;opacity:0;transform:translateY(8px);transition:opacity .18s,transform .22s;box-shadow:0 0 0 1px rgba(255,214,130,.55),0 8px 22px rgba(0,0,0,.45);line-height:1.35}
 body.ishi-on .tg-shiki{opacity:0!important;transition:opacity .15s}
 .ishi.on{opacity:1;transform:none}.ishi i{position:absolute;left:12px;top:15px;width:14px;height:14px;border-radius:3px;box-shadow:0 0 0 1.5px rgba(255,255,255,.75)}.ishi b{display:block;font-size:16px;color:#ffe3a0}.ishi span{display:block;font-size:19px;font-weight:800}.ishi u{display:block;text-decoration:none;font-size:13px;color:#dfe5f0}
+
+/* 版145 はじめから 今日まで */
+.ay{position:fixed;inset:0;z-index:70;color:#fff;font-family:"M PLUS 1",var(--body);touch-action:none}
+.ay[hidden],.ay [hidden]{display:none!important}
+body.tw-ay>*:not(.ay){pointer-events:none}
+body.tw-ay *{visibility:hidden}
+body.tw-ay canvas.sora-3d,body.tw-ay .ay,body.tw-ay .ay *{visibility:visible}
+.ay-h{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 18px) 14px 34px;display:grid;justify-items:center;text-align:center;background:linear-gradient(180deg,rgba(10,12,18,.82),rgba(10,12,18,.5) 64%,rgba(10,12,18,0));transition:opacity .35s}
+.ay-h i{font-style:normal;font-size:15px;font-weight:700;color:#ffe3a0}
+.ay-h b{font-size:40px;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums}
+.ay-h span{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
+.ay.fin .ay-h{opacity:0;transition:opacity .12s}
+.ay-e{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 26px);transform:translateX(-50%);width:min(330px,calc(100vw - 32px));box-sizing:border-box;padding:14px 12px 15px;border-radius:18px;display:grid;justify-items:center;gap:1px;text-align:center;background:rgba(14,18,26,.86);box-shadow:0 0 0 1px rgba(255,214,130,.55),0 10px 30px rgba(0,0,0,.5);animation:ayIn .5s .14s cubic-bezier(.2,.8,.2,1) both}
+.ay-e i{font-style:normal;font-size:15px;font-weight:700;color:#ffe3a0}
+.ay-e b{font-size:36px;font-weight:800;line-height:1.25;font-variant-numeric:tabular-nums}
+.ay-e span{font-size:19px;font-weight:800}
+.ay-e u{text-decoration:none;font-size:14px;font-weight:700;color:#dfe5f0;margin-top:4px}
+@keyframes ayIn{from{opacity:0;transform:translate(-50%,14px)}to{opacity:1;transform:translate(-50%,0)}}
+.ay-g{position:absolute;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 84px);width:calc(100% - 32px);height:104px}
+.ay::after{content:"";position:absolute;left:0;right:0;bottom:0;height:250px;background:linear-gradient(0deg,rgba(10,12,18,.88),rgba(10,12,18,.62) 55%,rgba(10,12,18,0));z-index:-1;visibility:visible}
+.ay-b{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 18px);display:flex;justify-content:center;gap:10px;padding:0 16px}
+.ay-b button{flex:1 1 0;max-width:180px;min-height:48px;border-radius:14px;border:0;font:800 16px "M PLUS 1",var(--body);background:rgba(255,255,255,.16);color:#fff}
+.ay.fin .ay-b .ay-x{background:#fff;color:#14203c}
+.tw-log .tl-ay{display:block;width:100%;min-height:48px;margin:0 0 12px;border-radius:12px;border:1px solid rgba(242,207,124,.55);background:rgba(242,207,124,.12);color:#ffe3a0;font:800 16px "M PLUS 1",var(--body)}
+.tk .tk-b button{padding:0 4px}
+.ay-s{position:fixed;z-index:18;min-height:48px;padding:0 16px 0 13px;border-radius:24px;border:0;display:flex;align-items:center;gap:9px;white-space:nowrap;font:800 16px "M PLUS 1",var(--body);color:#14203c;background:rgba(255,255,255,.95);box-shadow:0 3px 14px rgba(0,0,0,.45);animation:ayS .45s ease-out}
+.ay-s[hidden]{display:none!important}.ay-s i{width:0;height:0;border-left:13px solid #2f6df0;border-top:8px solid transparent;border-bottom:8px solid transparent}
+@keyframes ayS{from{opacity:0}to{opacity:1}}
 
 </style>
 </head>
@@ -7418,10 +7446,11 @@ window.TAKASA_E={"Z": {"Z1": {"g": 2270, "p": 22, "x": 552, "max": 95, "n": "100
   function txt(m) { return m >= 60 ? Math.floor(m / 60) + "時間" + (m % 60 ? m % 60 + "分" : "") : m + "分"; }
   function make() {
     el = document.createElement("div"); el.className = "tk"; el.hidden = true;
-    el.innerHTML = '<canvas></canvas><div class="tk-h"><i>1時間 ＝ 1メートル</i><b></b><span></span></div><div class="tk-c" hidden></div><div class="tk-k"></div><div class="tk-b"><button type="button" class="tk-x">部屋へ戻る</button><button type="button" class="tk-s">種類ごと</button></div>';
+    el.innerHTML = '<canvas></canvas><div class="tk-h"><i>1時間 ＝ 1メートル</i><b></b><span></span></div><div class="tk-c" hidden></div><div class="tk-k"></div><div class="tk-b"><button type="button" class="tk-x">部屋へ戻る</button><button type="button" class="tk-s">種類ごと</button><button type="button" class="tk-a">はじめから</button></div>';
     document.body.appendChild(el); cv = el.querySelector("canvas"); cx = cv.getContext("2d");
     el.querySelector(".tk-x").onclick = function (e) { e.stopPropagation(); close(); };
     el.querySelector(".tk-s").onclick = function (e) { e.stopPropagation(); if (on) wake(on.sp ? null : per0()); };
+    el.querySelector(".tk-a").onclick = function (e) { e.stopPropagation(); close(); setTimeout(function () { if (window.TW_AYUMI) window.TW_AYUMI(); }, 60); };
     var y0 = null; cv.addEventListener("pointerdown", function (e) { y0 = [e.clientY, on.py]; if (on.t < on.T) { on.t = on.T; } }); window.addEventListener("pointermove", function (e) { if (y0 && on) { on.py = y0[1] + (e.clientY - y0[0]); } }); window.addEventListener("pointerup", function () { y0 = null; });
     window.addEventListener("resize", function () { if (on) size(); });
   }
@@ -7512,7 +7541,7 @@ window.TAKASA_E={"Z": {"Z1": {"g": 2270, "p": 22, "x": 552, "max": 95, "n": "100
     [].forEach.call(el.querySelectorAll(".tk-k button"), function (b) { b.classList.toggle("on", b.dataset.k === k); });
   }
   function open(o) {   // o: { min: 分, b: 石の並び, col: 色, split: 種類ごとを開く, next: [名前, 時間] }
-    if (!el) make(); el.querySelector(".tk-c").hidden = true; el.querySelector(".tk-s").textContent = "種類ごと"; on = { m: o.min / 60, b: o.b, col: o.col, split: o.split, l: 0, py: 0 }; size(); hitotsu(true);
+    if (!el) make(); el.querySelector(".tk-c").hidden = true; el.querySelector(".tk-a").hidden = !(window.TW_AYUMI_OK && window.TW_AYUMI_OK()); el.querySelector(".tk-s").textContent = "種類ごと"; on = { m: o.min / 60, b: o.b, col: o.col, split: o.split, l: 0, py: 0 }; size(); hitotsu(true);
     setTimeout(function () { KEY.forEach(function (q) { img(q, E[q]); }); }, 6000);
   }
   function hitotsu(first) {
@@ -7564,6 +7593,7 @@ window.SORA_SUJI2 = "a/dc347c26a611a8.webp";
   var oldBtn = host.querySelector(".sora-btn"); if (oldBtn) oldBtn.remove();
 
   var renderer = new T.WebGLRenderer({ antialias: true, alpha: false, powerPreference: "high-performance" });
+  var raf = 0, rafN = 0;   // 版145: 描く順番の札（ここで1回だけ決める。後ろで決めると、先に頼んだ1コマが数えられず、2重に描いていた）
   var APP = document.body && document.body.classList.contains("app"), prTop = Math.min(window.devicePixelRatio || 1, APP ? 2.5 : 2), prMax = Math.min(prTop, 2), prQ = { n: 0, s: 0, ok: 0, lock: false }; renderer.setPixelRatio(prMax);   // 10/31 CEO「画質も上げて」: アプリは画面の細かさのまま（3倍）で描き、重い時だけ下げる   // 3倍の画面でも 2倍で描く（3倍は 2.25倍の点を描き重かった・10/29 CEO「重い」）。重い時は 1.5 へ
   renderer.outputEncoding = T.sRGBEncoding;
   renderer.debug.checkShaderErrors = false;   // 色の計算の組み立てを待たずに進む（空へを初めて開く時に 2秒止まっていた・10/29）
@@ -11060,9 +11090,10 @@ void main() { vec2 u = vU; float b = 0.012 + 0.030 * u.y;
   function dropAt(g, now) { var t = dropQ[g]; return t == null ? 1 : Math.min(1, (now - t) / 900); }
   var ftA = 0, ftL = 0, ftU = 0, ftO = 0; var ftR = function () { return preview >= 0 ? preview : Math.max(0, stCur); }; FTW = function () { return !!FT && STG && FT.has(ftR()) && !(typeof zen !== "undefined" && zen) && gaze < 0.01; };
   function frame(now) {
-    if (lastNow && now - lastNow < 200 && !window.__prLock) { prQ.n++; prQ.s += now - lastNow; if (prQ.n >= 90) { var av = prQ.s / prQ.n; if (POST && POST.ok && av > 24 && prMax <= 1.5) { POST.ok = false; renderer.setSize(W, H); } var nx0 = av > 40 ? 1.5 : av > 22 ? Math.max(1.5, prMax - 0.5) : prMax; if (nx0 < prMax) { prMax = nx0; prQ.lock = true; renderer.setPixelRatio(prMax); resize(); } else if (!prQ.lock && av < 17.6 && prMax < prTop && ++prQ.ok >= 3) { prQ.ok = 0; prMax = Math.min(prTop, prMax + 0.5); renderer.setPixelRatio(prMax); resize(); } else if (av >= 17.6) prQ.ok = 0; prQ.n = prQ.s = 0; } }   // 1コマ 22ms を超える時は 0.5 ずつ下げる（滑らかさが先）
+    if (lastNow && now - lastNow < 200 && !window.__prLock && !ay) { prQ.n++; prQ.s += now - lastNow; if (prQ.n >= 90) { var av = prQ.s / prQ.n; if (POST && POST.ok && av > 24 && prMax <= 1.5) { POST.ok = false; renderer.setSize(W, H); } var nx0 = av > 40 ? 1.5 : av > 22 ? Math.max(1.5, prMax - 0.5) : prMax; if (nx0 < prMax) { prMax = nx0; prQ.lock = true; renderer.setPixelRatio(prMax); resize(); } else if (!prQ.lock && av < 17.6 && prMax < prTop && ++prQ.ok >= 3) { prQ.ok = 0; prMax = Math.min(prTop, prMax + 0.5); renderer.setPixelRatio(prMax); resize(); } else if (av >= 17.6) prQ.ok = 0; prQ.n = prQ.s = 0; } }   // 1コマ 22ms を超える時は 0.5 ずつ下げる（滑らかさが先）
     var dt = lastNow ? Math.min(0.05, (now - lastNow) / 1000) : 0.016; lastNow = now;
     if (GEM) GEM.update(dt, now / 1000);
+    if (ay) ayStep(now, dt);
     var n = blocks.length, floors = Math.floor(n / 12), part = n % 12, topLv = floors + (part ? 1 : 0);
     camTop = STG && preview >= 0 ? 0.5 : topLv - sinkStep(now);   // 見学の間は、目の高さを下げて壁を見せる
     if (travel) {
@@ -11220,6 +11251,7 @@ void main() { vec2 u = vU; float b = 0.012 + 0.030 * u.y;
         if (dT >= 0.7 && !landQ[i + dispB0]) { landQ[i + dispB0] = 1; landed(i, now); }
       } else { m.rotation.y = 0; if (m.scale.x !== 1) m.scale.set(1, 1, 1); }
       m.visible = base.y < camY + 40 && base.y > camY - (p > 1.75 ? 14 : 40);
+      if (ay) { var ab = ay.q[i + dispB0], au = ab == null ? 1 : (now - ab) / 300; if (au < 1) { m.visible = au > 0; m.position.y = base.y + (1 - au * au) * 2.0; } }
     });
     var cut = Math.max(0, Math.floor(camY) - (p > 1.75 ? 13 : 38)), fullF = Math.floor((drop ? Math.min(n, airMin) : n) / 12);   // 落ちている間は、着いた階までの芯だけ（芯の茶色の箱が見えていた）
     if (p > 1.75) { hzU.fdLo.value = camY - 36; hzU.fdHi.value = camY - 14; } else { hzU.fdLo.value = -1e6; hzU.fdHi.value = -1e6 + 1; }
@@ -11279,7 +11311,7 @@ void main() { vec2 u = vU; float b = 0.012 + 0.030 * u.y;
     if (ftOn) {
       if (!FT.ready) { return; } FT.heya(ftR());   // 部屋の写真がそろうまで、描かない（開く時の幕の下）
       if (drag) ftU = Math.max(-0.15, Math.min(0.15, ftU + (orbit - ftO) * 0.35)); else if (!lastPtr || now - lastPtr > 5000) ftU *= Math.pow(0.45, dt); ftO = orbit; ftA += (ftU + (reduced ? 0 : 0.022 * Math.sin(now / 5200)) - ftA) * Math.min(1, dt * 9);   // 指で少し回せる。ふだんは、ゆっくりゆれる
-      var fT = tower.visible ? blocks.length : 0, fF = Math.floor((drop ? Math.min(fT, airMin) : fT) / 12), sk2 = tower.visible && dispB0 > 0;
+      var fT = tower.visible ? blocks.length : 0; if (ay) { var aL = fT; while (aL > 0 && now - (ay.q[aL - 1 + dispB0] || -1e9) < 300) aL--; fT = aL; } var fF = Math.floor((drop ? Math.min(fT, airMin) : fT) / 12), sk2 = tower.visible && dispB0 > 0;
       FT.cam(camera, W, H, ftA + (shake > 0.001 ? (Math.random() - 0.5) * 0.004 * shake : 0), ftL, rZ);
       FT.bands.forEach(function (b, bi) { b.visible = bi <= fF && (fT > bi * 12 || bi === 0) ; b.position.set(1, bi + 0.002, 1.5); });
       var dq = null; if (drop && meshes[lastIdx]) { var dm = meshes[lastIdx], dh = dm.position.y - cellPos(lastIdx).y; if (dh > 0.02) dq = { x: dm.position.x, z: dm.position.z, h: dh }; }
@@ -11391,20 +11423,19 @@ void main() { vec2 u = vU; float b = 0.012 + 0.030 * u.y;
     if (r && r.then) r.then(function () { setTimeout(warmStep, 30); }); else setTimeout(warmStep, 60);
   }
   setTimeout(function () { (window.requestIdleCallback || function (f) { setTimeout(f, 1); })(warm, { timeout: 4000 }); }, 2500);
-  var raf = 0;
   function visible() { var p = document.getElementById("t-sora"); return !p || !p.hidden; }
   var lastDraw = 0;
   function loop() {
     raf = 0; if (!visible()) return;
     var now = performance.now();
-    if (window.TAKASA && window.TAKASA.on) { raf = requestAnimationFrame(loop); return; }   // 町と高さを比べている間は、後ろの部屋を描かない
-    if (zen) { zenFrame(now); lastDraw = now; raf = requestAnimationFrame(loop); return; }   // 全部の高さを見ている間は、その絵だけを描く
+    if (window.TAKASA && window.TAKASA.on) { kick(); return; }   // 町と高さを比べている間は、後ろの部屋を描かない
+    if (zen) { zenFrame(now); lastDraw = now; kick(); return; }   // 全部の高さを見ている間は、その絵だけを描く
     // 指・移動・落ちる時は毎コマ。景色を見ているだけの時は 30コマ/秒にして電池と熱を減らす（10/29 CEO「重い」）
     // ゆっくり回って見ているだけの時は 15コマ/秒（1コマで 0.13度しか動かない）。GPU を空けて、押した時にすぐ応える（10/30 CEO「ボタンの反応がわるい」）
     if (APP || drag || travel || drop || gazeTo || fx.length || Math.abs(orbitV) > 0.0005 || now - lastPtr < 1500 || now - lastDraw > 66) { frame(now); lastDraw = now; }   // アプリは毎コマ（10/31 CEO「滑らかに」。前は見ているだけの時 15コマ/秒で、回るのがカクカクした）
-    raf = requestAnimationFrame(loop);
+    kick();   // 版145: 描く間に kick() が呼ばれた時も、次の1コマは1つだけ（前は呼ばれる度に増えて、同じ絵を1コマに3回描いていた）
   }
-  function kick() { if (!raf) raf = requestAnimationFrame(loop); }
+  function kick() { if (raf) return; var k = ++rafN; raf = requestAnimationFrame(function () { if (k === rafN) loop(); }); }   // いつも一番新しい1つだけが描く
   // タブが見えた時に動き出す
   new MutationObserver(function () { if (visible()) { resize(); kick(); } }).observe(document.getElementById("t-sora") || host, { attributes: true, attributeFilter: ["hidden"] });
 
@@ -11428,7 +11459,7 @@ void main() { vec2 u = vU; float b = 0.012 + 0.030 * u.y;
     if (!st || !st.blocks) return;
     var prev = blocks.length;
     var nNew = st.blocks.filter(function (b) { return b && !b.planned; }).length;
-    if (nNew > prev && prev > 0 && zoneAt(nNew) > zoneAt(prev)) setTimeout(function () { arrive(nNew); }, 900);
+    if (!ay && nNew > prev && prev > 0 && zoneAt(nNew) > zoneAt(prev)) setTimeout(function () { arrive(nNew); }, 900);
     blocks = st.blocks.filter(function (b) { return b && !b.planned; });
     lastIdx = typeof st.lastAddedIndex === "number" ? st.lastAddedIndex : -1;
     while (meshes.length > blocks.length) tower.remove(meshes.pop());
@@ -11648,6 +11679,7 @@ void main() { vec2 u = vU; float b = 0.012 + 0.030 * u.y;
     };
   })();
   function take(st) {
+    if (ay) ayClose();   // 映像の間に記録が変わったら、今の塔へ戻してから入れる
     if (!STG || !st || !st.blocks) return takeShown(st);
     lastFull = st;
     var full = st.blocks.filter(function (b) { return b && !b.planned; }); fullN = full.length;
@@ -11722,7 +11754,7 @@ void main() { vec2 u = vU; float b = 0.012 + 0.030 * u.y;
   // 石に さわると、その石を 積んだ日・種類・その日の時間が出て、同じ日の石が光る（版144）
   var isG = null, isM = null, isE = null, isT = 0, isRc = new T.Raycaster(), isV = new T.Vector2();
   function ishiTap(x, y) {
-    if (!W || drop || zen || preview >= 0 || !tower.visible) { if (isE) { isE.classList.remove("on"); document.body.classList.remove("ishi-on"); }; return false; }
+    if (!W || drop || ay || zen || preview >= 0 || !tower.visible) { if (isE) { isE.classList.remove("on"); document.body.classList.remove("ishi-on"); }; return false; }
     isV.set(x / W * 2 - 1, 1 - y / H * 2); isRc.setFromCamera(isV, camera); var h = isRc.intersectObjects(meshes, false)[0]; if (isG) { while (isG.children.length) isG.remove(isG.children[0]); } if (isE) { isE.classList.remove("on"); document.body.classList.remove("ishi-on"); }; isT = 0;
     var i = h ? meshes.indexOf(h.object) : -1, b = blocks[i]; if (!b || !b.date) { kick(); return false; }
     if (!isG) { isG = new T.Group(); tower.add(isG); isM = new T.MeshBasicMaterial({ color: 0xffc861, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false }); isE = document.createElement("div"); isE.className = "ishi"; isE.setAttribute("aria-live", "polite"); (cv.parentNode || document.body).appendChild(isE); }
@@ -11736,6 +11768,80 @@ void main() { vec2 u = vU; float b = 0.012 + 0.030 * u.y;
     var t0 = isT = performance.now(), a = 0, tp = t0; (function ani() { if (isT !== t0) return; var tq = performance.now(); a += Math.min(0.1, (tq - tp) / 1000); tp = tq; isM.opacity = a < 4.2 ? Math.min(1, a / 0.18) * (0.20 + 0.10 * Math.sin(a * 5.2)) * Math.min(1, (4.2 - a) / 0.6) : 0; kick(); if (a < 4.2) requestAnimationFrame(ani); else { isE.classList.remove("on"); document.body.classList.remove("ishi-on"); while (isG.children.length) isG.remove(isG.children[0]); isT = 0; } })();
     return true;
   }
+  // ===== はじめから 今日まで（版145）: 1日ずつ石が積もり、日付と合計が進む。下の棒は、その日に積んだ時間 =====
+  var ay = null, ayE = null, ayC = null;
+  function ayTx(m) { m = Math.round(m); return m >= 60 ? Math.floor(m / 60) + "時間" + (m % 60 ? m % 60 + "分" : "") : m + "分"; }
+  function ayMd(d) { return (d.getMonth() + 1) + "月" + d.getDate() + "日"; }
+  function ayMake() {
+    ayE = document.createElement("div"); ayE.className = "ay"; ayE.hidden = true; ayE.setAttribute("role", "dialog"); ayE.setAttribute("aria-label", "はじめから 今日まで");
+    ayE.innerHTML = '<div class="ay-h"><i></i><b></b><span></span></div><div class="ay-e" hidden><i>ここまで 積んだ</i><b></b><span></span><u></u></div><canvas class="ay-g"></canvas><div class="ay-b"><button type="button" class="ay-m" hidden>もう1回</button><button type="button" class="ay-x">とばす</button></div>';
+    document.body.appendChild(ayE); ayC = ayE.querySelector("canvas").getContext("2d");
+    ayE.querySelector(".ay-x").onclick = function (e) { e.stopPropagation(); if (ay && !ay.fin) { ay.t = ay.dur + 0.01; ay.skip = 1; } else ayClose(); };
+    ayE.querySelector(".ay-m").onclick = function (e) { e.stopPropagation(); ayClose(1); ayOpen(); };
+    ["pointerdown", "touchstart"].forEach(function (v) { ayE.addEventListener(v, function (e) { e.stopPropagation(); }, { passive: true }); });
+  }
+  function ayOpen() {
+    if (ay || !STG || !lastFull || !ftOn || drop || sink || sinkTo > hfCur || stagePend >= 0 || zen || preview >= 0) return false;
+    var all = lastFull.blocks.filter(function (b) { return b && !b.planned; }), D = [], q = null, N = all.length;
+    all.forEach(function (b, i) { if (!q || q.d !== b.date) { q = { d: b.date, a: i, b: i, k: {} }; D.push(q); } q.b = i + 1; q.k[b.type] = (q.k[b.type] || 0) + 1; });
+    if (D.length < 2 || N < 12) return false;
+    if (!ayE) ayMake();
+    var nd = D.length, dur = Math.max(6, Math.min(16, 4.8 + nd * 0.17)), w = D.map(function (d, i) { return 1 + 5 * Math.exp(-i / 1.1) + 6 * Math.exp(-(nd - 1 - i) / 1.1); }), sw = w.reduce(function (a, b) { return a + b; }, 0), at = 0;
+    D.forEach(function (d, i) { d.t0 = at; at += w[i] / sw * dur; d.t1 = at; });
+    var z0 = new Date(D[0].d), z1 = new Date(D[nd - 1].d); z0.setHours(0, 0, 0, 0); z1.setHours(0, 0, 0, 0); D.forEach(function (d) { var z = new Date(d.d); z.setHours(0, 0, 0, 0); d.x = Math.round((z - z0) / 864e5); });
+    ay = { D: D, N: N, all: all, dur: dur, t: -1.3, c: 0, n: 0, i: -1, q: {}, fr: N / 12 % 1, si: stCur, sp: Math.round((z1 - z0) / 864e5) + 1, mx: D.reduce(function (a, d) { return Math.max(a, d.b - d.a); }, 1), snd: 0, top: D.reduce(function (a, d) { return d.b - d.a >= a.b - a.a ? d : a; }, D[0]) };
+    if (isE) { isE.classList.remove("on"); document.body.classList.remove("ishi-on"); } if (look !== 0) { look = 0; travel = null; }
+    document.body.classList.add("tw-ay"); ayE.hidden = false; ayE.classList.remove("fin"); ayE.querySelector(".ay-e").hidden = true; ayE.querySelector(".ay-m").hidden = true; ayE.querySelector(".ay-x").textContent = "とばす";
+    ayE.querySelector(".ay-h i").textContent = "はじめの 日"; ayE.querySelector(".ay-h b").textContent = ayMd(D[0].d); ayE.querySelector(".ay-h span").textContent = "0分";
+    ayShow(0, 0, performance.now()); ayGraph(); kick(); return true;
+  }
+  function ayShow(n, b0, now) {
+    var A = ay; for (var g = A.n; g < n; g++) A.q[g] = now + Math.min(260, (g - A.n) * 16);
+    A.n = n; fullN = n; dispB0 = b0; hfCur = b0 / 12; rimG.visible = b0 > 0; stCur = Math.min(A.si, stageOf(n));
+    takeShown({ blocks: A.all.slice(b0, n), lastAddedIndex: -1 }, 0); kinSet(n, false);
+  }
+  function ayStep(now, dt) {
+    var A = ay, D = A.D, L = D.length - 1; if (!A.fin) A.t += reduced ? 99 : dt;
+    var i0 = A.i; while (A.i < L && A.t >= D[A.i + 1].t0) A.i++;
+    if (A.i !== i0) {
+      var d = D[A.i]; ayE.querySelector(".ay-h i").textContent = A.i === L ? "いちばん 新しい 日" : (A.i + 1) + "日め"; ayE.querySelector(".ay-h b").textContent = ayMd(d.d);
+      if (window.TW_TONE && !A.skip && now - A.snd > 105) { A.snd = now; var sc = [0, 2, 4, 7, 9], k = Math.floor(A.i / Math.max(1, L) * 14); window.TW_TONE(261.6 * Math.pow(2, (sc[k % 5] + 12 * Math.floor(k / 5)) / 12), 0, 0.42, 0.035, "sine"); window.TW_TONE(96, 0, 0.07, 0.06, "sine", 60); }
+    }
+    var nf = 0; if (A.i >= 0) { var e = D[A.i], u = Math.max(0, Math.min(1, (A.t - e.t0) / ((e.t1 - e.t0) * (A.i === L || A.i < 2 ? 0.6 : 0.9)))); nf = e.a + (e.b - e.a) * u; } if (A.t >= A.dur) nf = A.N;
+    var n = Math.floor(nf + 1e-6), ct = Math.max(0, nf / 12 - KEEP - A.fr); A.c = A.t >= A.dur + 0.5 || A.skip || reduced ? ct : A.c + (ct - A.c) * (1 - Math.exp(-dt * 9)); A.c = Math.max(A.c, ct - 1.5); if (Math.abs(ct - A.c) < 1e-3) A.c = ct;   // 床の上は、いつも5階くらいまで（石を作りすぎない）
+    var b0 = Math.min(Math.floor(A.c + 1e-6), Math.floor(n / 12)) * 12;
+    if (n !== A.n || b0 !== dispB0) { ayShow(n, b0, now); ayE.querySelector(".ay-h span").textContent = ayTx(n * 5); }
+    tower.position.y = -Math.max(0, A.c - b0 / 12); shadowKey = "";
+    var zk = Math.max(0, Math.min(1, A.t / A.dur)); rZ.z = 1 + 0.20 * (1 - zk * zk * (3 - 2 * zk)); rZ.cx = W / 2; rZ.cy = H * 0.60; rClamp();
+    if (A.t <= A.dur + 0.1 || !A.gr) { ayGraph(); A.gr = A.t > A.dur; }
+    if (!A.fin && A.t >= A.dur + 0.65) ayFin(now);
+  }
+  function ayFin(now) {
+    var A = ay; A.fin = 1; rZ.z = 1; ayE.classList.add("fin"); var q = ayE.querySelector(".ay-e"); q.hidden = false; q.querySelector("b").textContent = ayTx(A.N * 5); q.querySelector("span").textContent = A.D.length + "日 積んだ"; q.querySelector("u").textContent = "いちばん 積んだ日 " + ayMd(A.top.d) + "・" + ayTx((A.top.b - A.top.a) * 5);
+    ayE.querySelector(".ay-m").hidden = false; ayE.querySelector(".ay-x").textContent = "部屋へ戻る"; ayGraph();
+    if (FT && ftOn) for (var f = 0; f < 4; f++) (function (f) { setTimeout(function () { if (ay === A) { FT.pulse(tower.localToWorld(new T.Vector3(1, f + 0.5, 3.4)), performance.now()); kick(); } }, f * 170); })(f);
+    if (window.TW_TONE) [523.3, 659.3, 784, 1046.5].forEach(function (h, j) { window.TW_TONE(h, j * 0.12, 1.3, 0.045, "sine"); });
+    try { window.localStorage.setItem("tw-ay", "1"); } catch (e) {}
+  }
+  function ayGraph() {   // 下の棒: 横が日・高さがその日の時間・色が種類。休んだ日は、そのまま空ける
+    var A = ay, cv2 = ayC.canvas, w = cv2.clientWidth, h = cv2.clientHeight, r = Math.min(3, window.devicePixelRatio || 1); if (!w) return; if (cv2.width !== Math.round(w * r)) { cv2.width = Math.round(w * r); cv2.height = Math.round(h * r); }
+    var x = ayC, sw = Math.min(16, (w - 4) / A.sp), x0 = (w - sw * A.sp) / 2, bw = Math.max(1, sw * (sw > 4 ? 0.74 : 0.86)), base = h - 20, top = 4; x.setTransform(r, 0, 0, r, 0, 0); x.clearRect(0, 0, w, h);
+    x.fillStyle = "rgba(255,255,255,.55)"; x.fillRect(x0, base, sw * A.sp, 1);
+    A.D.forEach(function (d, i) {
+      if (i > A.i) return; var X = x0 + d.x * sw + (sw - bw) / 2, y = base, on = i === A.i && !A.fin, k = i === A.i && A.t < A.dur ? Math.max(0.05, Math.min(1, (A.t - d.t0) / Math.max(0.06, (d.t1 - d.t0) * 0.6))) : 1;
+      Object.keys(d.k).forEach(function (t) { var hh = d.k[t] / A.mx * (base - top) * k; y -= hh; x.fillStyle = kindCol(t); x.fillRect(X, y, bw, Math.max(1, hh - 0.6)); });
+      if (on || A.fin && d === A.top) { x.fillStyle = "#ffe3a0"; x.fillRect(X, y - 3, bw, 2); }
+    });
+    x.font = '700 12px "M PLUS 1",sans-serif'; x.textBaseline = "top"; var lx = -99, z = new Date(A.D[0].d); z.setHours(0, 0, 0, 0);
+    for (var j = 0; j < A.sp; j++) { var c = new Date(z); c.setDate(c.getDate() + j); if (j && c.getDate() !== 1) continue; var X2 = x0 + j * sw, tx = (c.getMonth() + 1) + "月", tw = x.measureText(tx).width; if (X2 < lx + 8 || X2 + tw > w) continue; if (!j && A.sp > 40) { var nx = new Date(c.getFullYear(), c.getMonth() + 1, 1); if ((nx - c) / 864e5 * sw < tw + 8) continue; } x.fillStyle = "rgba(255,255,255,.55)"; x.fillRect(X2, base, 1, 5); x.fillStyle = "#fff"; x.fillText(tx, X2, base + 6); lx = X2 + tw; }
+  }
+  function ayClose(again) {
+    var A = ay; if (!A) return; ay = null; tower.position.y = 0; rZ.z = 1; stCur = A.si; fullN = A.N; hfCur = Math.max(0, Math.floor(A.N / 12) - KEEP); dispB0 = hfCur * 12; rimG.visible = dispB0 > 0;
+    takeShown({ blocks: A.all.slice(dispB0), lastAddedIndex: -1 }, 0); kinSet(A.N, false); shadowKey = "";
+    if (!again) { ayE.hidden = true; document.body.classList.remove("tw-ay"); if (window.TW_GUARD) window.TW_GUARD(); } kick();
+  }
+  window.TW_AYUMI_OK = function () { if (!STG || !lastFull || !ftOn) return false; var d = {}, m = 0, n = 0; lastFull.blocks.forEach(function (b) { if (!b || b.planned) return; n++; if (!d[+b.date || b.date]) { d[+b.date || b.date] = 1; m++; } }); return m >= 2 && n >= 12; };   // 2日ぶん・1時間より少ない時は、声をかけない
+  window.TW_AYUMI = ayOpen; window.SORA3D_AY = function () { return ay; };
   function up(e) { if (drag && kinTap && e && e.type === "pointerup" && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 8 && performance.now() - drag.t < 450) { var cr = cv.getBoundingClientRect(); if (!kinTap(e.clientX - cr.left, e.clientY - cr.top)) ishiTap(e.clientX - cr.left, e.clientY - cr.top); } if (drag && performance.now() - drag.lt > 90) lookV = 0; drag = null; }
   cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
   cv.style.touchAction = "none";
@@ -13133,7 +13239,7 @@ document.querySelectorAll('.kigou').forEach(function(k){
 </body>
 </html>
 
-<script>window.TRI_VER="bb70bbccde";
+<script>window.TRI_VER="7dfdcea86d";
 // ===== 積み上げ帳アプリ: 全画面の形・音の合図・留守番係 =====
 (function () {
   var root = document.documentElement;
@@ -13264,7 +13370,7 @@ document.querySelectorAll('.kigou').forEach(function(k){
       var parts = Object.keys(sum[i]).sort(function (a, b) { return b - a; }).map(function (m) { return m + "分×" + sum[i][m]; });
       h += '<div class="tl-k"><i style="color:' + k.c + '">' + k.m + '</i><b>' + k.n + '</b><span>' + (ad[i] || 0) + '分</span><small>' + (parts.join("・") || "記録なし") + '</small></div>';
     });
-    h += '</div><div class="tl-list">';
+    h += '</div>' + (window.TW_AYUMI_OK && window.TW_AYUMI_OK() ? '<button type="button" class="tl-ay">はじめから 今日まで 見る</button>' : '') + '<div class="tl-list">';
     if (!tod.length) h += '<p class="tl-none">今日はまだ入れていません。</p>';
     tod.slice().reverse().forEach(function (i, n) {
       var it = L.log[i], k = KN[it[1]];
@@ -13291,6 +13397,7 @@ document.querySelectorAll('.kigou').forEach(function(k){
   sheet.addEventListener("click", function (e) {
     var t = e.target; syncKN();
     if (t.closest(".tl-x")) { closeLog(); return; }
+    if (t.closest(".tl-ay")) { closeLog(); unlock(); if (!(window.TW_AYUMI && window.TW_AYUMI())) showToast("2日ぶん 積むと、見られます", 2400); return; }
     if (t.closest(".tl-no")) { paintLog(); return; }
     var y = t.closest(".tl-yes");
     if (y) {   // 取り消す（どの記録かは、時刻・種類・分で探し直す。並びが変わっても別の記録を消さない）
@@ -14364,8 +14471,25 @@ window.TW_KINPAKU = "a/d559cb5a3019da.webp";
   }
   var skEl = document.createElement("div"); skEl.className = "tg-shiki"; skEl.setAttribute("data-awase", "soto"); skEl.hidden = true;
   skEl.innerHTML = '<i>今日の式</i><b class="sk-f"></b><span></span>'; document.body.appendChild(skEl);
-  var skT = 0, skT2 = 0;
+  var skT = 0, skT2 = 0, skUp = 0;   // skUp = 式を1回 出したか
   skEl.addEventListener("click", function () { skWant = null; skHide(); }, false);   // 指でさわると引っこむ（部屋を見たい時のじゃまにならない様に）
+  // 版145「はじめから 今日まで」: まだ見ていない間、式が消えた後に、上の空いた所で声をかける（3回まで・12秒で引っこむ）
+  setTimeout(function () {
+    var n = 0; try { if (window.localStorage.getItem("tw-ay")) return; n = +(window.localStorage.getItem("tw-ay-n") || 0); } catch (e) { return; }
+    if (n >= 3) return; var b = document.createElement("button"); b.type = "button"; b.className = "ay-s"; b.hidden = true; b.innerHTML = "<i></i>はじめから 今日まで"; document.body.appendChild(b);
+    b.onclick = function (e) { e.stopPropagation(); up = 99; b.hidden = true; clearInterval(iv); if (window.TW_UNLOCK) window.TW_UNLOCK(); if (window.TW_AYUMI) window.TW_AYUMI(); };
+    var k = 0, up = 0, iv = setInterval(function () {
+      if (!b.hidden) { if (++up > 17 || document.body.classList.contains("tw-ay")) { b.hidden = true; clearInterval(iv); } return; }   // 出ているのは 合わせて12秒
+      if (++k > 80 || up && window.localStorage.getItem("tw-ay")) { clearInterval(iv); return; } var c = document.body.classList;
+      if (!window.TW_ROOM_READY || !skEl.hidden || skWant || busy || (!skUp && performance.now() - window.TW_ROOM_READY < 14000) || !(window.TW_AYUMI_OK && window.TW_AYUMI_OK()) || c.contains("tk-on") || c.contains("tw-ay") || c.contains("tw-pv") || c.contains("log-open") || document.querySelector(".tg-cel.on")) return;
+      var top = 150, W = window.innerWidth, rs = []; try { var pl = hud.getBoundingClientRect(); if (pl.height > 0) top = Math.round(pl.bottom + 14); } catch (e) {}
+      b.style.visibility = "hidden"; b.hidden = false; var w = b.offsetWidth, h = b.offsetHeight, x = 16;
+      [].forEach.call(document.querySelectorAll(".tg-hud *, .tg-kz, .sora-ui *, .app-bar *, .app-min *, .plus.plus4 *, #modosu"), function (e) { if (e.children.length || !(e.textContent || "").trim()) return; var r = e.getBoundingClientRect(); if (r.width > 1 && r.height > 1 && window.getComputedStyle(e).display !== "none") rs.push(r); });
+      var ok = false; for (var i = 0; i < 8 && !ok; i++) { if (i) top += 10; ok = !rs.some(function (r) { return r.left < x + w + 6 && r.right > x - 6 && r.top < top + h + 6 && r.bottom > top - 6; }); }
+      if (!ok || top + h > window.innerHeight * 0.5) { b.hidden = true; return; }
+      b.style.left = x + "px"; b.style.top = top + "px"; b.style.visibility = ""; if (!up) try { window.localStorage.setItem("tw-ay-n", String(n + 1)); } catch (e) {}
+    }, 700);
+  }, 5000);
   function skPlace(h) {   // 上の札のすぐ下に置く。他の字（道のり・継続・ボタン）に重なる時は下へずらし、置けない時は出さない（重なりを作らない）
     var W = window.innerWidth, H = window.innerHeight, top = 150, right = W - 16, bEl = skEl.querySelector("b");
     try { var pill = hud.getBoundingClientRect(); if (pill.height > 0) top = Math.round(pill.bottom + 12); } catch (e) {}
@@ -14394,6 +14518,7 @@ window.TW_KINPAKU = "a/d559cb5a3019da.webp";
     if (document.body.classList.contains("tw-pv")) return;
     if (busy) { if ((tries || 0) < 12) skT = setTimeout(function () { skShow(f, gotIt, ms, note, (tries || 0) + 1); }, 1500); return; }   // お祝いの札が出ている間は待つ
     skEl.querySelector("b").innerHTML = f.h; skEl.querySelector("span").textContent = note;
+    skUp = 1; var ayS = document.querySelector(".ay-s"); if (ayS) ayS.hidden = true;   // 式と声かけは、同じ所に重ねない
     skEl.className = "tg-shiki" + (gotIt ? " got" : ""); skEl.hidden = false;
     if (!skPlace(f.h)) { skEl.hidden = true; skWant = null; return; }
     skWant = gotIt ? null : { f: f, note: note };
